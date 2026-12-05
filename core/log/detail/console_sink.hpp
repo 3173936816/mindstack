@@ -29,7 +29,7 @@ public:
         std::cout << std::flush;
     }
 
-    void log(event::sptr_type esptr)
+    void log(event::sptr_type esptr) override
     {
         if ( formatter_ ) {
             std::cout << formatter_->format(esptr);

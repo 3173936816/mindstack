@@ -2,10 +2,10 @@
 #define __MINDSTACK_CORE_LOG_DETAIL_ROTATING_FILE_SINK_HPP__
 
 #include <cstdio>
-#include <fstream>
 #include <memory>
-#include <stdexcept>
 #include <string>
+#include <fstream>
+#include <stdexcept>
 
 #include "mindstack/core/log/detail/formatter.hpp"
 #include "mindstack/core/log/detail/sink_base.hpp"

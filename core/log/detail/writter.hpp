@@ -1,15 +1,15 @@
 #ifndef __MINDSTACK_CORE_LOG_DETAIL_WRITTER_HPP__
 #define __MINDSTACK_CORE_LOG_DETAIL_WRITTER_HPP__
 
-#include <cstddef>
 #include <memory>
-#include <ostream>
 #include <string>
 #include <utility>
+#include <cstddef>
+#include <ostream>
 
 #include "mindstack/core/noncopyable.hpp"
-#include "mindstack/core/log/detail/dispatcher.hpp"
 #include "mindstack/core/log/detail/event.hpp"
+#include "mindstack/core/log/detail/dispatcher.hpp"
 
 namespace mindstack
 {

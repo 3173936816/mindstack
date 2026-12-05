@@ -2,9 +2,9 @@
 #define __MINDSTACK_CORE_LOG_DETAIL_LOGGER_HPP__
 
 #include <list>
+#include <string>
 #include <memory>
 #include <sstream>
-#include <string>
 #include <utility>
 
 #include "mindstack/core/noncopyable.hpp"
