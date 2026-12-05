@@ -3,10 +3,6 @@
 
 int main()
 {
-    std::thread log_thread([]() {
-        mindstack::core::log::detail::fetch_dispatcher().dispatch();
-    });
-
     auto csink = std::make_shared<mindstack::core::log::detail::console_sink>();
     csink->set_formatter(std::make_shared<mindstack::core::log::detail::formatter>());
 
@@ -14,6 +10,10 @@ int main()
     lg->add_sink(csink);
 
     mindstack::core::log::detail::fetch_dispatcher().add_logger(lg);
+
+    std::thread log_thread([]() {
+        mindstack::core::log::detail::fetch_dispatcher().dispatch();
+    });
 
     LOG_TRACE("root") << "This is a trace message.";
     LOG_DEBUG("root") << "This is a debug message.";
