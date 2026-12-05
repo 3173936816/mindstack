@@ -71,6 +71,27 @@ static void check_eq(const char* file, int line,
         }                                                               \
     } while ( 0 )
 
+static void run_test(const char* name, void (*test)())
+{
+    const int checks_before = g_checks;
+    const int failures_before = g_failures;
+
+    std::cout << "[ RUN  ] " << name << std::endl << std::flush;
+    test();
+
+    const int checks = g_checks - checks_before;
+    const int failures = g_failures - failures_before;
+
+    if ( failures == 0 ) {
+        std::cout << "[  OK  ] " << name << " (" << checks << " checks)"
+                  << std::endl;
+    } else {
+        std::cout << "[ FAIL ] " << name << " ("
+                  << failures << " of " << checks << " checks failed)"
+                  << std::endl;
+    }
+}
+
 static event::sptr_type make_event(level lv, const std::string& file,
     std::size_t line, const std::string& logger_name,
     const std::string& message)
@@ -105,6 +126,9 @@ static void test_level()
     CHECK_EQ(std::string("ERROR"), level_to_string(level::error));
     CHECK_EQ(std::string("FATAL"), level_to_string(level::fatal));
 
+    // known levels ignore the default value
+    CHECK_EQ(std::string("WARN"), level_to_string(level::warn, "fallback"));
+
     // unknown level falls back to the given default
     CHECK_EQ(std::string("UNKNOWN"),
         level_to_string(static_cast<level>(99), "UNKNOWN"));
@@ -115,9 +139,21 @@ static void test_level()
     CHECK_EQ(level::info, out);
     CHECK(level_from_string("warn", out));       // lower-case name
     CHECK_EQ(level::warn, out);
-    CHECK(level_from_string("FATAL", out));      // upper-case text
+    CHECK(level_from_string("DEBUG", out));      // upper-case text
+    CHECK_EQ(level::debug, out);
+    CHECK(level_from_string("trace", out));
+    CHECK_EQ(level::trace, out);
+    CHECK(level_from_string("ERROR", out));
+    CHECK_EQ(level::error, out);
+    CHECK(level_from_string("fatal", out));
     CHECK_EQ(level::fatal, out);
+
+    // unknown names leave the output untouched
+    out = level::warn;
     CHECK(!level_from_string("verbose", out));
+    CHECK_EQ(level::warn, out);
+    CHECK(!level_from_string("", out));
+    CHECK_EQ(level::warn, out);
 }
 
 // ---------------------------------------------------------------------------
@@ -140,6 +176,17 @@ static void test_event()
     CHECK_EQ(static_cast<std::size_t>(42), esptr->get_file_line());
     CHECK_EQ(std::string("test.logger"), esptr->get_logger_name());
     CHECK_EQ(std::string("payload"), esptr->get_message());
+
+    // the message is the accumulated stream content
+    esptr->get_oss() << " appended";
+    CHECK_EQ(std::string("payload appended"), esptr->get_message());
+
+    // an empty event and non-string stream values
+    event::sptr_type empty =
+        std::make_shared<event>(level::debug, "empty.cc", 0, "empty");
+    CHECK_EQ(std::string(""), empty->get_message());
+    empty->get_oss() << 123 << ' ' << "text";
+    CHECK_EQ(std::string("123 text"), empty->get_message());
 }
 
 // ---------------------------------------------------------------------------
@@ -175,6 +222,9 @@ static void test_formatter()
                  << "][core/log.cc][42][test.logger][message text]"
                  << "[\t][\n]";
 
+        CHECK_EQ(expected.str(), f.format(esptr));
+
+        // the parsed items are reused on every format call
         CHECK_EQ(expected.str(), f.format(esptr));
     }
 
@@ -221,10 +271,19 @@ static void test_formatter()
         formatter f("a%lb");
         CHECK_EQ(std::string("aWARNb"), f.format(esptr));
     }
+
+    // adjacent placeholders
+    {
+        formatter f("%l%m%T%E");
+        std::ostringstream expected;
+        expected << level_to_string(level::warn)
+                 << "message text" << '\t' << '\n';
+        CHECK_EQ(expected.str(), f.format(esptr));
+    }
 }
 
 // ---------------------------------------------------------------------------
-// logger
+// sink_base
 // ---------------------------------------------------------------------------
 
 class recording_sink :
@@ -232,16 +291,10 @@ class recording_sink :
 {
 public:
     int log_count = 0;
-    int reload_count = 0;
     int flush_count = 0;
     event::sptr_type last_event;
 
 public:
-    void reload() override
-    {
-        ++reload_count;
-    }
-
     void flush() override
     {
         ++flush_count;
@@ -254,6 +307,24 @@ public:
     }
 };
 
+static void test_sink_base()
+{
+    recording_sink sink;
+    CHECK(!sink.get_formatter());
+
+    formatter::sptr_type f = std::make_shared<formatter>("%m");
+    sink.set_formatter(f);
+    CHECK(sink.get_formatter() == f);
+    CHECK_EQ(std::string("%m"), sink.get_formatter()->get_pattern());
+
+    sink.set_formatter(formatter::sptr_type());
+    CHECK(!sink.get_formatter());
+}
+
+// ---------------------------------------------------------------------------
+// logger
+// ---------------------------------------------------------------------------
+
 static void test_logger()
 {
     logger lg("root");
@@ -261,11 +332,20 @@ static void test_logger()
     CHECK_EQ(level::info, lg.get_level());
     CHECK(lg.should_log(level::info));
     CHECK(lg.should_log(level::warn));
+    CHECK(lg.should_log(level::error));
+    CHECK(lg.should_log(level::fatal));
     CHECK(!lg.should_log(level::debug));
+    CHECK(!lg.should_log(level::trace));
 
     lg.set_level(level::debug);
     CHECK_EQ(level::debug, lg.get_level());
     CHECK(lg.should_log(level::debug));
+    CHECK(lg.should_log(level::info));
+
+    lg.set_level(level::fatal);
+    CHECK(!lg.should_log(level::error));
+    CHECK(lg.should_log(level::fatal));
+    lg.set_level(level::debug);
 
     std::shared_ptr<recording_sink> a = std::make_shared<recording_sink>();
     std::shared_ptr<recording_sink> b = std::make_shared<recording_sink>();
@@ -297,30 +377,40 @@ static void test_logger()
     lg.set_level(level::warn);
     lg.log(make_event(level::debug, "f.cc", 1, "root", "filtered"));
     CHECK_EQ(1, a->log_count);
+    CHECK_EQ(1, b->log_count);
     lg.log(make_event(level::warn, "f.cc", 1, "root", "passed"));
     CHECK_EQ(2, a->log_count);
+    CHECK_EQ(2, b->log_count);
 
     // null event is ignored
     lg.log(event::sptr_type());
     CHECK_EQ(2, a->log_count);
+    CHECK_EQ(2, b->log_count);
 
-    // flush / reload are forwarded
+    // flush is forwarded to every sink
     lg.flush();
-    lg.reload();
     CHECK_EQ(1, a->flush_count);
     CHECK_EQ(1, b->flush_count);
-    CHECK_EQ(1, a->reload_count);
 
     // remove_sink
     lg.remove_sink(a);
     lg.log(make_event(level::error, "f.cc", 2, "root", "after remove"));
     CHECK_EQ(2, a->log_count);
     CHECK_EQ(3, b->log_count);
+    lg.flush();
+    CHECK_EQ(1, a->flush_count);
+    CHECK_EQ(2, b->flush_count);
 
-    // clear_sinks: logging does not crash and reaches nobody
+    // removing a sink that was never added is harmless
+    lg.remove_sink(a);
+    lg.remove_sink(nullptr);
+
+    // clear_sinks: logging and flushing reach nobody
     lg.clear_sinks();
     lg.log(make_event(level::error, "f.cc", 3, "root", "after clear"));
     CHECK_EQ(3, b->log_count);
+    lg.flush();
+    CHECK_EQ(2, b->flush_count);
 }
 
 // ---------------------------------------------------------------------------
@@ -337,7 +427,6 @@ static void test_console_sink()
         sink.set_formatter(std::make_shared<formatter>("[%l] %m%E"));
         sink.log(make_event(level::info, "f.cc", 1, "root", "console message"));
         sink.flush();
-        sink.reload();
     }
 
     // a console sink without a formatter writes nothing
@@ -358,6 +447,7 @@ static void test_console_sink()
         logger lg("root");
         std::shared_ptr<console_sink> sink = std::make_shared<console_sink>();
         lg.add_sink(sink);
+        CHECK(sink->get_formatter().get() != 0);
         lg.log(make_event(level::error, "f.cc", 9, "root", "through logger"));
     }
     std::cout.rdbuf(old_buffer);
@@ -422,6 +512,88 @@ static void test_rotating_file_sink()
         CHECK(!file_exists(base + ".1"));
     }
 
+    // a sink without a formatter writes nothing
+    {
+        const std::string base = test_path("no_formatter.log");
+        remove_file_set(base, 1);
+
+        rotating_file_sink sink(base, 1000, 3);
+        sink.log(make_event(level::info, "f.cc", 1, "root", "dropped"));
+        sink.flush();
+
+        CHECK(file_exists(base));
+        CHECK_EQ(std::string(""), read_file(base));
+    }
+
+    // pending output is flushed when the sink is destroyed
+    {
+        const std::string base = test_path("destructor.log");
+        remove_file_set(base, 4);
+        {
+            rotating_file_sink sink(base, 1000, 3);
+            sink.set_formatter(std::make_shared<formatter>("%m"));
+            sink.log(make_event(level::info, "f.cc", 1, "root", "buffered"));
+        }
+        CHECK_EQ(std::string("buffered"), read_file(base));
+    }
+
+    // an existing file is reopened in append mode
+    {
+        const std::string base = test_path("append_existing.log");
+        remove_file_set(base, 4);
+        {
+            rotating_file_sink sink(base, 1000, 3);
+            sink.set_formatter(std::make_shared<formatter>("%m"));
+            sink.log(make_event(level::info, "f.cc", 1, "root", "first"));
+        }
+        {
+            rotating_file_sink sink(base, 1000, 3);
+            sink.set_formatter(std::make_shared<formatter>("%m"));
+            sink.log(make_event(level::info, "f.cc", 2, "root", "second"));
+        }
+        CHECK_EQ(std::string("firstsecond"), read_file(base));
+    }
+
+    // rotation takes the size of an existing file into account
+    {
+        const std::string base = test_path("existing_rotate.log");
+        remove_file_set(base, 4);
+        {
+            rotating_file_sink sink(base, 1000, 3);
+            sink.set_formatter(std::make_shared<formatter>("%m"));
+            sink.log(make_event(level::info, "f.cc", 1, "root", "1234567890"));
+            sink.flush();
+        }
+        {
+            rotating_file_sink sink(base, 12, 2);
+            sink.set_formatter(std::make_shared<formatter>("%m"));
+            sink.log(make_event(level::info, "f.cc", 2, "root", "ab"));
+            sink.log(make_event(level::info, "f.cc", 3, "root", "cd"));
+            sink.flush();
+        }
+        CHECK_EQ(std::string("cd"), read_file(base));
+        CHECK_EQ(std::string("1234567890ab"), read_file(base + ".1"));
+    }
+
+    // exactly max_file_size does not rotate, one more byte does
+    {
+        const std::string base = test_path("boundary.log");
+        remove_file_set(base, 4);
+
+        rotating_file_sink sink(base, 5, 2);
+        sink.set_formatter(std::make_shared<formatter>("%m"));
+        sink.log(make_event(level::info, "f.cc", 1, "root", "12345"));
+        sink.flush();
+        CHECK_EQ(std::string("12345"), read_file(base));
+        CHECK(!file_exists(base + ".1"));
+
+        sink.log(make_event(level::info, "f.cc", 2, "root", "6"));
+        sink.flush();
+
+        CHECK_EQ(std::string("6"), read_file(base));
+        CHECK_EQ(std::string("12345"), read_file(base + ".1"));
+    }
+
     // size-based rotation, shifting and max_file_count enforcement
     {
         const std::string base = test_path("rotate.log");
@@ -440,6 +612,23 @@ static void test_rotating_file_sink()
         CHECK_EQ(std::string("msg8\nmsg9\nmsg10\n"), read_file(base + ".1"));
         CHECK_EQ(std::string("msg4\nmsg5\nmsg6\nmsg7\n"), read_file(base + ".2"));
         CHECK(!file_exists(base + ".3"));
+    }
+
+    // max_file_count == 1 keeps a single, overwritten backup
+    {
+        const std::string base = test_path("one_backup.log");
+        remove_file_set(base, 4);
+
+        rotating_file_sink sink(base, 5, 1);
+        sink.set_formatter(std::make_shared<formatter>("%m"));
+        sink.log(make_event(level::info, "f.cc", 1, "root", "12345"));
+        sink.log(make_event(level::info, "f.cc", 2, "root", "6"));
+        sink.log(make_event(level::info, "f.cc", 3, "root", "789012"));
+        sink.flush();
+
+        CHECK_EQ(std::string("789012"), read_file(base));
+        CHECK_EQ(std::string("6"), read_file(base + ".1"));
+        CHECK(!file_exists(base + ".2"));
     }
 
     // an empty file is never rotated away, even for an oversized message
@@ -488,22 +677,6 @@ static void test_rotating_file_sink()
         CHECK(!file_exists(base + ".1"));
     }
 
-    // reload reopens the file in append mode
-    {
-        const std::string base = test_path("reload.log");
-        remove_file_set(base, 4);
-
-        rotating_file_sink sink(base, 1000, 3);
-        sink.set_formatter(std::make_shared<formatter>("%m"));
-        sink.log(make_event(level::info, "f.cc", 1, "root", "a"));
-        sink.flush();
-        sink.reload();
-        sink.log(make_event(level::info, "f.cc", 2, "root", "b"));
-        sink.flush();
-
-        CHECK_EQ(std::string("ab"), read_file(base));
-    }
-
     // opening a file in a nonexistent directory throws
     CHECK_THROW(
         rotating_file_sink("/nonexistent_mindstack_dir_for_test/app.log", 100, 3),
@@ -511,11 +684,16 @@ static void test_rotating_file_sink()
 
     // cleanup
     remove_file_set(test_path("append.log"), 4);
+    remove_file_set(test_path("no_formatter.log"), 4);
+    remove_file_set(test_path("destructor.log"), 4);
+    remove_file_set(test_path("append_existing.log"), 4);
+    remove_file_set(test_path("existing_rotate.log"), 4);
+    remove_file_set(test_path("boundary.log"), 4);
     remove_file_set(test_path("rotate.log"), 4);
+    remove_file_set(test_path("one_backup.log"), 4);
     remove_file_set(test_path("empty.log"), 4);
     remove_file_set(test_path("no_size.log"), 4);
     remove_file_set(test_path("no_count.log"), 4);
-    remove_file_set(test_path("reload.log"), 4);
     ::rmdir(test_dir().c_str());
 }
 
@@ -523,12 +701,13 @@ static void test_rotating_file_sink()
 
 int main()
 {
-    test_level();
-    test_event();
-    test_formatter();
-    test_logger();
-    test_console_sink();
-    test_rotating_file_sink();
+    run_test("level", test_level);
+    run_test("event", test_event);
+    run_test("formatter", test_formatter);
+    run_test("sink_base", test_sink_base);
+    run_test("logger", test_logger);
+    run_test("console_sink", test_console_sink);
+    run_test("rotating_file_sink", test_rotating_file_sink);
 
     if ( g_failures != 0 ) {
         std::cerr << g_failures << " of " << g_checks

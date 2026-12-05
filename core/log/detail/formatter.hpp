@@ -35,7 +35,7 @@ public:
 
     static const char* default_pattern()
     {
-        return "[%d{%Y-%m-%d %H:%M:%S}] [%l] [tid:%t] %m%E";
+        return "[%d{%Y-%m-%d %H:%M:%S}]%T[%l]%T[pid:%p]%T[tid:%t]%T[%f:%n]%T[%c]%T%m%E";
     }
 
 public:
