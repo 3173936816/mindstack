@@ -36,9 +36,11 @@ public:
         return iter->second;
     }
 
-    void add_logger(std::string name, logger::sptr_type lsptr)
+    void add_logger(logger::sptr_type lsptr)
     {
-        loggers_[std::move(name)] = lsptr;
+        if ( lsptr ) {
+            loggers_[lsptr->get_name()] = lsptr;
+        }
     }
 
     void log(const std::string& name, event::sptr_type esptr)

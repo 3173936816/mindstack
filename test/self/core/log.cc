@@ -14,7 +14,7 @@ int main()
     auto lg = std::make_shared<mindstack::core::log::detail::logger>("root");
     lg->add_sink(csink);
 
-    mindstack::core::log::detail::fetch_dispatcher().add_logger("root", lg);
+    mindstack::core::log::detail::fetch_dispatcher().add_logger(lg);
 
     LOG_TRACE("root") << "This is a trace message.";
     LOG_DEBUG("root") << "This is a debug message.";
