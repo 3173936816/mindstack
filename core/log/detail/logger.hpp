@@ -6,6 +6,7 @@
 #include <memory>
 #include <sstream>
 #include <utility>
+#include <iostream>
 
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/log/detail/level.hpp"
@@ -80,7 +81,17 @@ public:
         }
 
         for ( auto& sink : sinks_ ) {
-            sink->log(esptr);
+            try {
+                sink->log(esptr);
+            } catch ( const std::exception& e ) {
+                std::cerr << "logger '" << name_
+                    << "' sink threw exception: "
+                    << e.what() << std::endl;
+            } catch ( ... ) {
+                std::cerr << "logger '" << name_
+                    << "' sink threw unknown exception"
+                    << std::endl;
+            }
         }
     }
 
