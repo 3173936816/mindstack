@@ -3,7 +3,6 @@
 
 int main()
 {
-
     std::thread log_thread([]() {
         mindstack::core::log::detail::fetch_dispatcher().dispatch();
     });
