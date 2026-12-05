@@ -140,7 +140,7 @@ class enter_item :
 public:
     void format(event::sptr_type, std::ostringstream& oss) override
     {
-        oss << '\n';
+        oss << std::endl;
     }
 };
 

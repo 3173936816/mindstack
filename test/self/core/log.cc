@@ -15,12 +15,12 @@ int main()
         mindstack::core::log::detail::fetch_dispatcher().dispatch();
     });
 
-    LOG_TRACE("root") << "This is a trace message.";
-    LOG_DEBUG("root") << "This is a debug message.";
-    LOG_INFO("root") << "Hello, world!";
-    LOG_WARN("root") << "This is a warning.";
-    LOG_ERROR("root") << "This is an error.";
-    LOG_FATAL("root") << "This is a fatal error.";
+    MINDSTACK_LOG_TRACE("root") << "This is a trace message.";
+    MINDSTACK_LOG_DEBUG("root") << "This is a debug message.";
+    MINDSTACK_LOG_INFO("root") << "Hello, world!";
+    MINDSTACK_LOG_WARN("root") << "This is a warning.";
+    MINDSTACK_LOG_ERROR("root") << "This is an error.";
+    MINDSTACK_LOG_FATAL("root") << "This is a fatal error.";
 
     mindstack::core::log::detail::fetch_dispatcher().stop_dispatch();
 

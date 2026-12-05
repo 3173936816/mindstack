@@ -76,7 +76,7 @@ private:
     * 
     * "[%d{%Y-%m-%d %H:%M:%S}] [%l] [pid:%p] [tid:%t] [%f:%n] [%c] %m%E"
     */
-    void parse_pattern();
+    inline void parse_pattern();
 
 private:
     std::string pattern_;

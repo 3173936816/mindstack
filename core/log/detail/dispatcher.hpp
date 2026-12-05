@@ -66,6 +66,10 @@ public:
     void dispatch()
     {
         log_writter_.run();
+
+        for ( auto& pair : loggers_ ) {
+            pair.second->flush();
+        }
     }
 
     void stop_dispatch()
