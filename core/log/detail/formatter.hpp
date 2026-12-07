@@ -74,7 +74,7 @@ private:
     *    %E	enter
     *    %%	literal
     * 
-    * "[%d{%Y-%m-%d %H:%M:%S}] [%l] [pid:%p] [tid:%t] [%f:%n] [%c] %m%E"
+    * "[%d{%Y-%m-%d %H:%M:%S}]%T[%l]%T[pid:%p]%T[tid:%t]%T[%f:%n]%T[%c]%T%m%E"
     */
     inline void parse_pattern();
 
