@@ -85,7 +85,7 @@ public:
                 sink->log(esptr);
             } catch ( const std::exception& e ) {
                 std::cerr << "logger '" << name_
-                    << "' sink threw exception: "
+                    << "' sink threw exception : "
                     << e.what() << std::endl;
             } catch ( ... ) {
                 std::cerr << "logger '" << name_

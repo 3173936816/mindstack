@@ -12,8 +12,10 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+#include "mindstack/core/log/log.hpp"
 #include "mindstack/core/log/detail/console_sink.hpp"
 #include "mindstack/core/log/detail/logger.hpp"
+#include "mindstack/core/log/detail/dispatcher.hpp"
 #include "mindstack/core/log/detail/rotating_file_sink.hpp"
 
 using namespace mindstack::core::log::detail;
@@ -698,6 +700,163 @@ static void test_rotating_file_sink()
 }
 
 // ---------------------------------------------------------------------------
+// dispatcher: load_logger_from_json_config
+// ---------------------------------------------------------------------------
+
+static const std::string& config_test_dir()
+{
+    static const std::string dir =
+        "/tmp/mindstack_log_config_test_" + std::to_string(::getpid());
+    return dir;
+}
+
+static std::string config_test_path(const std::string& name)
+{
+    return config_test_dir() + "/" + name;
+}
+
+static bool write_text_file(const std::string& path, const std::string& text)
+{
+    std::ofstream out(path.c_str(), std::ios::binary | std::ios::trunc);
+    if ( !out.is_open() ) {
+        return false;
+    }
+    out << text;
+    return true;
+}
+
+static bool load_config_throws(const std::string& text, std::string& message)
+{
+    const std::string path = config_test_path("invalid.json");
+    if ( !write_text_file(path, text) ) {
+        return false;
+    }
+
+    try {
+        mindstack::core::log::load_logger_from_json_config(path);
+    } catch ( const std::runtime_error& e ) {
+        message = e.what();
+        return true;
+    }
+    return false;
+}
+
+static void test_dispatcher_config()
+{
+    ::mkdir(config_test_dir().c_str(), 0700);
+
+    const std::string log_file = config_test_path("app.log");
+    std::remove(log_file.c_str());
+
+    const std::string config_file = config_test_path("config.json");
+    const std::string config =
+        "{\n"
+        "    \"log\": {\n"
+        "        \"formatters\": {\n"
+        "            \"verbose\": \"[%l][%c] %m%E\",\n"
+        "            \"short\": { \"pattern\": \"%m\" }\n"
+        "        },\n"
+        "        \"sinks\": {\n"
+        "            \"console\": { \"type\": \"console\" },\n"
+        "            \"file\": {\n"
+        "                \"type\": \"rotating_file\",\n"
+        "                \"file\": \"" + log_file + "\",\n"
+        "                \"max_file_size\": 1048576,\n"
+        "                \"max_file_count\": 2,\n"
+        "                \"formatter\": \"verbose\"\n"
+        "            }\n"
+        "        },\n"
+        "        \"loggers\": {\n"
+        "            \"cfg_root\": {\n"
+        "                \"level\": \"TRACE\",\n"
+        "                \"sinks\": [\"console\", \"file\"]\n"
+        "            },\n"
+        "            \"cfg_business\": {\n"
+        "                \"level\": \"info\",\n"
+        "                \"formatter\": \"%m%E\",\n"
+        "                \"sinks\": [\"file\"]\n"
+        "            },\n"
+        "            \"cfg_default\": { \"sinks\": [] }\n"
+        "        }\n"
+        "    }\n"
+        "}\n";
+
+    CHECK(write_text_file(config_file, config));
+
+    dispatcher& disp = fetch_dispatcher();
+    mindstack::core::log::load_logger_from_json_config(config_file);
+
+    logger::sptr_type root = disp.get_logger("cfg_root");
+    logger::sptr_type business = disp.get_logger("cfg_business");
+    logger::sptr_type defaults = disp.get_logger("cfg_default");
+
+    CHECK(root.get() != 0);
+    CHECK(business.get() != 0);
+    CHECK(defaults.get() != 0);
+    CHECK_EQ(level::trace, root->get_level());
+    CHECK_EQ(level::info, business->get_level());
+    CHECK_EQ(level::info, defaults->get_level());   // 缺省 level 为 info
+    CHECK(disp.get_logger("cfg_missing").get() == 0);
+
+    // 两个 logger 引用同一个 file sink，同步写应落在同一个文件里；
+    // sink 级 formatter 优先于 logger 级 formatter
+    std::ostringstream console_capture;
+    std::streambuf* old_buffer = std::cout.rdbuf(console_capture.rdbuf());
+
+    root->log(make_event(level::info, "f.cc", 1, "cfg_root", "root-line"));
+    business->log(make_event(level::info, "f.cc", 2, "cfg_business",
+        "business-line"));
+
+    std::cout.rdbuf(old_buffer);
+
+    root->flush();
+    business->flush();
+
+    const std::string content = read_file(log_file);
+    CHECK(content.find("[INFO][cfg_root] root-line") != std::string::npos);
+    CHECK(content.find("[INFO][cfg_business] business-line")
+        != std::string::npos);
+
+    // console sink 只挂在 cfg_root 上
+    CHECK(console_capture.str().find("root-line") != std::string::npos);
+    CHECK(console_capture.str().find("business-line") == std::string::npos);
+
+    // 错误场景：都应抛出带文件名上下文的 runtime_error
+    std::string message;
+
+    CHECK(load_config_throws("{ not json", message));
+    CHECK(message.find("invalid.json") != std::string::npos);
+
+    CHECK(load_config_throws("{\"log\": 1}", message));
+    CHECK(load_config_throws(
+        "{\"log\": {\"loggers\": {\"x\": {\"level\": \"verbose\"}}}}",
+        message));
+    CHECK(load_config_throws(
+        "{\"log\": {\"loggers\": {\"x\": {\"sinks\": [\"nope\"]}}}}",
+        message));
+    CHECK(load_config_throws(
+        "{\"log\": {\"sinks\": {\"s\": {\"type\": \"bogus\"}}}}",
+        message));
+    CHECK(load_config_throws(
+        "{\"log\": {\"sinks\": {\"f\": {\"type\": \"rotating_file\", "
+        "\"file\": \"/nonexistent_mindstack_dir_for_test/app.log\"}}}}",
+        message));
+    CHECK(load_config_throws(
+        "{\"log\": {\"loggers\": {\"x\": {\"formatter\": \"nope\", "
+        "\"sinks\": []}}}}",
+        message));
+    CHECK(load_config_throws("{\"log\": {}}", message));  // 缺 loggers
+
+    CHECK_THROW(mindstack::core::log::load_logger_from_json_config(
+        config_test_path("missing.json")), std::runtime_error);
+
+    ::remove(log_file.c_str());
+    ::remove(config_file.c_str());
+    ::remove(config_test_path("invalid.json").c_str());
+    ::rmdir(config_test_dir().c_str());
+}
+
+// ---------------------------------------------------------------------------
 
 int main()
 {
@@ -708,6 +867,7 @@ int main()
     run_test("logger", test_logger);
     run_test("console_sink", test_console_sink);
     run_test("rotating_file_sink", test_rotating_file_sink);
+    run_test("dispatcher_config", test_dispatcher_config);
 
     if ( g_failures != 0 ) {
         std::cerr << g_failures << " of " << g_checks

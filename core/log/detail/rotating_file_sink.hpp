@@ -104,7 +104,7 @@ private:
 
         if ( !stream_.is_open() ) {
             throw std::runtime_error(
-                "rotating_file_sink: cannot open file: " + file_name_);
+                "rotating_file_sink : cannot open file : " + file_name_);
         }
 
         stream_.seekp(0, std::ios::end);

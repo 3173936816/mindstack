@@ -1,14 +1,18 @@
 #ifndef __MINDSTACK_CORE_LOG_DETAIL_DISPATCHER_HPP__
 #define __MINDSTACK_CORE_LOG_DETAIL_DISPATCHER_HPP__
 
+#include <list>
 #include <string>
 #include <memory>
+#include <stdexcept>
 #include <unordered_map>
 #include <lcy/asio/asio.hpp>
-#include <nlohmann/json.hpp>
 
+#include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/log/detail/logger.hpp"
+#include "mindstack/core/log/detail/console_sink.hpp"
+#include "mindstack/core/log/detail/rotating_file_sink.hpp"
 
 namespace mindstack
 {
@@ -77,11 +81,58 @@ public:
         writter_guard_.reset();
     }
 
-    void load_logger_from_json_config(const std::string& file)
+    void load_logger_from_json_config(const json_type& cfg)
     {
-        // TODO
-        nlohmann::json json;
+        if ( !cfg.is_object() || !cfg.contains("log") ) {
+            throw std::runtime_error("missing 'log' object");
+        }
+    
+        const json_type& log = cfg.at("log");
+    
+        if ( !log.is_object() ) {
+            throw std::runtime_error("'log' must be an object");
+        }
+    
+        const formatter_registry_type formatters = parse_formatters(log);
+        const sink_registry_type sinks = parse_sinks(log, formatters);
+        const std::list<logger::sptr_type> loggers =
+            parse_loggers(log, formatters, sinks);
+    
+        for ( auto& lsptr : loggers ) {
+            add_logger(lsptr);
+        }
     }
+
+private:
+    typedef std::unordered_map<
+        std::string,
+        formatter::sptr_type
+    > formatter_registry_type;
+
+    typedef std::unordered_map<
+        std::string,
+        sink_base::sptr_type
+    > sink_registry_type;
+
+    static inline std::string require_string(const json_type& cfg,
+        const std::string& key, const std::string& context);
+
+    static inline formatter::sptr_type resolve_formatter(
+        const json_type& cfg,
+        const formatter_registry_type& formatters,
+        const std::string& context);
+
+    static inline formatter_registry_type parse_formatters(
+        const json_type& log);
+
+    static inline sink_registry_type parse_sinks(
+        const json_type& log,
+        const formatter_registry_type& formatters);
+
+    static inline std::list<logger::sptr_type> parse_loggers(
+        const json_type& log,
+        const formatter_registry_type& formatters,
+        const sink_registry_type& sinks);
 
 private:
     std::unordered_map<
@@ -103,5 +154,7 @@ inline dispatcher& fetch_dispatcher()
 }   // namespace log
 }   // namespace core
 }   // namespace mindstack
+
+#include "mindstack/core/log/detail/impl/dispatcher.ipp"
 
 #endif  // __MINDSTACK_CORE_LOG_DETAIL_DISPATCHER_HPP__

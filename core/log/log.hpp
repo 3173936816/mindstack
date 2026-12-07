@@ -3,6 +3,9 @@
 
 #include <string>
 #include <memory>
+#include <fstream>
+#include <stdexcept>
+#include <nlohmann/json.hpp>
 
 #include "mindstack/core/log/detail/level.hpp"
 #include "mindstack/core/log/detail/writter.hpp"
@@ -15,9 +18,9 @@ namespace core
 namespace log
 {
 
-inline void load_logger_from_json_config(const std::string& file)
+inline void load_logger_from_json_config(const json_type& cfg)
 {
-    detail::fetch_dispatcher().load_logger_from_json_config(file);
+    detail::fetch_dispatcher().load_logger_from_json_config(cfg);
 }
 
 #define MINDSTACK_LEVEL_LOG(lv, logger_name)    \

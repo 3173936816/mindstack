@@ -36,7 +36,7 @@ inline std::string level_to_string(level lv, const std::string& default_value = 
             case level::xx_name : { return #xx_text; }
         MINDSTACK_LOG_LEVEL_MAP(XX)
     #undef XX
-        default: {
+        default : {
             return default_value;
         }
     }
