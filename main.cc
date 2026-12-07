@@ -2,8 +2,8 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
-#include <nlohmann/json.hpp>
 
+#include "mindstack/core/json.hpp"
 #include "mindstack/core/log/log.hpp"
 
 constexpr const char* ENV_KEY = "MNDSTACK_ENV";
@@ -15,7 +15,7 @@ inline std::string config_file(const std::string& env)
 
 int main()
 {
-    nlohmann::json config;
+    mindstack::core::json_type config;
 
     try {
         // load config file
@@ -29,7 +29,7 @@ int main()
         const std::string env = env_value ? env_value : "default";
 
         if ( env != "default" ) {
-            nlohmann::json overlay;
+            mindstack::core::json_type overlay;
 
             if ( mindstack::core::load_json_file(config_file(env), overlay) ) {
                 mindstack::core::merge_json(config, overlay);
