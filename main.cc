@@ -1,21 +1,16 @@
+#include <string>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
-#include <string>
-
 #include <nlohmann/json.hpp>
 
 #include "mindstack/core/log/log.hpp"
-
-namespace {
 
 constexpr const char* ENV_KEY = "MNDSTACK_ENV";
 
 inline std::string config_file(const std::string& env)
 {
     return "config/config." + env + ".json";
-}
-
 }
 
 int main()
@@ -30,7 +25,7 @@ int main()
             return 1;
         }
 
-        const char* env_value = std::getenv(ENV_KEY);
+        const char* env_value = ::getenv(ENV_KEY);
         const std::string env = env_value ? env_value : "default";
 
         if ( env != "default" ) {
