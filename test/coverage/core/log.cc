@@ -12,6 +12,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+#include "mindstack/core/json.hpp"
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/core/log/detail/console_sink.hpp"
 #include "mindstack/core/log/detail/logger.hpp"
@@ -715,25 +716,12 @@ static std::string config_test_path(const std::string& name)
     return config_test_dir() + "/" + name;
 }
 
-static bool write_text_file(const std::string& path, const std::string& text)
-{
-    std::ofstream out(path.c_str(), std::ios::binary | std::ios::trunc);
-    if ( !out.is_open() ) {
-        return false;
-    }
-    out << text;
-    return true;
-}
-
 static bool load_config_throws(const std::string& text, std::string& message)
 {
-    const std::string path = config_test_path("invalid.json");
-    if ( !write_text_file(path, text) ) {
-        return false;
-    }
-
     try {
-        mindstack::core::log::load_logger_from_json_config(path);
+        const mindstack::core::json_type cfg =
+            mindstack::core::json_type::parse(text);
+        mindstack::core::log::load_logger_from_json_config(cfg);
     } catch ( const std::runtime_error& e ) {
         message = e.what();
         return true;
@@ -748,8 +736,7 @@ static void test_dispatcher_config()
     const std::string log_file = config_test_path("app.log");
     std::remove(log_file.c_str());
 
-    const std::string config_file = config_test_path("config.json");
-    const std::string config =
+    const std::string config_text =
         "{\n"
         "    \"log\": {\n"
         "        \"formatters\": {\n"
@@ -781,10 +768,11 @@ static void test_dispatcher_config()
         "    }\n"
         "}\n";
 
-    CHECK(write_text_file(config_file, config));
+    const mindstack::core::json_type config =
+        mindstack::core::json_type::parse(config_text);
 
     dispatcher& disp = fetch_dispatcher();
-    mindstack::core::log::load_logger_from_json_config(config_file);
+    mindstack::core::log::load_logger_from_json_config(config);
 
     logger::sptr_type root = disp.get_logger("cfg_root");
     logger::sptr_type business = disp.get_logger("cfg_business");
@@ -821,11 +809,8 @@ static void test_dispatcher_config()
     CHECK(console_capture.str().find("root-line") != std::string::npos);
     CHECK(console_capture.str().find("business-line") == std::string::npos);
 
-    // 错误场景：都应抛出带文件名上下文的 runtime_error
+    // 错误场景：都应抛出 runtime_error
     std::string message;
-
-    CHECK(load_config_throws("{ not json", message));
-    CHECK(message.find("invalid.json") != std::string::npos);
 
     CHECK(load_config_throws("{\"log\": 1}", message));
     CHECK(load_config_throws(
@@ -848,11 +833,9 @@ static void test_dispatcher_config()
     CHECK(load_config_throws("{\"log\": {}}", message));  // 缺 loggers
 
     CHECK_THROW(mindstack::core::log::load_logger_from_json_config(
-        config_test_path("missing.json")), std::runtime_error);
+        mindstack::core::json_type()), std::runtime_error);
 
     ::remove(log_file.c_str());
-    ::remove(config_file.c_str());
-    ::remove(config_test_path("invalid.json").c_str());
     ::rmdir(config_test_dir().c_str());
 }
 
