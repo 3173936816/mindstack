@@ -6,7 +6,7 @@
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/log/log.hpp"
 
-constexpr const char* ENV_KEY = "MNDSTACK_ENV";
+constexpr const char* ENV_KEY = "MINDSTACK_ENV";
 
 inline std::string config_file(const std::string& env)
 {

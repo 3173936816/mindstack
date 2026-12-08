@@ -15,7 +15,9 @@ namespace web
 template <typename SubController>
 class controller_base :
     public detail::object_registry_base<
-        controller_base
+        controller_base<
+            SubController
+        >
     >
 {
 public:

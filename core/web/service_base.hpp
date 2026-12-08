@@ -15,7 +15,9 @@ namespace web
 template <typename SubService>
 class service_base :
     public detail::object_registry_base<
-        SubService
+        service_base<
+            SubService
+        >
     >
 {
 public:
