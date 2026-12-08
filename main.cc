@@ -18,13 +18,14 @@ int main()
     mindstack::core::json_type config;
 
     try {
-        // load config file
+        // load the config for default
         if ( !mindstack::core::load_json_file(config_file("default"), config) ) {
             std::cerr << "cannot load default config: "
                 << config_file("default") << std::endl;
             return 1;
         }
 
+        // load the config for the environment
         const char* env_value = ::getenv(ENV_KEY);
         const std::string env = env_value ? env_value : "default";
 
@@ -38,6 +39,9 @@ int main()
 
         // init log config
         mindstack::core::log::load_logger_from_json_config(config);
+
+        // other config
+
     } catch ( const std::exception& e ) {
         std::cerr << "init config failed : " << e.what() << std::endl;
         return 1;
