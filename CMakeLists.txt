@@ -22,6 +22,7 @@ endif()
 list(APPEND CMAKE_PREFIX_PATH "${MINDSTACK_DEPS_DIR}")
 
 find_package(nlohmann_json REQUIRED)
+find_package(nlohmann_json_schema_validator REQUIRED)
 find_package(lcy REQUIRED)
 
 add_library(mindstack_core INTERFACE)
@@ -42,6 +43,7 @@ target_include_directories(mindstack_core INTERFACE
 
 target_link_libraries(mindstack_core INTERFACE
     nlohmann_json::nlohmann_json
+    nlohmann_json_schema_validator::validator
     lcy::lcy
 )
 

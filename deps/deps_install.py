@@ -5,9 +5,11 @@ import platform
 
 
 git_packages = [
-	# git_url, folder_name, cmake_options[optional]
+	# git_url, folder_name, cmake_options[optional], header_only[optional]
 	["https://github.com/nlohmann/json.git", "nlohmann", "-DJSON_BuildTests=OFF"],
 	["https://github.com/3173936816/lcy.git", "lcy", "-DLCY_BUILD_TESTS=OFF"],
+	["https://github.com/kainjow/Mustache.git", "mustache", "", True],
+	["https://github.com/pboettch/json-schema-validator.git", "json-schema-validator", "-DJSON_VALIDATOR_BUILD_TESTS=OFF -DJSON_VALIDATOR_BUILD_EXAMPLES=OFF"],
 ]
 
 
@@ -31,6 +33,21 @@ if __name__ == "__main__":
 
 		if not os.path.exists("./sources/{0}".format(package[1])):
 			os.system("git clone --depth 1 {0} ./sources/{1}".format(package[0], package[1]))
+
+		header_only = len(package) > 3 and package[3]
+
+		if header_only:
+			include_dir = "./packages/include"
+			source_dir = "./sources/{0}".format(package[1])
+			os.makedirs(include_dir, exist_ok=True)
+
+			for name in os.listdir(source_dir):
+				if name.endswith(".hpp"):
+					shutil.copy(
+						os.path.join(source_dir, name),
+						os.path.join(include_dir, name))
+
+			continue
 
 		cmake_build_flags = ""
 		if len(package) > 2:

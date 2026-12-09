@@ -3,6 +3,7 @@
 
 #include <string>
 #include <fstream>
+#include <utility>
 #include <nlohmann/json.hpp>
 
 namespace mindstack
@@ -45,6 +46,19 @@ inline bool load_json_file(const std::string& file, json_type& out)
     }
 
     stream >> out;
+    return true;
+}
+
+inline bool json_cast(const std::string& str, json_type& out)
+{
+    json_type result = json_type::parse(str, 0, false);
+
+    if ( result.is_discarded() ) {
+        out = json_type();
+        return false;
+    }
+
+    out = std::move(result);
     return true;
 }
 
