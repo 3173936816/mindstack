@@ -9,7 +9,6 @@
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/log/detail/level.hpp"
 #include "mindstack/core/log/detail/writter.hpp"
-#include "mindstack/core/log/detail/dispatcher.hpp"
 
 namespace mindstack
 {
