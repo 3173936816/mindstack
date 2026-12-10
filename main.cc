@@ -46,7 +46,7 @@ int main()
         }
 
         // init log config
-        mindstack::core::log::load_logger_from_json_config(config);
+        mindstack::core::log::detail::fetch_dispatcher().load_logger_from_json_config(cfg);
 
         // other config
 

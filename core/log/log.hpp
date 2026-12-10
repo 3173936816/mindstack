@@ -18,11 +18,6 @@ namespace core
 namespace log
 {
 
-inline void load_logger_from_json_config(const json_type& cfg)
-{
-    detail::fetch_dispatcher().load_logger_from_json_config(cfg);
-}
-
 #define MINDSTACK_LEVEL_LOG(lv, logger_name)    \
     ::mindstack::core::log::detail::writter((logger_name), (lv), __FILE__, __LINE__)
 
