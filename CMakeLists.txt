@@ -53,7 +53,6 @@ target_link_libraries(mindstack_core INTERFACE
 
 add_executable(mindstack
     main.cc
-    app/controller/home.cc
 )
 target_link_libraries(mindstack PRIVATE mindstack_core)
 

@@ -721,7 +721,7 @@ static bool load_config_throws(const std::string& text, std::string& message)
     try {
         const mindstack::core::json_type cfg =
             mindstack::core::json_type::parse(text);
-        mindstack::core::log::load_logger_from_json_config(cfg);
+        fetch_dispatcher().load_logger_from_json_config(cfg);
     } catch ( const std::runtime_error& e ) {
         message = e.what();
         return true;
@@ -772,7 +772,7 @@ static void test_dispatcher_config()
         mindstack::core::json_type::parse(config_text);
 
     dispatcher& disp = fetch_dispatcher();
-    mindstack::core::log::load_logger_from_json_config(config);
+    disp.load_logger_from_json_config(config);
 
     logger::sptr_type root = disp.get_logger("cfg_root");
     logger::sptr_type business = disp.get_logger("cfg_business");
@@ -832,7 +832,7 @@ static void test_dispatcher_config()
         message));
     CHECK(load_config_throws("{\"log\": {}}", message));  // 缺 loggers
 
-    CHECK_THROW(mindstack::core::log::load_logger_from_json_config(
+    CHECK_THROW(fetch_dispatcher().load_logger_from_json_config(
         mindstack::core::json_type()), std::runtime_error);
 
     ::remove(log_file.c_str());
