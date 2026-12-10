@@ -21,6 +21,9 @@ endif()
 
 list(APPEND CMAKE_PREFIX_PATH "${MINDSTACK_DEPS_DIR}")
 
+set(THREADS_PREFER_PTHREAD_FLAG ON)
+find_package(Threads REQUIRED)
+
 find_package(nlohmann_json REQUIRED)
 find_package(nlohmann_json_schema_validator REQUIRED)
 find_package(lcy REQUIRED)
@@ -45,9 +48,13 @@ target_link_libraries(mindstack_core INTERFACE
     nlohmann_json::nlohmann_json
     nlohmann_json_schema_validator::validator
     lcy::lcy
+    Threads::Threads
 )
 
-add_executable(mindstack main.cc)
+add_executable(mindstack
+    main.cc
+    app/controller/home.cc
+)
 target_link_libraries(mindstack PRIVATE mindstack_core)
 
 if(MSVC)

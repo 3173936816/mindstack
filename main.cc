@@ -1,7 +1,9 @@
 #include <string>
+#include <thread>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <unistd.h>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/log/log.hpp"
@@ -15,6 +17,12 @@ inline std::string config_file(const std::string& env)
 
 int main()
 {
+    // change work dir to project root
+    if ( ::chdir("..") != 0 ) {
+        std::cerr << "change work dir failed" << std::endl;
+        return 1;
+    }
+
     mindstack::core::json_type config;
 
     try {
@@ -46,6 +54,19 @@ int main()
         std::cerr << "init config failed : " << e.what() << std::endl;
         return 1;
     }
+
+    // start log thread
+    std::thread log_thread = std::thread([]() {
+        mindstack::core::log::detail::fetch_dispatcher().dispatch();
+    });
+
+    MINDSTACK_LOG_INFO("root") << "============== main start ==============";
+
+    MINDSTACK_LOG_INFO("root") << "============== main exit ===============";
+
+    // stop log thread
+    mindstack::core::log::detail::fetch_dispatcher().stop_dispatch();
+    log_thread.join();
 
     return 0;
 }
