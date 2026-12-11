@@ -1,3 +1,4 @@
+#include <cstring>
 #include <stdexcept>
 #include <string>
 
@@ -43,6 +44,26 @@ MINDSTACK_WEB_DEFINE_HANDLER(boom)
     throw std::runtime_error("boom");
 }
 
+MINDSTACK_WEB_DEFINE_HANDLER(validated)
+{
+    static const json_type schema = json_type::parse(
+        "{"
+        "\"type\":\"object\","
+        "\"required\":[\"id\",\"name\"],"
+        "\"properties\":{"
+        "\"id\":{\"type\":\"string\"},"
+        "\"name\":{\"type\":\"string\"}"
+        "}"
+        "}");
+
+    if ( !ctx.validate(schema) ) {
+        g_log += "X";
+        return;
+    }
+
+    g_log += "V";
+}
+
 MINDSTACK_WEB_DEFINE_SERVICE(counter_service)
 {
 public:
@@ -56,11 +77,25 @@ public:
 };
 
 static bool run(method_type method, const std::string& target,
-    response_type& response)
+    response_type& response, const std::string& content_type = std::string(),
+    const std::string& body = std::string())
 {
     request_type request;
     request.set_method(method);
     request.set_target(target);
+
+    if ( !content_type.empty() ) {
+        request.set_field("Content-Type", content_type);
+    }
+
+    buffer_type& buffer = request.body_container();
+    buffer.clear();
+
+    if ( !body.empty() ) {
+        auto view = buffer.prepare(body.size());
+        std::memcpy(view.data(), body.data(), body.size());
+        buffer.commit(body.size());
+    }
 
     return MINDSTACK_WEB_RUN(request, response);
 }
@@ -77,6 +112,8 @@ int main()
     MINDSTACK_WEB_ROUTE(method_type::get, "/users/:id", user,
         route_middleware);
     MINDSTACK_WEB_ROUTE(method_type::get, "/boom", boom);
+    MINDSTACK_WEB_ROUTE(method_type::get, "/validate/:id", validated);
+    MINDSTACK_WEB_ROUTE(method_type::post, "/validate/:id", validated);
 
     MINDSTACK_WEB_REGISTER_SERVICE(counter_service);
     MINDSTACK_WEB_REGISTER_HELPER(view_helper);
@@ -166,6 +203,86 @@ int main()
 
         if ( g_log != "g" ) {
             return 15;
+        }
+    }
+
+    {
+        response_type response;
+        g_log.clear();
+
+        if ( !run(method_type::get, "/validate/7?name=tom", response) ) {
+            return 16;
+        }
+
+        if ( g_log != "gVg" ) {
+            return 17;
+        }
+
+        if ( response.get_status() != status_type::ok ) {
+            return 18;
+        }
+    }
+
+    {
+        response_type response;
+        g_log.clear();
+
+        if ( !run(method_type::get, "/validate/7", response) ) {
+            return 19;
+        }
+
+        if ( g_log != "gXg" ) {
+            return 20;
+        }
+
+        if ( response.get_status() != status_type::bad_request ) {
+            return 21;
+        }
+    }
+
+    {
+        response_type response;
+        g_log.clear();
+
+        if ( !run(method_type::post, "/validate/7", response,
+                "application/json", "{\"name\":\"bob\"}") ) {
+            return 22;
+        }
+
+        if ( g_log != "gVg" ) {
+            return 23;
+        }
+    }
+
+    {
+        response_type response;
+        g_log.clear();
+
+        if ( !run(method_type::post, "/validate/7", response,
+                "application/x-www-form-urlencoded", "name=bob") ) {
+            return 24;
+        }
+
+        if ( g_log != "gVg" ) {
+            return 25;
+        }
+    }
+
+    {
+        response_type response;
+        g_log.clear();
+
+        if ( !run(method_type::post, "/validate/7", response,
+                "application/x-www-form-urlencoded", "other=1") ) {
+            return 26;
+        }
+
+        if ( g_log != "gXg" ) {
+            return 27;
+        }
+
+        if ( response.get_status() != status_type::bad_request ) {
+            return 28;
         }
     }
 

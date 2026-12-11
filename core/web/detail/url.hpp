@@ -61,6 +61,26 @@ inline std::string url_decode(const std::string& value,
     return result;
 }
 
+inline std::string lowercase(const std::string& value)
+{
+    std::string result;
+    result.reserve(value.size());
+
+    for ( std::size_t i = 0; i < value.size(); ++i ) {
+        const char c = value[i];
+        result.push_back(( c >= 'A' && c <= 'Z' )
+            ? static_cast<char>(c - 'A' + 'a') : c);
+    }
+
+    return result;
+}
+
+inline bool starts_with(const std::string& value, const std::string& prefix)
+{
+    return value.size() >= prefix.size()
+        && value.compare(0, prefix.size(), prefix) == 0;
+}
+
 inline std::string parse_path(const std::string& target)
 {
     std::string::size_type end = target.find_first_of("?#");
@@ -70,6 +90,36 @@ inline std::string parse_path(const std::string& target)
     }
 
     return target.substr(0, end);
+}
+
+inline void parse_form_encoded(const std::string& data, json_type& out)
+{
+    out = json_type::object();
+
+    std::string::size_type begin = 0;
+
+    while ( begin < data.size() ) {
+        std::string::size_type amp = data.find('&', begin);
+
+        if ( amp == std::string::npos ) {
+            amp = data.size();
+        }
+
+        std::string item = data.substr(begin, amp - begin);
+
+        if ( !item.empty() ) {
+            std::string::size_type equal = item.find('=');
+
+            if ( equal == std::string::npos ) {
+                out[url_decode(item, true)] = std::string();
+            } else {
+                out[url_decode(item.substr(0, equal), true)] =
+                    url_decode(item.substr(equal + 1), true);
+            }
+        }
+
+        begin = amp + 1;
+    }
 }
 
 inline json_type parse_query(const std::string& target)
@@ -90,29 +140,7 @@ inline json_type parse_query(const std::string& target)
         end = target.size();
     }
 
-    while ( begin < end ) {
-        std::string::size_type amp = target.find('&', begin);
-
-        if ( amp == std::string::npos || amp > end ) {
-            amp = end;
-        }
-
-        std::string item = target.substr(begin, amp - begin);
-
-        if ( !item.empty() ) {
-            std::string::size_type equal = item.find('=');
-
-            if ( equal == std::string::npos ) {
-                result[url_decode(item, true)] = std::string();
-            } else {
-                result[url_decode(item.substr(0, equal), true)] =
-                    url_decode(item.substr(equal + 1), true);
-            }
-        }
-
-        begin = amp + 1;
-    }
-
+    parse_form_encoded(target.substr(begin, end - begin), result);
     return result;
 }
 
