@@ -9,7 +9,6 @@
 #include <string>
 #include <unordered_map>
 #include <utility>
-#include <vector>
 
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/web/detail/component.hpp"
@@ -65,7 +64,7 @@ private:
 
     typedef std::unordered_map<
         method_type,
-        std::vector<route_entry>,
+        std::list<route_entry>,
         method_hash
     > dynamic_map_type;
 
@@ -82,11 +81,12 @@ public:
         };
 
         if ( is_dynamic_pattern(entry.pattern_) ) {
-            std::vector<route_entry>& entries = dynamic_routes_[method];
+            std::list<route_entry>& entries = dynamic_routes_[method];
 
-            for ( std::size_t i = 0; i < entries.size(); ++i ) {
-                if ( entries[i].pattern_ == entry.pattern_ ) {
-                    entries[i] = std::move(entry);
+            for ( auto iter = entries.begin();
+                iter != entries.end(); ++iter ) {
+                if ( iter->pattern_ == entry.pattern_ ) {
+                    *iter = std::move(entry);
                     return;
                 }
             }
@@ -99,8 +99,8 @@ public:
 
     bool route(context& ctx) const
     {
-        const method_type method = ctx.get_request().get_method();
-        const std::string path = normalize_path(ctx.path_);
+        method_type method = ctx.get_request().get_method();
+        std::string path = normalize_path(ctx.path_);
 
         json_type params = json_type::object();
         const route_entry* entry = find_static(method, path);
@@ -125,15 +125,13 @@ private:
     const route_entry* find_static(method_type method,
         const std::string& path) const
     {
-        const method_map_type::const_iterator method_iter =
-            static_routes_.find(method);
+        auto method_iter = static_routes_.find(method);
 
         if ( method_iter == static_routes_.end() ) {
             return 0;
         }
 
-        const path_map_type::const_iterator entry_iter =
-            method_iter->second.find(path);
+        auto entry_iter = method_iter->second.find(path);
 
         if ( entry_iter == method_iter->second.end() ) {
             return 0;
@@ -145,21 +143,19 @@ private:
     const route_entry* find_dynamic(method_type method,
         const std::string& path, json_type& params) const
     {
-        const dynamic_map_type::const_iterator method_iter =
-            dynamic_routes_.find(method);
+        auto method_iter = dynamic_routes_.find(method);
 
         if ( method_iter == dynamic_routes_.end() ) {
             return 0;
         }
 
-        const std::vector<route_entry>& entries = method_iter->second;
+        const std::list<route_entry>& entries = method_iter->second;
 
-        for ( std::size_t i = 0; i < entries.size(); ++i ) {
+        for ( auto iter = entries.begin(); iter != entries.end(); ++iter ) {
             params = json_type::object();
 
-            if ( match_pattern(entries[i].pattern_,
-                    path, params) ) {
-                return &entries[i];
+            if ( match_pattern(iter->pattern_, path, params) ) {
+                return &(*iter);
             }
         }
 

@@ -194,8 +194,8 @@ int main()
 
     {
         const cron::cronexpr expr = cron::make_cron("0 */15 * * * *");
-        const std::time_t now = std::time(0);
-        const std::time_t next = cron::cron_next(expr, now);
+        std::time_t now = std::time(0);
+        std::time_t next = cron::cron_next(expr, now);
 
         if ( next == cron::INVALID_TIME || next <= now ) {
             return 30;
@@ -242,8 +242,7 @@ int main()
             return 38;
         }
 
-        const response_type::const_iterator type_iter =
-            response.get_field("Content-Type");
+        auto type_iter = response.get_field("Content-Type");
 
         if ( type_iter == response.field_end()
             || type_iter->second.find("text/plain") == std::string::npos ) {
@@ -275,8 +274,7 @@ int main()
             return 43;
         }
 
-        const response_type::const_iterator type_iter =
-            response.get_field("Content-Type");
+        auto type_iter = response.get_field("Content-Type");
 
         if ( type_iter == response.field_end()
             || type_iter->second.find("text/html") == std::string::npos ) {

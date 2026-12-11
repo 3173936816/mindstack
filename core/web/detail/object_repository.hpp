@@ -42,7 +42,7 @@ public:
     std::shared_ptr<Object> get() const
     {
         const object_id_type id = object_registry_base<Object>::id();
-        const object_map_type::const_iterator iter = objects_.find(id);
+        auto iter = objects_.find(id);
 
         if ( iter == objects_.end() ) {
             return 0;

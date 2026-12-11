@@ -83,7 +83,7 @@ inline bool starts_with(const std::string& value, const std::string& prefix)
 
 inline std::string parse_path(const std::string& target)
 {
-    std::string::size_type end = target.find_first_of("?#");
+    std::size_t end = target.find_first_of("?#");
 
     if ( end == std::string::npos ) {
         return target;
@@ -96,10 +96,10 @@ inline void parse_form_encoded(const std::string& data, json_type& out)
 {
     out = json_type::object();
 
-    std::string::size_type begin = 0;
+    std::size_t begin = 0;
 
     while ( begin < data.size() ) {
-        std::string::size_type amp = data.find('&', begin);
+        std::size_t amp = data.find('&', begin);
 
         if ( amp == std::string::npos ) {
             amp = data.size();
@@ -108,7 +108,7 @@ inline void parse_form_encoded(const std::string& data, json_type& out)
         std::string item = data.substr(begin, amp - begin);
 
         if ( !item.empty() ) {
-            std::string::size_type equal = item.find('=');
+            std::size_t equal = item.find('=');
 
             if ( equal == std::string::npos ) {
                 out[url_decode(item, true)] = std::string();
@@ -126,7 +126,7 @@ inline json_type parse_query(const std::string& target)
 {
     json_type result = json_type::object();
 
-    std::string::size_type begin = target.find('?');
+    std::size_t begin = target.find('?');
 
     if ( begin == std::string::npos ) {
         return result;
@@ -134,7 +134,7 @@ inline json_type parse_query(const std::string& target)
 
     ++begin;
 
-    std::string::size_type end = target.find('#', begin);
+    std::size_t end = target.find('#', begin);
 
     if ( end == std::string::npos ) {
         end = target.size();

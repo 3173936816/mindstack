@@ -6,11 +6,11 @@
 #include <cstddef>
 #include <ctime>
 #include <functional>
+#include <list>
 #include <map>
 #include <sstream>
 #include <stdexcept>
 #include <string>
-#include <vector>
 
 #include <croncpp.h>
 #include <lcy/asio/io_context.hpp>
@@ -126,9 +126,9 @@ private:
 
     static long long next_cron_ms(const cron::cronexpr& expr)
     {
-        const std::time_t now =
+        std::time_t now =
             static_cast<std::time_t>(now_ms() / 1000);
-        const std::time_t next = cron::cron_next(expr, now);
+        std::time_t next = cron::cron_next(expr, now);
 
         if ( next == cron::INVALID_TIME ) {
             return 0;
@@ -145,8 +145,9 @@ private:
             deadline = tasks_.begin()->first;
         }
 
-        for ( std::size_t i = 0; i < cron_tasks_.size(); ++i ) {
-            const long long value = cron_tasks_[i].deadline_;
+        for ( auto iter = cron_tasks_.begin();
+            iter != cron_tasks_.end(); ++iter ) {
+            long long value = iter->deadline_;
 
             if ( value != 0 && ( deadline == 0 || value < deadline ) ) {
                 deadline = value;
@@ -162,7 +163,7 @@ private:
             return;
         }
 
-        const long long deadline = next_deadline();
+        long long deadline = next_deadline();
 
         if ( deadline == 0 ) {
             return;
@@ -185,7 +186,7 @@ private:
 
         waiting_ = false;
 
-        const long long now = now_ms();
+        long long now = now_ms();
 
         run_schedule_tasks(now);
         run_cron_tasks(now);
@@ -203,8 +204,7 @@ private:
             tasks_.erase(tasks_.begin());
         }
 
-        for ( task_map_type::iterator iter = ready.begin();
-            iter != ready.end(); ++iter ) {
+        for ( auto iter = ready.begin(); iter != ready.end(); ++iter ) {
             try {
                 iter->second();
             } catch ( ... ) {
@@ -214,21 +214,18 @@ private:
 
     void run_cron_tasks(long long now)
     {
-        for ( std::size_t i = 0; i < cron_tasks_.size(); ++i ) {
-            if ( cron_tasks_[i].deadline_ == 0
-                || cron_tasks_[i].deadline_ > now ) {
+        for ( auto iter = cron_tasks_.begin();
+            iter != cron_tasks_.end(); ++iter ) {
+            if ( iter->deadline_ == 0 || iter->deadline_ > now ) {
                 continue;
             }
 
             try {
-                cron_tasks_[i].task_();
+                iter->task_();
             } catch ( ... ) {
             }
 
-            if ( i < cron_tasks_.size() ) {
-                cron_tasks_[i].deadline_ =
-                    next_cron_ms(cron_tasks_[i].expr_);
-            }
+            iter->deadline_ = next_cron_ms(iter->expr_);
         }
     }
 
@@ -237,7 +234,7 @@ private:
     lcy::asio::system_timer timer_;
     lcy::asio::work_guard work_guard_;
     std::multimap<long long, task_type> tasks_;
-    std::vector<cron_task> cron_tasks_;
+    std::list<cron_task> cron_tasks_;
     std::atomic<bool> running_{false};
     bool waiting_ = false;
 };

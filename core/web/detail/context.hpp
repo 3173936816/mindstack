@@ -135,7 +135,7 @@ public:
         body_parsed_ = true;
 
         const buffer_type& buffer = request_.body_container();
-        const std::string raw(
+        std::string raw(
             static_cast<const char*>(buffer.data()), buffer.size());
 
         if ( raw.empty() ) {
@@ -143,8 +143,7 @@ public:
         }
 
         std::string content_type;
-        const request_type::const_iterator iter =
-            request_.get_field("Content-Type");
+        auto iter = request_.get_field("Content-Type");
 
         if ( iter != request_.field_end() ) {
             content_type = lowercase(iter->second);
@@ -216,8 +215,7 @@ private:
             return;
         }
 
-        for ( json_type::const_iterator iter = src.begin();
-            iter != src.end(); ++iter ) {
+        for ( auto iter = src.begin(); iter != src.end(); ++iter ) {
             dst[iter.key()] = iter.value();
         }
     }

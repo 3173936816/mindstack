@@ -2,8 +2,8 @@
 #define __MINDSTACK_CORE_WEB_DETAIL_ROUTE_PATTERN_HPP__
 
 #include <cstddef>
+#include <list>
 #include <string>
-#include <vector>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/web/detail/url.hpp"
@@ -38,10 +38,10 @@ inline std::string normalize_path(const std::string& path)
     return result;
 }
 
-inline std::vector<std::string> split_path(const std::string& path)
+inline std::list<std::string> split_path(const std::string& path)
 {
-    std::vector<std::string> parts;
-    std::string::size_type begin = 0;
+    std::list<std::string> parts;
+    std::size_t begin = 0;
 
     while ( begin < path.size() ) {
         if ( path[begin] == '/' ) {
@@ -49,7 +49,7 @@ inline std::vector<std::string> split_path(const std::string& path)
             continue;
         }
 
-        std::string::size_type end = path.find('/', begin);
+        std::size_t end = path.find('/', begin);
 
         if ( end == std::string::npos ) {
             end = path.size();
@@ -65,43 +65,49 @@ inline std::vector<std::string> split_path(const std::string& path)
 inline bool match_pattern(const std::string& pattern,
     const std::string& path, json_type& params)
 {
-    const std::vector<std::string> pattern_parts = split_path(pattern);
-    const std::vector<std::string> path_parts = split_path(path);
+    const std::list<std::string> pattern_parts = split_path(pattern);
+    const std::list<std::string> path_parts = split_path(path);
 
-    for ( std::size_t i = 0; i < pattern_parts.size(); ++i ) {
-        if ( pattern_parts[i] == "*" ) {
+    auto pattern_iter = pattern_parts.begin();
+    auto path_iter = path_parts.begin();
+
+    while ( pattern_iter != pattern_parts.end() ) {
+        if ( *pattern_iter == "*" ) {
             std::string rest;
 
-            for ( std::size_t j = i; j < path_parts.size(); ++j ) {
+            while ( path_iter != path_parts.end() ) {
                 if ( !rest.empty() ) {
                     rest.push_back('/');
                 }
 
-                rest += path_parts[j];
+                rest += *path_iter;
+                ++path_iter;
             }
 
             params["path"] = url_decode(rest, false);
             return true;
         }
 
-        if ( i >= path_parts.size() ) {
+        if ( path_iter == path_parts.end() ) {
             return false;
         }
 
-        if ( !pattern_parts[i].empty()
-            && pattern_parts[i][0] == ':' ) {
-            if ( path_parts[i].empty() ) {
+        if ( !pattern_iter->empty() && (*pattern_iter)[0] == ':' ) {
+            if ( path_iter->empty() ) {
                 return false;
             }
 
-            params[pattern_parts[i].substr(1)] =
-                url_decode(path_parts[i], false);
-        } else if ( pattern_parts[i] != path_parts[i] ) {
+            params[pattern_iter->substr(1)] =
+                url_decode(*path_iter, false);
+        } else if ( *pattern_iter != *path_iter ) {
             return false;
         }
+
+        ++pattern_iter;
+        ++path_iter;
     }
 
-    return pattern_parts.size() == path_parts.size();
+    return path_iter == path_parts.end();
 }
 
 }   // namespace detail

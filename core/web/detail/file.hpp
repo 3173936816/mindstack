@@ -37,10 +37,10 @@ inline bool is_safe_relative_path(const std::string& path)
         return false;
     }
 
-    std::string::size_type begin = 0;
+    std::size_t begin = 0;
 
     while ( begin <= path.size() ) {
-        std::string::size_type end = path.find('/', begin);
+        std::size_t end = path.find('/', begin);
 
         if ( end == std::string::npos ) {
             end = path.size();
@@ -58,13 +58,13 @@ inline bool is_safe_relative_path(const std::string& path)
 
 inline std::string mime_type(const std::string& path)
 {
-    const std::string::size_type dot = path.find_last_of('.');
+    std::size_t dot = path.find_last_of('.');
 
     if ( dot == std::string::npos ) {
         return "application/octet-stream";
     }
 
-    const std::string ext = lowercase(path.substr(dot + 1));
+    std::string ext = lowercase(path.substr(dot + 1));
 
     if ( ext == "html" || ext == "htm" ) {
         return "text/html; charset=utf-8";

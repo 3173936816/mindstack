@@ -33,13 +33,7 @@ public:
 
 private:
     friend application& fetch_app();
-
     application() {}
-
-    ~application()
-    {
-        stop_schedule();
-    }
 
 public:
     void load_config_from_json(const json_type& json)
@@ -49,7 +43,7 @@ public:
                 "web::application::load_config_from_json : json is not object");
         }
 
-        json_type::const_iterator iter = json.find("web");
+        auto iter = json.find("web");
 
         if ( iter == json.end() ) {
             throw std::runtime_error(
@@ -155,13 +149,13 @@ private:
 
     bool static_file(const std::string& path, std::string& file) const
     {
-        const json_type::const_iterator iter = config_.find("static_path");
+        auto iter = config_.find("static_path");
 
         if ( iter == config_.end() || !iter->is_string() ) {
             return false;
         }
 
-        const std::string root = iter->get<std::string>();
+        std::string root = iter->get<std::string>();
 
         if ( root.empty() ) {
             return false;
@@ -210,8 +204,7 @@ private:
     {
         ctx.set_status(status_type::not_found);
 
-        const json_type::const_iterator iter =
-            config_.find("not_found_page");
+        auto iter = config_.find("not_found_page");
 
         if ( iter != config_.end() && iter->is_string() ) {
             std::string content;
