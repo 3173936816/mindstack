@@ -111,9 +111,15 @@ public:
             run_chain(ctx, middlewares_.begin(), [&ctx, &matched, this]() {
                 matched = router_.route(ctx);
 
-                if ( !matched && !serve_static(ctx) ) {
-                    write_not_found(ctx);
+                if ( matched ) {
+                    return;
                 }
+
+                if ( serve_static(ctx) ) {
+                    return;
+                }
+
+                write_not_found(ctx);
             });
         } catch ( ... ) {
             matched = false;
