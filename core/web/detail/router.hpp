@@ -105,11 +105,11 @@ public:
         json_type params = json_type::object();
         const route_entry* entry = find_static_route(method, path);
 
-        if ( entry == 0 ) {
+        if ( !entry ) {
             entry = match_dynamic_route(method, path, params);
         }
 
-        if ( entry == 0 ) {
+        if ( !entry ) {
             return false;
         }
 
