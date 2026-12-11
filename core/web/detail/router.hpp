@@ -174,7 +174,7 @@ private:
 
         middleware_base::sptr_type middleware = *iter;
 
-        middleware->handle(ctx, [&ctx, iter, &end, &handler]() {
+        middleware->handle(ctx, [&ctx, iter, &end, &handler]() mutable {
             run_middlewares(ctx, ++iter, end, handler);
         });
     }
