@@ -167,7 +167,7 @@ private:
 
     bool resolve_static_file(const std::string& path, std::string& file) const
     {
-        auto iter = config_.find("static_path");
+        auto iter = config_.find("static_path_prefix");
 
         if ( iter == config_.end() || !iter->is_string() ) {
             return false;
