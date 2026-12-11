@@ -15,7 +15,7 @@
 #include "mindstack/core/web/detail/component.hpp"
 #include "mindstack/core/web/detail/context.hpp"
 #include "mindstack/core/web/detail/route_pattern.hpp"
-#include "mindstack/core/web/types.hpp"
+#include "mindstack/core/types.hpp"
 
 namespace mindstack
 {
@@ -25,14 +25,6 @@ namespace web
 {
 namespace detail
 {
-
-struct method_hash
-{
-    std::size_t operator()(method_type method) const
-    {
-        return std::hash<int>()(static_cast<int>(method));
-    }
-};
 
 class router :
     private noncopyable
@@ -50,6 +42,14 @@ private:
         std::string pattern_;
         handler_func_type handler_;
         std::list<middleware_base::sptr_type> middlewares_;
+    };
+
+    struct method_hash
+    {
+        std::size_t operator()(method_type method) const
+        {
+            return std::hash<int>()(static_cast<int>(method));
+        }
     };
 
     typedef std::unordered_map<
@@ -70,7 +70,7 @@ private:
     > dynamic_map_type;
 
 public:
-    template <typename... Middlewares>
+    template <typename... MiddlewareTypes>
     void add(method_type method, const std::string& path,
         handler_func_type handler)
     {
@@ -78,7 +78,7 @@ public:
         entry.pattern_ = normalize_path(path);
         entry.handler_ = std::move(handler);
         entry.middlewares_ = {
-            std::make_shared<Middlewares>()...
+            std::make_shared<MiddlewareTypes>()...
         };
 
         if ( is_dynamic_pattern(entry.pattern_) ) {

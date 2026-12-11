@@ -25,7 +25,7 @@
 
     "web": {
         "static_path": "XXXX",
-        "not_found_page:": "XXXX.html",
+        "not_found_page": "XXXX.html",
         "schedule_enable": true
     }
 }

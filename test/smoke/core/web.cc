@@ -2,8 +2,10 @@
 #include <chrono>
 #include <cstring>
 #include <ctime>
+#include <fstream>
 #include <stdexcept>
 #include <string>
+#include <sys/stat.h>
 #include <thread>
 
 #include <croncpp.h>
@@ -127,8 +129,27 @@ static bool run(method_type method, const std::string& target,
 
 int main()
 {
-    MINDSTACK_WEB_APP().load_config_from_json(
-        json_type{{"web", json_type::object()}});
+    const std::string static_dir = "/tmp/mindstack_web_smoke";
+    ::mkdir(static_dir.c_str(), 0700);
+
+    {
+        std::ofstream stream((static_dir + "/hello.txt").c_str());
+        stream << "hello static";
+    }
+
+    {
+        std::ofstream stream((static_dir + "/404.html").c_str());
+        stream << "<h1>not found</h1>";
+    }
+
+    json_type web = json_type::object();
+    web["static_path"] = static_dir;
+    web["not_found_page"] = static_dir + "/404.html";
+
+    json_type web_config = json_type::object();
+    web_config["web"] = web;
+
+    MINDSTACK_WEB_APP().load_config_from_json(web_config);
 
     MINDSTACK_WEB_USE(global_middleware);
 
@@ -202,6 +223,64 @@ int main()
 
         if ( !thrown ) {
             return 33;
+        }
+    }
+
+    {
+        response_type response;
+        g_log.clear();
+
+        if ( run(method_type::get, "/hello.txt", response) ) {
+            return 36;
+        }
+
+        if ( g_log != "gg" ) {
+            return 37;
+        }
+
+        if ( response.get_status() != status_type::ok ) {
+            return 38;
+        }
+
+        const response_type::const_iterator type_iter =
+            response.get_field("Content-Type");
+
+        if ( type_iter == response.field_end()
+            || type_iter->second.find("text/plain") == std::string::npos ) {
+            return 39;
+        }
+
+        const buffer_type& buffer = response.body_container();
+        const std::string content(
+            static_cast<const char*>(buffer.data()), buffer.size());
+
+        if ( content != "hello static" ) {
+            return 40;
+        }
+    }
+
+    {
+        response_type response;
+        g_log.clear();
+
+        if ( run(method_type::get, "/no-such-file", response) ) {
+            return 41;
+        }
+
+        if ( g_log != "gg" ) {
+            return 42;
+        }
+
+        if ( response.get_status() != status_type::not_found ) {
+            return 43;
+        }
+
+        const response_type::const_iterator type_iter =
+            response.get_field("Content-Type");
+
+        if ( type_iter == response.field_end()
+            || type_iter->second.find("text/html") == std::string::npos ) {
+            return 44;
         }
     }
 

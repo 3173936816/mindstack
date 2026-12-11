@@ -16,6 +16,25 @@ inline std::string config_file(const std::string& env)
     return "config/config." + env + ".json";
 }
 
+inline bool schedule_enabled(const mindstack::core::json_type& config)
+{
+    const mindstack::core::json_type::const_iterator web_iter =
+        config.find("web");
+
+    if ( web_iter == config.end() || !web_iter->is_object() ) {
+        return true;
+    }
+
+    const mindstack::core::json_type::const_iterator iter =
+        web_iter->find("schedule_enable");
+
+    if ( iter == web_iter->end() || !iter->is_boolean() ) {
+        return true;
+    }
+
+    return iter->get<bool>();
+}
+
 int main()
 {
     // change work dir to project root
@@ -63,15 +82,21 @@ int main()
     });
 
     // start schedule thread
-    std::thread schedule_thread = std::thread([]() {
-        MINDSTACK_WEB_APP().schedule();
-    });
+    std::thread schedule_thread;
+
+    if ( schedule_enabled(config) ) {
+        schedule_thread = std::thread([]() {
+            MINDSTACK_WEB_APP().schedule();
+        });
+    }
 
     // run server
 
     // stop schedule thread
-    MINDSTACK_WEB_APP().stop_schedule();
-    schedule_thread.join();
+    if ( schedule_thread.joinable() ) {
+        MINDSTACK_WEB_APP().stop_schedule();
+        schedule_thread.join();
+    }
 
     // stop log thread
     MINDSTACK_LOG_DISPATCHER().stop_dispatch();

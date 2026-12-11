@@ -3,7 +3,7 @@
 
 #include <memory>
 
-#include "mindstack/core/web/types.hpp"
+#include "mindstack/core/types.hpp"
 #include "mindstack/core/web/detail/context.hpp"
 #include "mindstack/core/web/detail/component.hpp"
 #include "mindstack/core/web/detail/router.hpp"

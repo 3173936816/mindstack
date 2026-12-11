@@ -12,7 +12,7 @@
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
-#include "mindstack/core/web/types.hpp"
+#include "mindstack/core/types.hpp"
 #include "mindstack/core/web/detail/url.hpp"
 #include "mindstack/core/web/detail/template_render.hpp"
 
@@ -168,6 +168,12 @@ public:
         response_.set_status(s);
     }
 
+    void set_content_type(const std::string& type)
+    {
+        response_.remove_fields("Content-Type");
+        response_.set_field("Content-Type", type);
+    }
+
     void set_body(const std::string& body)
     {
         buffer_type& buffer = response_.body_container();
@@ -186,17 +192,13 @@ public:
 
     void set_json_body(const json_type& json)
     {
-        response_.remove_fields("Content-Type");
-        response_.set_field("Content-Type", "application/json; charset=utf-8");
-
+        set_content_type("application/json; charset=utf-8");
         set_body(json.dump());
     }
 
     void render(const std::string& file, const json_type& json)
     {
-        response_.remove_fields("Content-Type");
-        response_.set_field("Content-Type", "text/html; charset=utf-8");
-
+        set_content_type("text/html; charset=utf-8");
         set_body(render_template("app/view/" + file, json));
     }
 

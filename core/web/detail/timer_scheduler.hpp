@@ -57,7 +57,7 @@ public:
     void add_cron(const std::string& expression, task_type task)
     {
         cron_task entry;
-        entry.expr_ = cron::make_cron(cron_expression(expression));
+        entry.expr_ = cron::make_cron(normalize_cron_expression(expression));
         entry.task_ = std::move(task);
         entry.deadline_ = next_cron_ms(entry.expr_);
 
@@ -107,7 +107,7 @@ private:
             std::chrono::system_clock::now().time_since_epoch()).count();
     }
 
-    static std::string cron_expression(const std::string& expression)
+    static std::string normalize_cron_expression(const std::string& expression)
     {
         std::istringstream stream(expression);
         std::string field;
@@ -137,12 +137,8 @@ private:
         return static_cast<long long>(next) * 1000;
     }
 
-    void arm_timer()
+    long long next_deadline() const
     {
-        if ( waiting_ ) {
-            return;
-        }
-
         long long deadline = 0;
 
         if ( !tasks_.empty() ) {
@@ -156,6 +152,17 @@ private:
                 deadline = value;
             }
         }
+
+        return deadline;
+    }
+
+    void arm_timer()
+    {
+        if ( waiting_ ) {
+            return;
+        }
+
+        const long long deadline = next_deadline();
 
         if ( deadline == 0 ) {
             return;
@@ -179,6 +186,15 @@ private:
         waiting_ = false;
 
         const long long now = now_ms();
+
+        run_schedule_tasks(now);
+        run_cron_tasks(now);
+
+        arm_timer();
+    }
+
+    void run_schedule_tasks(long long now)
+    {
         task_map_type ready;
 
         while ( !tasks_.empty() && tasks_.begin()->first <= now ) {
@@ -194,7 +210,10 @@ private:
             } catch ( ... ) {
             }
         }
+    }
 
+    void run_cron_tasks(long long now)
+    {
         for ( std::size_t i = 0; i < cron_tasks_.size(); ++i ) {
             if ( cron_tasks_[i].deadline_ == 0
                 || cron_tasks_[i].deadline_ > now ) {
@@ -211,8 +230,6 @@ private:
                     next_cron_ms(cron_tasks_[i].expr_);
             }
         }
-
-        arm_timer();
     }
 
 private:

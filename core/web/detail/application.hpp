@@ -1,19 +1,18 @@
 #ifndef __MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP__
 #define __MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP__
 
-#include <cstddef>
-#include <functional>
 #include <iterator>
 #include <list>
 #include <memory>
 #include <stdexcept>
 #include <string>
-#include <unordered_map>
 #include <utility>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/web/detail/component.hpp"
+#include "mindstack/core/web/detail/file.hpp"
+#include "mindstack/core/web/detail/object_repository.hpp"
 #include "mindstack/core/web/detail/router.hpp"
 #include "mindstack/core/web/detail/timer_scheduler.hpp"
 
@@ -78,41 +77,25 @@ public:
     template <typename Service>
     void register_service(typename service_base<Service>::sptr_type ssptr)
     {
-        if ( ssptr ) {
-            services_[ssptr->get_id()] = std::move(ssptr);
-        }
+        services_.add(std::move(ssptr));
     }
 
     template <typename Service>
     typename service_base<Service>::sptr_type get_service() const
     {
-        auto id = service_base<Service>::id();
-
-        auto iter = services_.find(id);
-        if ( iter != services_.end() ) {
-            return std::static_pointer_cast<Service>(iter->second);
-        }
-        return 0;
+        return services_.get<Service>();
     }
 
     template <typename Helper>
     void register_helper(typename helper_base<Helper>::sptr_type hsptr)
     {
-        if ( hsptr ) {
-            helpers_[hsptr->get_id()] = std::move(hsptr);
-        }
+        helpers_.add(std::move(hsptr));
     }
 
     template <typename Helper>
     typename helper_base<Helper>::sptr_type get_helper() const
     {
-        auto id = helper_base<Helper>::id();
-
-        auto iter = helpers_.find(id);
-        if ( iter != helpers_.end() ) {
-            return std::static_pointer_cast<Helper>(iter->second);
-        }
-        return 0;
+        return helpers_.get<Helper>();
     }
 
     application& use(middleware_base::sptr_type middleware)
@@ -134,15 +117,10 @@ public:
             run_chain(ctx, middlewares_.begin(), [&ctx, &matched, this]() {
                 matched = router_.route(ctx);
 
-                if ( !matched ) {
-                    ctx.set_status(status_type::not_found);
-                    ctx.set_json_body(json_type{{"error", "not found"}});
+                if ( !matched && !serve_static(ctx) ) {
+                    write_not_found(ctx);
                 }
             });
-        } catch ( const std::exception& ) {
-            matched = false;
-            ctx.set_status(status_type::internal_server_error);
-            ctx.set_json_body(json_type{{"error", "internal server error"}});
         } catch ( ... ) {
             matched = false;
             ctx.set_status(status_type::internal_server_error);
@@ -175,6 +153,79 @@ public:
 private:
     typedef middleware_base::next_func_type next_func_type;
 
+    bool static_file(const std::string& path, std::string& file) const
+    {
+        const json_type::const_iterator iter = config_.find("static_path");
+
+        if ( iter == config_.end() || !iter->is_string() ) {
+            return false;
+        }
+
+        const std::string root = iter->get<std::string>();
+
+        if ( root.empty() ) {
+            return false;
+        }
+
+        std::string relative = path;
+
+        while ( !relative.empty() && relative[0] == '/' ) {
+            relative.erase(0, 1);
+        }
+
+        relative = detail::url_decode(relative, false);
+
+        if ( relative.empty() || relative[relative.size() - 1] == '/' ) {
+            relative += "index.html";
+        }
+
+        if ( !detail::is_safe_relative_path(relative) ) {
+            return false;
+        }
+
+        file = root + "/" + relative;
+        return true;
+    }
+
+    bool serve_static(context& ctx) const
+    {
+        std::string file;
+
+        if ( !static_file(ctx.get_path(), file) ) {
+            return false;
+        }
+
+        std::string content;
+
+        if ( !detail::read_file(file, content) ) {
+            return false;
+        }
+
+        ctx.set_content_type(detail::mime_type(file));
+        ctx.set_body(content);
+        return true;
+    }
+
+    void write_not_found(context& ctx) const
+    {
+        ctx.set_status(status_type::not_found);
+
+        const json_type::const_iterator iter =
+            config_.find("not_found_page");
+
+        if ( iter != config_.end() && iter->is_string() ) {
+            std::string content;
+
+            if ( detail::read_file(iter->get<std::string>(), content) ) {
+                ctx.set_content_type("text/html; charset=utf-8");
+                ctx.set_body(content);
+                return;
+            }
+        }
+
+        ctx.set_json_body(json_type{{"error", "not found"}});
+    }
+
     void run_chain(context& ctx,
         std::list<middleware_base::sptr_type>::const_iterator iter,
         const next_func_type& handler) const
@@ -192,19 +243,10 @@ private:
     }
 
 private:
-    typedef object_base::object_id object_id_type;
-    typedef object_base::sptr_type object_sptr_type;
-
-    typedef std::unordered_map<
-        object_id_type,
-        object_sptr_type,
-        object_id_hash
-    > object_map_type;
-
     json_type config_;
     router router_;
-    object_map_type services_;
-    object_map_type helpers_;
+    object_repository services_;
+    object_repository helpers_;
     std::list<middleware_base::sptr_type> middlewares_;
     timer_scheduler timer_scheduler_;
 };
