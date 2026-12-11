@@ -24,8 +24,8 @@
     },
 
     "web": {
-        "static_path": "XXXX",
-        "not_found_page": "XXXX.html",
+        "static_path": "app/public/",
+        "not_found_page": "app/public/404.html",
         "schedule_enable": true
     }
 }

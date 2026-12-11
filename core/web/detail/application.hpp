@@ -101,21 +101,22 @@ public:
         return *this;
     }
 
-    bool run(request_type& request, response_type& response) const
+    bool run_route(request_type& request, response_type& response) const
     {
         context ctx(request, response);
 
         bool matched = false;
 
         try {
-            run_chain(ctx, middlewares_.begin(), [&ctx, &matched, this]() {
+            run_middlewares(ctx, middlewares_.begin(),
+                [&ctx, &matched, this]() {
                 matched = router_.route(ctx);
 
                 if ( matched ) {
                     return;
                 }
 
-                if ( serve_static(ctx) ) {
+                if ( serve_static_file(ctx) ) {
                     return;
                 }
 
@@ -164,7 +165,7 @@ public:
 private:
     typedef middleware_base::next_func_type next_func_type;
 
-    bool static_file(const std::string& path, std::string& file) const
+    bool resolve_static_file(const std::string& path, std::string& file) const
     {
         auto iter = config_.find("static_path");
 
@@ -184,13 +185,13 @@ private:
             relative.erase(0, 1);
         }
 
-        relative = detail::url_decode(relative, false);
+        relative = url_decode(relative, false);
 
         if ( relative.empty() || relative[relative.size() - 1] == '/' ) {
             relative += "index.html";
         }
 
-        if ( !detail::is_safe_relative_path(relative) ) {
+        if ( !is_safe_relative_path(relative) ) {
             return false;
         }
 
@@ -198,21 +199,21 @@ private:
         return true;
     }
 
-    bool serve_static(context& ctx) const
+    bool serve_static_file(context& ctx) const
     {
         std::string file;
 
-        if ( !static_file(ctx.get_path(), file) ) {
+        if ( !resolve_static_file(ctx.get_path(), file) ) {
             return false;
         }
 
         std::string content;
 
-        if ( !detail::read_file(file, content) ) {
+        if ( !read_file(file, content) ) {
             return false;
         }
 
-        ctx.set_content_type(detail::mime_type(file));
+        ctx.set_content_type(mime_type(file));
         ctx.set_body(content);
         return true;
     }
@@ -226,7 +227,7 @@ private:
         if ( iter != config_.end() && iter->is_string() ) {
             std::string content;
 
-            if ( detail::read_file(iter->get<std::string>(), content) ) {
+            if ( read_file(iter->get<std::string>(), content) ) {
                 ctx.set_content_type("text/html; charset=utf-8");
                 ctx.set_body(content);
                 return;
@@ -236,7 +237,7 @@ private:
         ctx.set_json_body(json_type{{"error", "not found"}});
     }
 
-    void run_chain(context& ctx,
+    void run_middlewares(context& ctx,
         std::list<middleware_base::sptr_type>::const_iterator iter,
         const next_func_type& handler) const
     {
@@ -248,7 +249,7 @@ private:
         middleware_base::sptr_type middleware = *iter;
 
         middleware->handle(ctx, [this, &ctx, iter, &handler]() {
-            run_chain(ctx, std::next(iter), handler);
+            run_middlewares(ctx, std::next(iter), handler);
         });
     }
 

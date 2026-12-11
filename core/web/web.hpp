@@ -50,7 +50,7 @@
         std::make_shared<type>()))
 
 #define MINDSTACK_WEB_REGISTER_ROUTE(method, path, handler, ...) \
-    (::mindstack::core::web::detail::fetch_app().get_router().add<__VA_ARGS__>( \
+    (::mindstack::core::web::detail::fetch_app().get_router().add_route<__VA_ARGS__>( \
         method, path, handler))
 
 #define MINDSTACK_WEB_REGISTER_SERVICE(type) \
@@ -68,7 +68,7 @@
     (::mindstack::core::web::detail::fetch_app().get_helper<type>())
 
 #define MINDSTACK_WEB_RUN_ROUTE(request, response) \
-    (::mindstack::core::web::detail::fetch_app().run(request, response))
+    (::mindstack::core::web::detail::fetch_app().run_route(request, response))
 
 #define MINDSTACK_WEB_REGISTER_SCHEDULE(delay_ms, task) \
     (::mindstack::core::web::detail::fetch_app().add_schedule(delay_ms, task))

@@ -70,7 +70,7 @@ private:
 
 public:
     template <typename... MiddlewareTypes>
-    void add(method_type method, const std::string& path,
+    void add_route(method_type method, const std::string& path,
         handler_func_type handler)
     {
         route_entry entry;
@@ -103,10 +103,10 @@ public:
         std::string path = normalize_path(ctx.path_);
 
         json_type params = json_type::object();
-        const route_entry* entry = find_static(method, path);
+        const route_entry* entry = find_static_route(method, path);
 
         if ( entry == 0 ) {
-            entry = find_dynamic(method, path, params);
+            entry = match_dynamic_route(method, path, params);
         }
 
         if ( entry == 0 ) {
@@ -115,14 +115,14 @@ public:
 
         ctx.set_params(std::move(params));
 
-        run_chain(ctx, entry->middlewares_.begin(),
+        run_middlewares(ctx, entry->middlewares_.begin(),
             entry->middlewares_.end(), entry->handler_);
 
         return true;
     }
 
 private:
-    const route_entry* find_static(method_type method,
+    const route_entry* find_static_route(method_type method,
         const std::string& path) const
     {
         auto method_iter = static_routes_.find(method);
@@ -140,7 +140,7 @@ private:
         return &entry_iter->second;
     }
 
-    const route_entry* find_dynamic(method_type method,
+    const route_entry* match_dynamic_route(method_type method,
         const std::string& path, json_type& params) const
     {
         auto method_iter = dynamic_routes_.find(method);
@@ -162,7 +162,7 @@ private:
         return 0;
     }
 
-    static void run_chain(context& ctx,
+    static void run_middlewares(context& ctx,
         std::list<middleware_base::sptr_type>::const_iterator iter,
         const std::list<middleware_base::sptr_type>::const_iterator& end,
         const handler_func_type& handler)
@@ -175,7 +175,7 @@ private:
         middleware_base::sptr_type middleware = *iter;
 
         middleware->handle(ctx, [&ctx, iter, &end, &handler]() {
-            run_chain(ctx, std::next(iter), end, handler);
+            run_middlewares(ctx, std::next(iter), end, handler);
         });
     }
 
