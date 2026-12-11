@@ -224,6 +224,7 @@ private:
             try {
                 iter->task_();
             } catch ( ... ) {
+                // nothing to do
             }
 
             iter->deadline_ = next_cron_ms(iter->expr_);
