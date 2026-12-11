@@ -1,0 +1,73 @@
+#ifndef __MINDSTACK_CORE_WEB_WEB_HPP__
+#define __MINDSTACK_CORE_WEB_WEB_HPP__
+
+#include <memory>
+
+#include "mindstack/core/web/types.hpp"
+#include "mindstack/core/web/detail/context.hpp"
+#include "mindstack/core/web/detail/component.hpp"
+#include "mindstack/core/web/detail/router.hpp"
+#include "mindstack/core/web/detail/application.hpp"
+#include "mindstack/core/web/detail/url.hpp"
+#include "mindstack/core/web/detail/route_pattern.hpp"
+#include "mindstack/core/web/detail/template_render.hpp"
+
+#if defined(__GNUC__) || defined(__clang__)
+#define MINDSTACK_WEB_DETAIL_UNUSED __attribute__((unused))
+#else
+#define MINDSTACK_WEB_DETAIL_UNUSED
+#endif
+
+#define MINDSTACK_WEB_APP() \
+    (::mindstack::core::web::detail::fetch_app())
+
+#define MINDSTACK_WEB_DEFINE_HANDLER(name) \
+    static void name( \
+        ::mindstack::core::web::detail::context& ctx MINDSTACK_WEB_DETAIL_UNUSED)
+
+#define MINDSTACK_WEB_DEFINE_MIDDLEWARE(name) \
+    class name : public ::mindstack::core::web::detail::middleware_base \
+    { \
+    public: \
+        void handle( \
+            ::mindstack::core::web::detail::context& ctx, \
+            ::mindstack::core::web::detail::middleware_base::next_func_type next) \
+            override; \
+    }; \
+    inline void name::handle( \
+        ::mindstack::core::web::detail::context& ctx MINDSTACK_WEB_DETAIL_UNUSED, \
+        ::mindstack::core::web::detail::middleware_base::next_func_type next \
+            MINDSTACK_WEB_DETAIL_UNUSED)
+
+#define MINDSTACK_WEB_DEFINE_SERVICE(name) \
+    class name : public ::mindstack::core::web::detail::service_base<name>
+
+#define MINDSTACK_WEB_DEFINE_HELPER(name) \
+    class name : public ::mindstack::core::web::detail::helper_base<name>
+
+#define MINDSTACK_WEB_USE(type) \
+    (::mindstack::core::web::detail::fetch_app().use( \
+        std::make_shared<type>()))
+
+#define MINDSTACK_WEB_ROUTE(method, path, handler, ...) \
+    (::mindstack::core::web::detail::fetch_app().get_router().add<__VA_ARGS__>( \
+        method, path, handler))
+
+#define MINDSTACK_WEB_REGISTER_SERVICE(type) \
+    (::mindstack::core::web::detail::fetch_app().register_service<type>( \
+        std::make_shared<type>()))
+
+#define MINDSTACK_WEB_GET_SERVICE(type) \
+    (::mindstack::core::web::detail::fetch_app().get_service<type>())
+
+#define MINDSTACK_WEB_REGISTER_HELPER(type) \
+    (::mindstack::core::web::detail::fetch_app().register_helper<type>( \
+        std::make_shared<type>()))
+
+#define MINDSTACK_WEB_GET_HELPER(type) \
+    (::mindstack::core::web::detail::fetch_app().get_helper<type>())
+
+#define MINDSTACK_WEB_RUN(request, response) \
+    (::mindstack::core::web::detail::fetch_app().run(request, response))
+
+#endif  // __MINDSTACK_CORE_WEB_WEB_HPP__
