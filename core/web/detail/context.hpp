@@ -55,7 +55,7 @@ class context :
 {
 public:
     context(request_type& request, response_type& response) :
-        request_(request), response_(response)
+        body_parsed_(false), request_(request), response_(response)
     {
         response_.set_version(request_.get_version());
 
@@ -224,7 +224,7 @@ private:
     json_type query_;
     json_type params_;
     mutable json_type body_;
-    mutable bool body_parsed_ = false;
+    mutable bool body_parsed_;
     std::string path_;
     request_type& request_;
     response_type& response_;

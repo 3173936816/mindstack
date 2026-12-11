@@ -46,7 +46,8 @@ private:
 
 public:
     timer_scheduler() :
-        timer_(context_), work_guard_(context_) {}
+        timer_(context_), work_guard_(context_),
+        running_(false), waiting_(false) {}
 
     void add_schedule(long long delay_ms, task_type task)
     {
@@ -103,8 +104,7 @@ private:
 
     static long long now_ms()
     {
-        return std::chrono::duration_cast<std::chrono::milliseconds>(
-            std::chrono::system_clock::now().time_since_epoch()).count();
+        return lcy::asio::system_timer::clock::now();
     }
 
     static std::string normalize_cron_expression(const std::string& expression)
@@ -208,6 +208,7 @@ private:
             try {
                 iter->second();
             } catch ( ... ) {
+                // nothing to do
             }
         }
     }
@@ -235,8 +236,8 @@ private:
     lcy::asio::work_guard work_guard_;
     std::multimap<long long, task_type> tasks_;
     std::list<cron_task> cron_tasks_;
-    std::atomic<bool> running_{false};
-    bool waiting_ = false;
+    std::atomic<bool> running_;
+    bool waiting_;
 };
 
 }   // namespace detail
