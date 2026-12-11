@@ -140,6 +140,17 @@ public:
         timer_scheduler_.add_cron(expression, std::move(task));
     }
 
+    bool schedule_enabled() const
+    {
+        auto iter = config_.find("schedule_enable");
+
+        if ( iter == config_.end() || !iter->is_boolean() ) {
+            return true;
+        }
+
+        return iter->get<bool>();
+    }
+
     void schedule()
     {
         timer_scheduler_.run();
