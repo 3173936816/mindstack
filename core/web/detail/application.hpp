@@ -7,6 +7,7 @@
 #include <list>
 #include <memory>
 #include <stdexcept>
+#include <string>
 #include <unordered_map>
 #include <utility>
 
@@ -14,6 +15,7 @@
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/web/detail/component.hpp"
 #include "mindstack/core/web/detail/router.hpp"
+#include "mindstack/core/web/detail/timer_scheduler.hpp"
 
 namespace mindstack
 {
@@ -27,9 +29,18 @@ namespace detail
 class application :
     private noncopyable
 {
+public:
+    typedef timer_scheduler::task_type task_type;
+
 private:
     friend application& fetch_app();
+
     application() {}
+
+    ~application()
+    {
+        stop_schedule();
+    }
 
 public:
     void load_config_from_json(const json_type& json)
@@ -141,6 +152,26 @@ public:
         return matched;
     }
 
+    void add_schedule(long long delay_ms, task_type task)
+    {
+        timer_scheduler_.add_schedule(delay_ms, std::move(task));
+    }
+
+    void add_cron(const std::string& expression, task_type task)
+    {
+        timer_scheduler_.add_cron(expression, std::move(task));
+    }
+
+    void schedule()
+    {
+        timer_scheduler_.run();
+    }
+
+    void stop_schedule()
+    {
+        timer_scheduler_.stop();
+    }
+
 private:
     typedef middleware_base::next_func_type next_func_type;
 
@@ -175,6 +206,7 @@ private:
     object_map_type services_;
     object_map_type helpers_;
     std::list<middleware_base::sptr_type> middlewares_;
+    timer_scheduler timer_scheduler_;
 };
 
 inline application& fetch_app()

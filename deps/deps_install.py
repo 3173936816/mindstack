@@ -9,6 +9,7 @@ git_packages = [
 	["https://github.com/nlohmann/json.git", "nlohmann", "-DJSON_BuildTests=OFF"],
 	["https://github.com/3173936816/lcy.git", "lcy", "-DLCY_BUILD_TESTS=OFF"],
 	["https://github.com/kainjow/Mustache.git", "mustache", "", True],
+	["https://github.com/mariusbancila/croncpp.git", "croncpp", "", True],
 	["https://github.com/pboettch/json-schema-validator.git", "json-schema-validator", "-DJSON_VALIDATOR_BUILD_TESTS=OFF -DJSON_VALIDATOR_BUILD_EXAMPLES=OFF"],
 ]
 
@@ -41,11 +42,15 @@ if __name__ == "__main__":
 			source_dir = "./sources/{0}".format(package[1])
 			os.makedirs(include_dir, exist_ok=True)
 
-			for name in os.listdir(source_dir):
-				if name.endswith(".hpp"):
-					shutil.copy(
-						os.path.join(source_dir, name),
-						os.path.join(include_dir, name))
+			for root, dirs, files in os.walk(source_dir):
+				if ".git" in dirs:
+					dirs.remove(".git")
+
+				for name in files:
+					if name.endswith(".h") or name.endswith(".hpp"):
+						shutil.copy(
+							os.path.join(root, name),
+							os.path.join(include_dir, name))
 
 			continue
 

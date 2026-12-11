@@ -1,6 +1,12 @@
+#include <atomic>
+#include <chrono>
 #include <cstring>
+#include <ctime>
 #include <stdexcept>
 #include <string>
+#include <thread>
+
+#include <croncpp.h>
 
 #include "mindstack/core/web/web.hpp"
 
@@ -8,6 +14,25 @@ using namespace mindstack::core;
 using namespace mindstack::core::web;
 
 static std::string g_log;
+static std::atomic<int> g_timer_seq(0);
+
+static void timer_first()
+{
+    if ( g_timer_seq.load() == 0 ) {
+        g_timer_seq.store(1);
+    }
+}
+
+static void timer_second()
+{
+    if ( g_timer_seq.load() == 1 ) {
+        g_timer_seq.store(2);
+    }
+}
+
+static void cron_noop()
+{
+}
 
 MINDSTACK_WEB_DEFINE_MIDDLEWARE(global_middleware)
 {
@@ -97,7 +122,7 @@ static bool run(method_type method, const std::string& target,
         buffer.commit(body.size());
     }
 
-    return MINDSTACK_WEB_RUN(request, response);
+    return MINDSTACK_WEB_RUN_ROUTE(request, response);
 }
 
 int main()
@@ -107,13 +132,13 @@ int main()
 
     MINDSTACK_WEB_USE(global_middleware);
 
-    MINDSTACK_WEB_ROUTE(method_type::get, "/ping", ping);
-    MINDSTACK_WEB_ROUTE(method_type::get, "/users/me", me);
-    MINDSTACK_WEB_ROUTE(method_type::get, "/users/:id", user,
+    MINDSTACK_WEB_REGISTER_ROUTE(method_type::get, "/ping", ping);
+    MINDSTACK_WEB_REGISTER_ROUTE(method_type::get, "/users/me", me);
+    MINDSTACK_WEB_REGISTER_ROUTE(method_type::get, "/users/:id", user,
         route_middleware);
-    MINDSTACK_WEB_ROUTE(method_type::get, "/boom", boom);
-    MINDSTACK_WEB_ROUTE(method_type::get, "/validate/:id", validated);
-    MINDSTACK_WEB_ROUTE(method_type::post, "/validate/:id", validated);
+    MINDSTACK_WEB_REGISTER_ROUTE(method_type::get, "/boom", boom);
+    MINDSTACK_WEB_REGISTER_ROUTE(method_type::get, "/validate/:id", validated);
+    MINDSTACK_WEB_REGISTER_ROUTE(method_type::post, "/validate/:id", validated);
 
     MINDSTACK_WEB_REGISTER_SERVICE(counter_service);
     MINDSTACK_WEB_REGISTER_HELPER(view_helper);
@@ -127,6 +152,57 @@ int main()
 
     if ( !helper || helper->value != 9 ) {
         return 2;
+    }
+
+    MINDSTACK_WEB_REGISTER_SCHEDULE(10, timer_first);
+    MINDSTACK_WEB_REGISTER_SCHEDULE(50, timer_second);
+    MINDSTACK_WEB_REGISTER_CRON("0 0 1 1 *", cron_noop);
+
+    std::thread schedule_thread([]() {
+        MINDSTACK_WEB_APP().schedule();
+    });
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(200));
+
+    MINDSTACK_WEB_APP().stop_schedule();
+    schedule_thread.join();
+
+    if ( g_timer_seq.load() != 2 ) {
+        return 29;
+    }
+
+    {
+        const cron::cronexpr expr = cron::make_cron("0 */15 * * * *");
+        const std::time_t now = std::time(0);
+        const std::time_t next = cron::cron_next(expr, now);
+
+        if ( next == cron::INVALID_TIME || next <= now ) {
+            return 30;
+        }
+
+        struct tm value;
+
+        if ( ::localtime_r(&next, &value) == 0 ) {
+            return 31;
+        }
+
+        if ( (value.tm_min % 15) != 0 ) {
+            return 32;
+        }
+    }
+
+    {
+        bool thrown = false;
+
+        try {
+            cron::make_cron("bad cron");
+        } catch ( const std::runtime_error& ) {
+            thrown = true;
+        }
+
+        if ( !thrown ) {
+            return 33;
+        }
     }
 
     {

@@ -7,6 +7,7 @@
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/log/log.hpp"
+#include "mindstack/core/web/web.hpp"
 
 constexpr const char* ENV_KEY = "MINDSTACK_ENV";
 
@@ -48,7 +49,8 @@ int main()
         // init log config
         MINDSTACK_LOG_DISPATCHER().load_logger_from_json_config(config);
 
-        // other config
+        // init web config
+        MINDSTACK_WEB_APP().load_config_from_json(config);
 
     } catch ( const std::exception& e ) {
         std::cerr << "init config failed : " << e.what() << std::endl;
@@ -60,7 +62,16 @@ int main()
         MINDSTACK_LOG_DISPATCHER().dispatch();
     });
 
+    // start schedule thread
+    std::thread schedule_thread = std::thread([]() {
+        MINDSTACK_WEB_APP().schedule();
+    });
+
     // run server
+
+    // stop schedule thread
+    MINDSTACK_WEB_APP().stop_schedule();
+    schedule_thread.join();
 
     // stop log thread
     MINDSTACK_LOG_DISPATCHER().stop_dispatch();

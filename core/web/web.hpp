@@ -49,7 +49,7 @@
     (::mindstack::core::web::detail::fetch_app().use( \
         std::make_shared<type>()))
 
-#define MINDSTACK_WEB_ROUTE(method, path, handler, ...) \
+#define MINDSTACK_WEB_REGISTER_ROUTE(method, path, handler, ...) \
     (::mindstack::core::web::detail::fetch_app().get_router().add<__VA_ARGS__>( \
         method, path, handler))
 
@@ -67,7 +67,13 @@
 #define MINDSTACK_WEB_GET_HELPER(type) \
     (::mindstack::core::web::detail::fetch_app().get_helper<type>())
 
-#define MINDSTACK_WEB_RUN(request, response) \
+#define MINDSTACK_WEB_RUN_ROUTE(request, response) \
     (::mindstack::core::web::detail::fetch_app().run(request, response))
+
+#define MINDSTACK_WEB_REGISTER_SCHEDULE(delay_ms, task) \
+    (::mindstack::core::web::detail::fetch_app().add_schedule(delay_ms, task))
+
+#define MINDSTACK_WEB_REGISTER_CRON(expression, task) \
+    (::mindstack::core::web::detail::fetch_app().add_cron(expression, task))
 
 #endif  // __MINDSTACK_CORE_WEB_WEB_HPP__
