@@ -44,6 +44,15 @@ target_include_directories(mindstack_core INTERFACE
     $<INSTALL_INTERFACE:include>
 )
 
+if(NOT MSVC)
+    # Keep __FILE__ in logs relative to the project, e.g. app/middleware/access_log.hpp.
+    # The more specific include prefix must come last: the last match wins.
+    target_compile_options(mindstack_core INTERFACE
+        "-ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}/="
+        "-ffile-prefix-map=${MINDSTACK_GENERATED_INCLUDE_DIR}/mindstack/="
+    )
+endif()
+
 target_link_libraries(mindstack_core INTERFACE
     nlohmann_json::nlohmann_json
     nlohmann_json_schema_validator::validator

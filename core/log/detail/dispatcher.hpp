@@ -31,56 +31,6 @@ private:
     dispatcher() : writter_guard_(log_writter_) {}
 
 public:
-    logger::sptr_type get_logger(const std::string& name) const
-    {
-        auto iter = loggers_.find(name);
-        if ( iter == loggers_.end() ) {
-            return 0;
-        }
-        return iter->second;
-    }
-
-    void add_logger(logger::sptr_type lsptr)
-    {
-        if ( lsptr ) {
-            loggers_[lsptr->get_name()] = lsptr;
-        }
-    }
-
-    void log(const std::string& name, event::sptr_type esptr)
-    {
-        auto lsptr = get_logger(name);
-
-        if ( lsptr && esptr ) {
-            lcy::asio::post(log_writter_, [lsptr, esptr]() {
-                lsptr->log(esptr);
-            });
-        }
-    }
-
-    void log(logger::sptr_type lsptr, event::sptr_type esptr)
-    {
-        if ( lsptr && esptr ) {
-            lcy::asio::post(log_writter_, [lsptr, esptr]() {
-                lsptr->log(esptr);
-            });
-        }
-    }
-
-    void dispatch()
-    {
-        log_writter_.run();
-
-        for ( auto& pair : loggers_ ) {
-            pair.second->flush();
-        }
-    }
-
-    void stop_dispatch()
-    {
-        writter_guard_.reset();
-    }
-
     void load_logger_from_json_config(const json_type& cfg)
     {
         if ( !cfg.is_object() || !cfg.contains("log") ) {
@@ -101,6 +51,53 @@ public:
         for ( auto& lsptr : loggers ) {
             add_logger(lsptr);
         }
+    }
+
+    logger::sptr_type get_logger(const std::string& name) const
+    {
+        auto iter = loggers_.find(name);
+        if ( iter == loggers_.end() ) {
+            return 0;
+        }
+        return iter->second;
+    }
+
+    void add_logger(logger::sptr_type lsptr)
+    {
+        if ( lsptr ) {
+            loggers_[lsptr->get_name()] = lsptr;
+        }
+    }
+
+    void log(logger::sptr_type lsptr, event::sptr_type esptr)
+    {
+        if ( lsptr && esptr ) {
+            lcy::asio::post(log_writter_, [lsptr, esptr]() {
+                lsptr->log(esptr);
+            });
+        }
+    }
+
+    void flush() {
+        lcy::asio::post(log_writter_, [this]() {
+            for ( auto& pair : loggers_ ) {
+                pair.second->flush();
+            }
+        });
+    }
+
+    void dispatch()
+    {
+        log_writter_.run();
+
+        for ( auto& pair : loggers_ ) {
+            pair.second->flush();
+        }
+    }
+
+    void stop_dispatch()
+    {
+        writter_guard_.reset();
     }
 
 private:
