@@ -46,7 +46,7 @@ int main()
         }
 
         // init log config
-        mindstack::core::log::detail::fetch_dispatcher().load_logger_from_json_config(config);
+        MINDSTACK_LOG_DISPATCHER().load_logger_from_json_config(config);
 
         // other config
 
@@ -57,15 +57,13 @@ int main()
 
     // start log thread
     std::thread log_thread = std::thread([]() {
-        mindstack::core::log::detail::fetch_dispatcher().dispatch();
+        MINDSTACK_LOG_DISPATCHER().dispatch();
     });
 
-    MINDSTACK_LOG_INFO("root") << "============== main start ==============";
-
-    MINDSTACK_LOG_INFO("root") << "============== main exit ===============";
+    // run server
 
     // stop log thread
-    mindstack::core::log::detail::fetch_dispatcher().stop_dispatch();
+    MINDSTACK_LOG_DISPATCHER().stop_dispatch();
     log_thread.join();
 
     return 0;
