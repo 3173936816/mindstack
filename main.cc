@@ -5,6 +5,13 @@
 #include <iostream>
 #include <unistd.h>
 
+#include <lcy/asio/io_context.hpp>
+#include <lcy/asio/ip/tcp.hpp>
+#include <lcy/asio/socket_option.hpp>
+#include <lcy/bytra/flat_buffer.hpp>
+#include <lcy/bytra/http/http.hpp>
+#include <lcy/system/error.hpp>
+
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/core/web/web.hpp"
@@ -14,6 +21,51 @@ constexpr const char* ENV_KEY = "MINDSTACK_ENV";
 inline std::string config_file(const std::string& env)
 {
     return "config/config." + env + ".json";
+}
+
+inline void run_server()
+{
+    lcy::asio::io_context context;
+
+    lcy::asio::ip::tcp::endpoint endpoint("0.0.0.0", 8080);
+
+    lcy::asio::ip::tcp::acceptor acceptor(
+        context, endpoint,
+        lcy::asio::socket_option::reuse_address(1));
+
+    for ( ;; ) {
+        lcy::asio::ip::tcp::socket socket(context);
+        lcy::asio::ip::tcp::endpoint peer;
+        lcy::system::error_code ec;
+
+        acceptor.accept(socket, peer, ec);
+
+        if ( ec ) {
+            continue;
+        }
+
+        mindstack::core::buffer_type buffer;
+        mindstack::core::request_type request;
+        mindstack::core::request_parser_type parser;
+
+        lcy::bytra::http::read(socket, buffer, parser, request, ec);
+
+        if ( ec ) {
+            socket.close(ec);
+            continue;
+        }
+
+        mindstack::core::response_type response;
+
+        MINDSTACK_WEB_RUN_ROUTE(request, response);
+
+        response.remove_fields("Connection");
+        response.set_field("Connection", "close");
+
+        lcy::bytra::http::write(socket, response, ec);
+
+        socket.close(ec);
+    }
 }
 
 int main()
@@ -72,6 +124,7 @@ int main()
     }
 
     // run server
+    run_server();
 
     // stop schedule thread
     if ( schedule_thread.joinable() ) {
