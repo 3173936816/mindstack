@@ -47,7 +47,7 @@ private:
 public:
     timer_scheduler() :
         timer_(context_), work_guard_(context_),
-        running_(false), waiting_(false) {}
+        running_(false), waiting_(false), wait_deadline_(0) {}
 
     void add_schedule(long long delay_ms, task_type task)
     {
@@ -95,6 +95,7 @@ private:
     void reset()
     {
         waiting_ = false;
+        wait_deadline_ = 0;
         tasks_.clear();
         cron_tasks_.clear();
 
@@ -159,28 +160,36 @@ private:
 
     void arm_timer()
     {
-        if ( waiting_ ) {
-            return;
-        }
-
         long long deadline = next_deadline();
 
         if ( deadline == 0 ) {
             return;
         }
 
+        if ( waiting_ ) {
+            if ( deadline >= wait_deadline_ ) {
+                return;
+            }
+
+            timer_.cancel();
+        }
+
         waiting_ = true;
+        wait_deadline_ = deadline;
         timer_.expires_at(deadline);
 
-        timer_.async_wait([this](lcy::system::error_code ec) {
-            on_timer(ec);
+        timer_.async_wait([this, deadline](lcy::system::error_code ec) {
+            on_timer(ec, deadline);
         });
     }
 
-    void on_timer(lcy::system::error_code ec)
+    void on_timer(lcy::system::error_code ec, long long deadline)
     {
         if ( ec ) {
-            waiting_ = false;
+            if ( waiting_ && wait_deadline_ == deadline ) {
+                waiting_ = false;
+            }
+
             return;
         }
 
@@ -208,7 +217,6 @@ private:
             try {
                 iter->second();
             } catch ( ... ) {
-                // nothing to do
             }
         }
     }
@@ -224,7 +232,6 @@ private:
             try {
                 iter->task_();
             } catch ( ... ) {
-                // nothing to do
             }
 
             iter->deadline_ = next_cron_ms(iter->expr_);
@@ -239,6 +246,7 @@ private:
     std::list<cron_task> cron_tasks_;
     std::atomic<bool> running_;
     bool waiting_;
+    long long wait_deadline_;
 };
 
 }   // namespace detail

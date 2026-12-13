@@ -98,7 +98,6 @@ private:
 
         std::ostringstream stream;
 
-        // VmRSS is reported in kB.
         stream << std::fixed << std::setprecision(1)
             << ( std::atof(value.c_str()) / 1024.0 ) << " MB";
 

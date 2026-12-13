@@ -1,22 +1,37 @@
 add_executable(log_coverage_test coverage/core/log.cc)
-target_link_libraries(log_coverage_test PRIVATE mindstack_core)
+add_executable(json_coverage_test coverage/core/json.cc)
+add_executable(web_coverage_test coverage/core/web.cc)
 
 add_executable(log_smoke_test smoke/core/log.cc)
-target_link_libraries(log_smoke_test PRIVATE mindstack_core)
-
 add_executable(web_smoke_test smoke/core/web.cc)
-target_link_libraries(web_smoke_test PRIVATE mindstack_core)
+add_executable(app_smoke_test smoke/core/app.cc)
 
-if(MSVC)
-    target_compile_options(log_coverage_test PRIVATE /W4)
-    target_compile_options(log_smoke_test PRIVATE /W4)
-    target_compile_options(web_smoke_test PRIVATE /W4)
-else()
-    target_compile_options(log_coverage_test PRIVATE -Wall -Wextra)
-    target_compile_options(log_smoke_test PRIVATE -Wall -Wextra)
-    target_compile_options(web_smoke_test PRIVATE -Wall -Wextra)
-endif()
+set(MINDSTACK_TEST_TARGETS
+    log_coverage_test
+    json_coverage_test
+    web_coverage_test
+    log_smoke_test
+    web_smoke_test
+    app_smoke_test
+)
+
+foreach(target ${MINDSTACK_TEST_TARGETS})
+    target_link_libraries(${target} PRIVATE mindstack_core)
+
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4)
+    else()
+        target_compile_options(${target} PRIVATE -Wall -Wextra)
+    endif()
+endforeach()
 
 add_test(NAME log_coverage_test COMMAND log_coverage_test)
+add_test(NAME json_coverage_test COMMAND json_coverage_test)
+add_test(NAME web_coverage_test COMMAND web_coverage_test)
 add_test(NAME log_smoke_test COMMAND log_smoke_test)
 add_test(NAME web_smoke_test COMMAND web_smoke_test)
+add_test(NAME app_smoke_test COMMAND app_smoke_test)
+
+# app components resolve their static/view paths relative to the project root.
+set_tests_properties(app_smoke_test PROPERTIES
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})

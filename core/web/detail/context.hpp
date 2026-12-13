@@ -55,7 +55,8 @@ class context :
 {
 public:
     context(request_type& request, response_type& response) :
-        body_parsed_(false), request_(request), response_(response)
+        body_(json_type::object()), body_parsed_(false),
+        request_(request), response_(response)
     {
         response_.set_version(request_.get_version());
 
