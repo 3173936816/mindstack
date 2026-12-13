@@ -102,12 +102,12 @@ private:
         work_guard_.reset();
     }
 
-    static long long now_ms()
+    long long now_ms() const
     {
         return lcy::asio::system_timer::clock::now();
     }
 
-    static std::string normalize_cron_expression(const std::string& expression)
+    std::string normalize_cron_expression(const std::string& expression) const
     {
         std::istringstream stream(expression);
         std::string field;
@@ -124,7 +124,7 @@ private:
         return expression;
     }
 
-    static long long next_cron_ms(const cron::cronexpr& expr)
+    long long next_cron_ms(const cron::cronexpr& expr) const
     {
         std::time_t now =
             static_cast<std::time_t>(now_ms() / 1000);

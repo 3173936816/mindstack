@@ -162,10 +162,10 @@ private:
         return 0;
     }
 
-    static void run_middlewares(context& ctx,
+    void run_middlewares(context& ctx,
         std::list<middleware_base::sptr_type>::const_iterator iter,
         const std::list<middleware_base::sptr_type>::const_iterator& end,
-        const handler_func_type& handler)
+        const handler_func_type& handler) const
     {
         if ( iter == end ) {
             handler(ctx);
@@ -174,7 +174,7 @@ private:
 
         middleware_base::sptr_type middleware = *iter;
 
-        middleware->handle(ctx, [&ctx, iter, &end, &handler]() mutable {
+        middleware->handle(ctx, [this, &ctx, iter, &end, &handler]() mutable {
             run_middlewares(ctx, ++iter, end, handler);
         });
     }

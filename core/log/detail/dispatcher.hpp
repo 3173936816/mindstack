@@ -106,22 +106,22 @@ private:
         sink_base::sptr_type
     > sink_registry_type;
 
-    static inline std::string require_string(const json_type& cfg,
+    inline std::string require_string(const json_type& cfg,
         const std::string& key, const std::string& context);
 
-    static inline formatter::sptr_type resolve_formatter(
+    inline formatter::sptr_type resolve_formatter(
         const json_type& cfg,
         const formatter_registry_type& formatters,
         const std::string& context);
 
-    static inline formatter_registry_type parse_formatters(
+    inline formatter_registry_type parse_formatters(
         const json_type& log);
 
-    static inline sink_registry_type parse_sinks(
+    inline sink_registry_type parse_sinks(
         const json_type& log,
         const formatter_registry_type& formatters);
 
-    static inline std::list<logger::sptr_type> parse_loggers(
+    inline std::list<logger::sptr_type> parse_loggers(
         const json_type& log,
         const formatter_registry_type& formatters,
         const sink_registry_type& sinks);

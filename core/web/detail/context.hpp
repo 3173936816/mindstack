@@ -216,7 +216,7 @@ private:
         params_ = std::move(params);
     }
 
-    static void merge_object(json_type& dst, const json_type& src)
+    void merge_object(json_type& dst, const json_type& src) const
     {
         if ( !src.is_object() ) {
             return;
