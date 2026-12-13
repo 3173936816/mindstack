@@ -3,3 +3,4 @@ deps/packages
 deps/sources
 build
 logs/*
+.vscode/*
