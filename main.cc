@@ -16,6 +16,7 @@
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/core/web/web.hpp"
 
+#include "mindstack/app/controller_interface.hpp"
 #include "mindstack/app/helper_interface.hpp"
 #include "mindstack/app/middleware_interface.hpp"
 #include "mindstack/app/schedule_interface.hpp"
@@ -114,6 +115,7 @@ int main()
     }
 
     // load app components
+    mindstack::app::load_app_controller();
     mindstack::app::load_app_helper();
     mindstack::app::load_app_middleware();
     mindstack::app::load_app_schedule();

@@ -50,46 +50,50 @@ MINDSTACK_WEB_DEFINE_MIDDLEWARE(route_middleware)
     g_log += "r";
 }
 
-MINDSTACK_WEB_DEFINE_HANDLER(ping)
+MINDSTACK_WEB_DEFINE_CONTROLLER(test_controller)
 {
-    g_log += "P";
-    ctx.set_json_body(json_type{{"ok", true}});
-}
-
-MINDSTACK_WEB_DEFINE_HANDLER(me)
-{
-    g_log += "M";
-}
-
-MINDSTACK_WEB_DEFINE_HANDLER(user)
-{
-    g_log += "U" + ctx.get_params().value("id", "?");
-}
-
-MINDSTACK_WEB_DEFINE_HANDLER(boom)
-{
-    throw std::runtime_error("boom");
-}
-
-MINDSTACK_WEB_DEFINE_HANDLER(validated)
-{
-    static const json_type schema = json_type::parse(
-        "{"
-        "\"type\":\"object\","
-        "\"required\":[\"id\",\"name\"],"
-        "\"properties\":{"
-        "\"id\":{\"type\":\"string\"},"
-        "\"name\":{\"type\":\"string\"}"
-        "}"
-        "}");
-
-    if ( !ctx.validate(schema) ) {
-        g_log += "X";
-        return;
+public:
+    MINDSTACK_WEB_DEFINE_HANDLER(ping)
+    {
+        g_log += "P";
+        ctx.set_json_body(json_type{{"ok", true}});
     }
 
-    g_log += "V";
-}
+    MINDSTACK_WEB_DEFINE_HANDLER(me)
+    {
+        g_log += "M";
+    }
+
+    MINDSTACK_WEB_DEFINE_HANDLER(user)
+    {
+        g_log += "U" + ctx.get_params().value("id", "?");
+    }
+
+    MINDSTACK_WEB_DEFINE_HANDLER(boom)
+    {
+        throw std::runtime_error("boom");
+    }
+
+    MINDSTACK_WEB_DEFINE_HANDLER(validated)
+    {
+        static const json_type schema = json_type::parse(
+            "{"
+            "\"type\":\"object\","
+            "\"required\":[\"id\",\"name\"],"
+            "\"properties\":{"
+            "\"id\":{\"type\":\"string\"},"
+            "\"name\":{\"type\":\"string\"}"
+            "}"
+            "}");
+
+        if ( !ctx.validate(schema) ) {
+            g_log += "X";
+            return;
+        }
+
+        g_log += "V";
+    }
+};
 
 MINDSTACK_WEB_DEFINE_SERVICE(counter_service)
 {
@@ -153,13 +157,18 @@ int main()
 
     MINDSTACK_WEB_USE(global_middleware);
 
-    MINDSTACK_WEB_REGISTER_ROUTE(method_type::get, "/ping", ping);
-    MINDSTACK_WEB_REGISTER_ROUTE(method_type::get, "/users/me", me);
-    MINDSTACK_WEB_REGISTER_ROUTE(method_type::get, "/users/:id", user,
-        route_middleware);
-    MINDSTACK_WEB_REGISTER_ROUTE(method_type::get, "/boom", boom);
-    MINDSTACK_WEB_REGISTER_ROUTE(method_type::get, "/validate/:id", validated);
-    MINDSTACK_WEB_REGISTER_ROUTE(method_type::post, "/validate/:id", validated);
+    MINDSTACK_WEB_REGISTER_CONTROLLER(test_controller, method_type::get, "/ping",
+        ping);
+    MINDSTACK_WEB_REGISTER_CONTROLLER(test_controller, method_type::get,
+        "/users/me", me);
+    MINDSTACK_WEB_REGISTER_CONTROLLER(test_controller, method_type::get,
+        "/users/:id", user, route_middleware);
+    MINDSTACK_WEB_REGISTER_CONTROLLER(test_controller, method_type::get, "/boom",
+        boom);
+    MINDSTACK_WEB_REGISTER_CONTROLLER(test_controller, method_type::get,
+        "/validate/:id", validated);
+    MINDSTACK_WEB_REGISTER_CONTROLLER(test_controller, method_type::post,
+        "/validate/:id", validated);
 
     MINDSTACK_WEB_REGISTER_SERVICE(counter_service);
     MINDSTACK_WEB_REGISTER_HELPER(view_helper);
