@@ -105,7 +105,8 @@ private:
 
     long long now_ms() const
     {
-        return lcy::asio::system_timer::clock::now();
+        return std::chrono::time_point_cast<std::chrono::milliseconds>(
+            std::chrono::system_clock::now()).time_since_epoch().count();
     }
 
     std::string normalize_cron_expression(const std::string& expression) const
