@@ -42,7 +42,8 @@ public:
             return;
         }
 
-        MINDSTACK_WEB_GET_SERVICE(dashboard_service)->dashboard(ctx);
+        MINDSTACK_WEB_GET_SERVICE(dashboard_service)->dashboard(ctx,
+            ctx.get_query().value("refresh", "0"));
     }
 
     MINDSTACK_WEB_DEFINE_HANDLER(greet)

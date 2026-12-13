@@ -31,10 +31,10 @@ public:
         requests_.fetch_add(1);
     }
 
-    MINDSTACK_WEB_DEFINE_SERVICE_FUNCTION(dashboard)
+    MINDSTACK_WEB_DEFINE_SERVICE_FUNCTION(dashboard, const std::string& refresh)
     {
         json_type data = snapshot();
-        data["refresh"] = ctx.get_query().value("refresh", "0");
+        data["refresh"] = refresh;
 
         ctx.render("dashboard.html", data);
     }
