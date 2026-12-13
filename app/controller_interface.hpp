@@ -15,7 +15,6 @@ inline void load_app_controller()
     MINDSTACK_WEB_REGISTER_CONTROLLER(home_controller, method_type::get, "/", index);
     MINDSTACK_WEB_REGISTER_CONTROLLER(home_controller, method_type::get, "/healthz", healthz);
     MINDSTACK_WEB_REGISTER_CONTROLLER(home_controller, method_type::get, "/dashboard", dashboard);
-    MINDSTACK_WEB_REGISTER_CONTROLLER(home_controller, method_type::get, "/status", status);
     MINDSTACK_WEB_REGISTER_CONTROLLER(home_controller, method_type::get, "/greet/:name", greet);
 }
 

@@ -33,12 +33,10 @@ public:
 
     MINDSTACK_WEB_DEFINE_SERVICE_FUNCTION(dashboard)
     {
-        ctx.render("dashboard.html", snapshot());
-    }
+        json_type data = snapshot();
+        data["refresh"] = ctx.get_query().value("refresh", "0");
 
-    MINDSTACK_WEB_DEFINE_SERVICE_FUNCTION(status)
-    {
-        ctx.set_json_body(snapshot());
+        ctx.render("dashboard.html", data);
     }
 
     MINDSTACK_WEB_DEFINE_SERVICE_FUNCTION(greet, const std::string& name)
@@ -60,7 +58,6 @@ private:
         data["memory"] = get_memory();
         data["threads"] = get_threads();
         data["time"] = helper->now();
-        data["features"] = get_features();
 
         return data;
     }
@@ -113,26 +110,6 @@ private:
         std::string value = read_proc_status("Threads:");
 
         return value.empty() ? "n/a" : value;
-    }
-
-    json_type get_features()
-    {
-        static const char* names[] = {
-            "controller",
-            "middleware",
-            "service",
-            "helper",
-            "view",
-            "schedule"
-        };
-
-        json_type features = json_type::array();
-
-        for ( const char* name : names ) {
-            features.push_back(json_type{{"name", name}});
-        }
-
-        return features;
     }
 
     std::string read_proc_status(const std::string& key)

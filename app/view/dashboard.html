@@ -84,21 +84,6 @@
             font-size: 13px;
             color: #8b949e;
         }
-        .features {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            padding-top: 18px;
-            border-top: 1px solid #21262d;
-        }
-        .feature {
-            font-size: 12px;
-            color: #a5d6ff;
-            border: 1px solid rgba(31, 111, 235, 0.35);
-            background: rgba(31, 111, 235, 0.1);
-            border-radius: 999px;
-            padding: 3px 10px;
-        }
     </style>
 </head>
 <body>
@@ -133,39 +118,14 @@
         <div class="clock">
             server time <span id="time">{{time}}</span>
         </div>
-
-        <div class="features">
-            {{#features}}
-            <span class="feature">{{name}}</span>
-            {{/features}}
-        </div>
     </main>
 
     <script>
-        async function refresh() {
-            try {
-                const response = await fetch('/status');
+        const refreshSeconds = Number('{{refresh}}');
 
-                if (!response.ok) {
-                    return;
-                }
-
-                const data = await response.json();
-                const keys = ['requests', 'uptime', 'memory', 'threads', 'time'];
-
-                for (const key of keys) {
-                    const node = document.getElementById(key);
-
-                    if (node) {
-                        node.textContent = data[key];
-                    }
-                }
-            } catch (error) {
-                // keep the last known values
-            }
+        if (refreshSeconds > 0) {
+            setTimeout(() => location.reload(), refreshSeconds * 1000);
         }
-
-        setInterval(refresh, 2000);
     </script>
 </body>
 </html>

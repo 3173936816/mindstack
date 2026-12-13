@@ -1,6 +1,7 @@
 #ifndef __MINDSTACK_APP_MIDDLEWARE_ACCESS_HPP__
 #define __MINDSTACK_APP_MIDDLEWARE_ACCESS_HPP__
 
+#include <chrono>
 #include <string>
 
 #include "mindstack/core/web/web.hpp"
@@ -17,7 +18,12 @@ MINDSTACK_WEB_DEFINE_MIDDLEWARE(access_middleware)
 {
     MINDSTACK_WEB_GET_SERVICE(dashboard_service)->record_request(ctx);
 
+    auto start = std::chrono::steady_clock::now();
+
     next();
+
+    long long elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - start).count();
 
     auto formatter = MINDSTACK_WEB_GET_HELPER(formatter_helper);
     MINDSTACK_LOG_INFO("access")
@@ -27,7 +33,8 @@ MINDSTACK_WEB_DEFINE_MIDDLEWARE(access_middleware)
         << formatter->http_version_to_string(ctx.get_request().get_version()) << " "
         << " ]\t[ "
         << formatter->http_status_to_string(ctx.get_response().get_status()) << " "
-        << formatter->http_status_to_reason(ctx.get_response().get_status()) << " ]";
+        << formatter->http_status_to_reason(ctx.get_response().get_status()) << " ]\t[ "
+        << elapsed << " ms ]";
 };
 
 }   // namespace app
