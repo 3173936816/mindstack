@@ -57,7 +57,7 @@ private:
         data["requests"] = requests_.load();
         data["memory"] = get_memory();
         data["threads"] = get_threads();
-        data["time"] = helper->now();
+        data["time"] = helper->strf_now();
 
         return data;
     }
