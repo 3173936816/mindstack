@@ -45,12 +45,6 @@ public:
         MINDSTACK_WEB_GET_SERVICE(dashboard_service)->dashboard(ctx,
             ctx.get_query().value("refresh", "0"));
     }
-
-    MINDSTACK_WEB_DEFINE_HANDLER(greet)
-    {
-        MINDSTACK_WEB_GET_SERVICE(dashboard_service)->greet(ctx,
-            ctx.get_params().value("name", "world"));
-    }
 };
 
 }   // namespace app

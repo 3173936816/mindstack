@@ -147,15 +147,6 @@ static void test_dashboard()
     CHECK(body_of(invalid).find("invalid request") != std::string::npos);
 }
 
-static void test_greet()
-{
-    response_type response;
-
-    CHECK(run(method_type::get, "/greet/Alice", response));
-    CHECK(response.get_status() == status_type::ok);
-    CHECK(body_of(response) == "Hello, Alice!");
-}
-
 int main()
 {
     mindstack::app::load_app_service();
@@ -167,7 +158,6 @@ int main()
     run_test("middleware_headers", test_middleware_headers);
     run_test("dashboard_auth", test_dashboard_auth);
     run_test("dashboard", test_dashboard);
-    run_test("greet", test_greet);
 
     if ( g_failures != 0 ) {
         std::cerr << g_failures << " of " << g_checks

@@ -39,12 +39,6 @@ public:
         ctx.render("dashboard.html", data);
     }
 
-    MINDSTACK_WEB_DEFINE_SERVICE_FUNCTION(greet, const std::string& name)
-    {
-        ctx.set_content_type("text/plain; charset=utf-8");
-        ctx.set_body("Hello, " + name + "!");
-    }
-
 private:
     json_type snapshot()
     {
