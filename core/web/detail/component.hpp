@@ -30,6 +30,13 @@ public:
     virtual void handle(context& ctx, next_func_type next) = 0;
 };
 
+class schedule_base
+{
+public:
+    virtual ~schedule_base() {}
+    virtual void operator()() = 0;
+};
+
 template <typename Service>
 using service_base = object_registry_base<Service>;
 

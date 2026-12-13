@@ -18,6 +18,7 @@
 
 #include "mindstack/app/helper_interface.hpp"
 #include "mindstack/app/middleware_interface.hpp"
+#include "mindstack/app/schedule_interface.hpp"
 
 constexpr const char* ENV_KEY = "MINDSTACK_ENV";
 
@@ -115,10 +116,10 @@ int main()
     // load app components
     mindstack::app::load_app_helper();
     mindstack::app::load_app_middleware();
+    mindstack::app::load_app_schedule();
 
     // start log thread
     std::thread log_thread = std::thread([]() {
-        std::cout << "log thread started" << std::endl;
         MINDSTACK_LOG_DISPATCHER().dispatch();
     });
 

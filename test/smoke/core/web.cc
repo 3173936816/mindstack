@@ -18,23 +18,23 @@ using namespace mindstack::core::web;
 static std::string g_log;
 static std::atomic<int> g_timer_seq(0);
 
-static void timer_first()
+MINDSTACK_WEB_DEFINE_SCHEDULE(timer_first)
 {
     if ( g_timer_seq.load() == 0 ) {
         g_timer_seq.store(1);
     }
-}
+};
 
-static void timer_second()
+MINDSTACK_WEB_DEFINE_SCHEDULE(timer_second)
 {
     if ( g_timer_seq.load() == 1 ) {
         g_timer_seq.store(2);
     }
-}
+};
 
-static void cron_noop()
+MINDSTACK_WEB_DEFINE_SCHEDULE(cron_noop)
 {
-}
+};
 
 MINDSTACK_WEB_DEFINE_MIDDLEWARE(global_middleware)
 {
@@ -143,7 +143,7 @@ int main()
     }
 
     json_type web = json_type::object();
-    web["static_path"] = static_dir;
+    web["static_path_prefix"] = static_dir;
     web["not_found_page"] = static_dir + "/404.html";
 
     json_type web_config = json_type::object();

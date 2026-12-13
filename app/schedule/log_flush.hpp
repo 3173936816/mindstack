@@ -1,0 +1,20 @@
+#ifndef __MINDSTACK_APP_SCHEDULE_LOG_FLUSH_HPP__
+#define __MINDSTACK_APP_SCHEDULE_LOG_FLUSH_HPP__
+
+#include "mindstack/core/log/log.hpp"
+#include "mindstack/core/web/web.hpp"
+
+namespace mindstack
+{
+namespace app
+{
+
+MINDSTACK_WEB_DEFINE_SCHEDULE(log_flush)
+{
+    MINDSTACK_LOG_DISPATCHER().flush();
+};
+
+}   // namespace app
+}   // namespace mindstack
+
+#endif  // __MINDSTACK_APP_SCHEDULE_LOG_FLUSH_HPP__
