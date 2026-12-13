@@ -12,6 +12,13 @@
 #include "mindstack/core/web/detail/route_pattern.hpp"
 #include "mindstack/core/web/detail/template_render.hpp"
 
+namespace mindstack
+{
+namespace core
+{
+namespace web
+{
+
 #if defined(__GNUC__) || defined(__clang__)
 #define MINDSTACK_WEB_DETAIL_UNUSED __attribute__((unused))
 #else
@@ -72,6 +79,11 @@
 #define MINDSTACK_WEB_DEFINE_SERVICE(name) \
     class name : public ::mindstack::core::web::detail::service_base<name>
 
+#define MINDSTACK_WEB_DEFINE_SERVICE_FUNCTION(name, ...) \
+    void name( \
+        ::mindstack::core::web::detail::context& ctx MINDSTACK_WEB_DETAIL_UNUSED, \
+        ##__VA_ARGS__)
+
 #define MINDSTACK_WEB_REGISTER_SERVICE(type) \
     (::mindstack::core::web::detail::fetch_app().register_service<type>( \
         std::make_shared<type>()))
@@ -110,5 +122,9 @@
 
 #define MINDSTACK_WEB_REGISTER_CRON(expression, task) \
     (::mindstack::core::web::detail::fetch_app().add_cron(expression, task()))
+
+}   // namespace web
+}   // namespace core
+}   // namespace mindstack
 
 #endif  // __MINDSTACK_CORE_WEB_WEB_HPP__

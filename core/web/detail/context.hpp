@@ -195,10 +195,17 @@ public:
         set_body(json.dump());
     }
 
-    void render(const std::string& file, const json_type& json)
+    void render(const std::string& file,
+        const json_type& json = json_type::object())
+    {
+        render_file("app/view/" + file, json);
+    }
+
+    void render_file(const std::string& path,
+        const json_type& json = json_type::object())
     {
         set_content_type("text/html; charset=utf-8");
-        set_body(render_template("app/view/" + file, json));
+        set_body(render_template(path, json));
     }
 
 private:
