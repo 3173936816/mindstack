@@ -1,23 +1,25 @@
-#ifndef __MINDSTACK_APP_MIDDLEWARE_ACCESS_LOG_HPP__
-#define __MINDSTACK_APP_MIDDLEWARE_ACCESS_LOG_HPP__
+#ifndef __MINDSTACK_APP_MIDDLEWARE_ACCESS_HPP__
+#define __MINDSTACK_APP_MIDDLEWARE_ACCESS_HPP__
 
 #include <string>
 
 #include "mindstack/core/web/web.hpp"
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/app/helper/formatter.hpp"
+#include "mindstack/app/service/dashboard_service.hpp"
 
 namespace mindstack
 {
 namespace app
 {
 
-MINDSTACK_WEB_DEFINE_MIDDLEWARE(access_log_middleware)
+MINDSTACK_WEB_DEFINE_MIDDLEWARE(access_middleware)
 {
+    MINDSTACK_WEB_GET_SERVICE(dashboard_service)->record_request(ctx);
+
     next();
 
     auto formatter = MINDSTACK_WEB_GET_HELPER(formatter_helper);
-
     MINDSTACK_LOG_INFO("access")
         << "[ "
         << formatter->http_method_to_string(ctx.get_request().get_method()) << " "
@@ -31,4 +33,4 @@ MINDSTACK_WEB_DEFINE_MIDDLEWARE(access_log_middleware)
 }   // namespace app
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_APP_MIDDLEWARE_ACCESS_LOG_HPP__
+#endif  // __MINDSTACK_APP_MIDDLEWARE_ACCESS_HPP__

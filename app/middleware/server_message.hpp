@@ -13,7 +13,7 @@ namespace app
 
 MINDSTACK_WEB_DEFINE_MIDDLEWARE(server_message_middleware)
 {
-    static const std::string name = "MindStack";
+    static const std::string name = "mindstack";
     static const std::string version = mindstack::core::version();
 
     ctx.get_response().set_field("Server", name + "/" + version);
