@@ -11,7 +11,7 @@ namespace mindstack
 namespace app
 {
 
-MINDSTACK_WEB_DEFINE_MIDDLEWARE(server_message)
+MINDSTACK_WEB_DEFINE_MIDDLEWARE(server_message_middleware)
 {
     static const std::string name = "MindStack";
     static const std::string version = mindstack::core::version();

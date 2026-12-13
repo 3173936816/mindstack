@@ -20,6 +20,7 @@
 #include "mindstack/app/helper_interface.hpp"
 #include "mindstack/app/middleware_interface.hpp"
 #include "mindstack/app/schedule_interface.hpp"
+#include "mindstack/app/service_interface.hpp"
 
 constexpr const char* ENV_KEY = "MINDSTACK_ENV";
 
@@ -115,6 +116,7 @@ int main()
     }
 
     // load app components
+    mindstack::app::load_app_service();
     mindstack::app::load_app_controller();
     mindstack::app::load_app_helper();
     mindstack::app::load_app_middleware();

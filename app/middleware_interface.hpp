@@ -11,8 +11,8 @@ namespace app
 
 inline void load_app_middleware()
 {
-    MINDSTACK_WEB_USE(server_message);
-    MINDSTACK_WEB_USE(access_log);
+    MINDSTACK_WEB_USE(server_message_middleware);
+    MINDSTACK_WEB_USE(access_log_middleware);
 }
 
 }   // namespace app

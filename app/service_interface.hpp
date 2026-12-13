@@ -1,5 +1,7 @@
-#ifndef __MINDSTACK_APP_SERVICE_SERVICE_INTERFACE_HPP__
-#define __MINDSTACK_APP_SERVICE_SERVICE_INTERFACE_HPP__
+#ifndef __MINDSTACK_APP_SERVICE_INTERFACE_HPP__
+#define __MINDSTACK_APP_SERVICE_INTERFACE_HPP__
+
+#include "mindstack/app/service/info_service.hpp"
 
 namespace mindstack
 {
@@ -8,9 +10,10 @@ namespace app
 
 inline void load_app_service()
 {
+    MINDSTACK_WEB_REGISTER_SERVICE(info_service);
 }
 
 }   // namespace app
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_APP_SERVICE_SERVICE_INTERFACE_HPP__
+#endif  // __MINDSTACK_APP_SERVICE_INTERFACE_HPP__

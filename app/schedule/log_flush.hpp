@@ -9,7 +9,7 @@ namespace mindstack
 namespace app
 {
 
-MINDSTACK_WEB_DEFINE_SCHEDULE(log_flush)
+MINDSTACK_WEB_DEFINE_SCHEDULE(log_flush_schedule)
 {
     MINDSTACK_LOG_DISPATCHER().flush();
 };

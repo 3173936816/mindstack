@@ -11,7 +11,7 @@ namespace mindstack
 namespace app
 {
 
-MINDSTACK_WEB_DEFINE_HELPER(formatter)
+MINDSTACK_WEB_DEFINE_HELPER(formatter_helper)
 {
 public:
     typedef mindstack::core::method_type method_type;
