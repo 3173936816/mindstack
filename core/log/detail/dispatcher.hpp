@@ -49,7 +49,9 @@ public:
             parse_loggers(log, formatters, sinks);
     
         for ( auto& lsptr : loggers ) {
-            add_logger(lsptr);
+            if ( lsptr ) {
+                loggers_[lsptr->get_name()] = lsptr;
+            }
         }
     }
 
@@ -60,13 +62,6 @@ public:
             return 0;
         }
         return iter->second;
-    }
-
-    void add_logger(logger::sptr_type lsptr)
-    {
-        if ( lsptr ) {
-            loggers_[lsptr->get_name()] = lsptr;
-        }
     }
 
     void log(logger::sptr_type lsptr, event::sptr_type esptr)

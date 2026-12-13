@@ -1,15 +1,17 @@
 #include "mindstack/core/log/log.hpp"
-#include "mindstack/core/log/detail/console_sink.hpp"
 
 int main()
 {
-    auto csink = std::make_shared<mindstack::core::log::detail::console_sink>();
-    csink->set_formatter(std::make_shared<mindstack::core::log::detail::formatter>());
+    mindstack::core::json_type config = mindstack::core::json_type::parse(
+        "{"
+        "\"log\":{"
+        "\"sinks\":{\"console\":{\"type\":\"console\"}},"
+        "\"loggers\":{\"root\":{\"level\":\"trace\",\"sinks\":[\"console\"]}}"
+        "}"
+        "}");
 
-    auto lg = std::make_shared<mindstack::core::log::detail::logger>("root");
-    lg->add_sink(csink);
-
-    mindstack::core::log::detail::fetch_dispatcher().add_logger(lg);
+    mindstack::core::log::detail::fetch_dispatcher()
+        .load_logger_from_json_config(config);
 
     std::thread log_thread([]() {
         mindstack::core::log::detail::fetch_dispatcher().dispatch();
