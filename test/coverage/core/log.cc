@@ -38,10 +38,14 @@ static int g_failures = 0;
         }                                                               \
     } while ( 0 )
 
-template <typename Expected, typename Actual>
-static void check_eq(const char* file, int line,
-    const char* expected_expr, const char* actual_expr,
-    const Expected& expected, const Actual& actual)
+template <
+    typename Expected,
+    typename Actual
+>
+static void check_eq(const char* file,
+    int line, const char* expected_expr,
+    const char* actual_expr, const Expected& expected,
+    const Actual& actual)
 {
     ++g_checks;
     if ( !(expected == actual) ) {
@@ -76,14 +80,14 @@ static void check_eq(const char* file, int line,
 
 static void run_test(const char* name, void (*test)())
 {
-    const int checks_before = g_checks;
-    const int failures_before = g_failures;
+    int checks_before = g_checks;
+    int failures_before = g_failures;
 
     std::cout << "[ RUN  ] " << name << std::endl << std::flush;
     test();
 
-    const int checks = g_checks - checks_before;
-    const int failures = g_failures - failures_before;
+    int checks = g_checks - checks_before;
+    int failures = g_failures - failures_before;
 
     if ( failures == 0 ) {
         std::cout << "[  OK  ] " << name << " (" << checks << " checks)"
@@ -95,9 +99,9 @@ static void run_test(const char* name, void (*test)())
     }
 }
 
-static event::sptr_type make_event(level lv, const std::string& file,
-    std::size_t line, const std::string& logger_name,
-    const std::string& message)
+static event::sptr_type make_event(level lv,
+    const std::string& file, std::size_t line,
+    const std::string& logger_name, const std::string& message)
 {
     event::sptr_type esptr =
         std::make_shared<event>(lv, file, line, logger_name);
@@ -165,10 +169,10 @@ static void test_level()
 
 static void test_event()
 {
-    const std::time_t before = std::time(0);
+    std::time_t before = std::time(0);
     event::sptr_type esptr =
         make_event(level::warn, "core/log.cc", 42, "test.logger", "payload");
-    const std::time_t after = std::time(0);
+    std::time_t after = std::time(0);
 
     CHECK_EQ(::getpid(), esptr->get_pid());
     CHECK_EQ(level::warn, esptr->get_level());
@@ -211,7 +215,7 @@ static void test_formatter()
     // default pattern
     {
         formatter f;
-        CHECK_EQ(std::string(formatter::default_pattern()), f.get_pattern());
+        CHECK_EQ(std::string(f.default_pattern()), f.get_pattern());
     }
 
     // every placeholder
@@ -251,7 +255,7 @@ static void test_formatter()
 
     // timestamp with default date format (with and without empty braces)
     {
-        const std::string expected =
+        std::string expected =
             strftime_of(esptr->get_timestamp(), "%Y-%m-%d %H:%M:%S");
 
         formatter f1("%d");
@@ -264,7 +268,7 @@ static void test_formatter()
     // unmatched brace: the date uses the default and the rest stays literal
     {
         formatter f("%d{%Y");
-        const std::string expected =
+        std::string expected =
             strftime_of(esptr->get_timestamp(), "%Y-%m-%d %H:%M:%S") + "{%Y";
         CHECK_EQ(expected, f.format(esptr));
     }
@@ -358,7 +362,7 @@ static void test_logger()
 
     // a sink without a formatter receives the logger's default one
     CHECK(a->get_formatter().get() != 0);
-    CHECK_EQ(std::string(formatter::default_pattern()),
+    CHECK_EQ(std::string(formatter().default_pattern()),
         a->get_formatter()->get_pattern());
 
     // an existing formatter is not overwritten
@@ -502,7 +506,7 @@ static void test_rotating_file_sink()
 
     // append two messages to a fresh file
     {
-        const std::string base = test_path("append.log");
+        std::string base = test_path("append.log");
         remove_file_set(base, 4);
 
         rotating_file_sink sink(base, 1000, 3);
@@ -517,7 +521,7 @@ static void test_rotating_file_sink()
 
     // a sink without a formatter writes nothing
     {
-        const std::string base = test_path("no_formatter.log");
+        std::string base = test_path("no_formatter.log");
         remove_file_set(base, 1);
 
         rotating_file_sink sink(base, 1000, 3);
@@ -530,7 +534,7 @@ static void test_rotating_file_sink()
 
     // pending output is flushed when the sink is destroyed
     {
-        const std::string base = test_path("destructor.log");
+        std::string base = test_path("destructor.log");
         remove_file_set(base, 4);
         {
             rotating_file_sink sink(base, 1000, 3);
@@ -542,7 +546,7 @@ static void test_rotating_file_sink()
 
     // an existing file is reopened in append mode
     {
-        const std::string base = test_path("append_existing.log");
+        std::string base = test_path("append_existing.log");
         remove_file_set(base, 4);
         {
             rotating_file_sink sink(base, 1000, 3);
@@ -559,7 +563,7 @@ static void test_rotating_file_sink()
 
     // rotation takes the size of an existing file into account
     {
-        const std::string base = test_path("existing_rotate.log");
+        std::string base = test_path("existing_rotate.log");
         remove_file_set(base, 4);
         {
             rotating_file_sink sink(base, 1000, 3);
@@ -580,7 +584,7 @@ static void test_rotating_file_sink()
 
     // exactly max_file_size does not rotate, one more byte does
     {
-        const std::string base = test_path("boundary.log");
+        std::string base = test_path("boundary.log");
         remove_file_set(base, 4);
 
         rotating_file_sink sink(base, 5, 2);
@@ -599,7 +603,7 @@ static void test_rotating_file_sink()
 
     // size-based rotation, shifting and max_file_count enforcement
     {
-        const std::string base = test_path("rotate.log");
+        std::string base = test_path("rotate.log");
         remove_file_set(base, 4);
 
         rotating_file_sink sink(base, 20, 2);
@@ -619,7 +623,7 @@ static void test_rotating_file_sink()
 
     // max_file_count == 1 keeps a single, overwritten backup
     {
-        const std::string base = test_path("one_backup.log");
+        std::string base = test_path("one_backup.log");
         remove_file_set(base, 4);
 
         rotating_file_sink sink(base, 5, 1);
@@ -636,7 +640,7 @@ static void test_rotating_file_sink()
 
     // an empty file is never rotated away, even for an oversized message
     {
-        const std::string base = test_path("empty.log");
+        std::string base = test_path("empty.log");
         remove_file_set(base, 4);
 
         rotating_file_sink sink(base, 1, 3);
@@ -650,7 +654,7 @@ static void test_rotating_file_sink()
 
     // max_file_size == 0 disables rotation
     {
-        const std::string base = test_path("no_size.log");
+        std::string base = test_path("no_size.log");
         remove_file_set(base, 4);
 
         rotating_file_sink sink(base, 0, 3);
@@ -667,7 +671,7 @@ static void test_rotating_file_sink()
 
     // max_file_count == 0 disables rotation
     {
-        const std::string base = test_path("no_count.log");
+        std::string base = test_path("no_count.log");
         remove_file_set(base, 4);
 
         rotating_file_sink sink(base, 1, 0);
@@ -719,7 +723,7 @@ static std::string config_test_path(const std::string& name)
 static bool load_config_throws(const std::string& text, std::string& message)
 {
     try {
-        const mindstack::core::json_type cfg =
+        mindstack::core::json_type cfg =
             mindstack::core::json_type::parse(text);
         fetch_dispatcher().load_logger_from_json_config(cfg);
     } catch ( const std::runtime_error& e ) {
@@ -733,10 +737,10 @@ static void test_dispatcher_config()
 {
     ::mkdir(config_test_dir().c_str(), 0700);
 
-    const std::string log_file = config_test_path("app.log");
+    std::string log_file = config_test_path("app.log");
     std::remove(log_file.c_str());
 
-    const std::string config_text =
+    std::string config_text =
         "{\n"
         "    \"log\": {\n"
         "        \"formatters\": {\n"
@@ -768,7 +772,7 @@ static void test_dispatcher_config()
         "    }\n"
         "}\n";
 
-    const mindstack::core::json_type config =
+    mindstack::core::json_type config =
         mindstack::core::json_type::parse(config_text);
 
     dispatcher& disp = fetch_dispatcher();
@@ -800,7 +804,7 @@ static void test_dispatcher_config()
     root->flush();
     business->flush();
 
-    const std::string content = read_file(log_file);
+    std::string content = read_file(log_file);
     CHECK(content.find("[INFO][cfg_root] root-line") != std::string::npos);
     CHECK(content.find("[INFO][cfg_business] business-line")
         != std::string::npos);

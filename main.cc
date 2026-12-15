@@ -94,7 +94,7 @@ int main()
 
         // load the config for the environment
         const char* env_value = ::getenv(ENV_KEY);
-        const std::string env = env_value ? env_value : "default";
+        std::string env = env_value ? env_value : "default";
 
         if ( env != "default" ) {
             mindstack::core::json_type overlay;

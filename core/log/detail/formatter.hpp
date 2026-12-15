@@ -33,16 +33,22 @@ public:
         virtual void format(event::sptr_type esptr, std::ostringstream& oss) = 0;
     };
 
-    static const char* default_pattern()
+public:
+    formatter()
     {
-        return "[%d{%Y-%m-%d %H:%M:%S}]%T[%l]%T[pid:%p]%T[tid:%t]%T[%f:%n]%T[%c]%T%m%E";
+        pattern_ = default_pattern();
+        parse_pattern();
     }
 
-public:
-    formatter(std::string pattern = default_pattern()) :
+    explicit formatter(std::string pattern) :
         pattern_(std::move(pattern))
     {
         parse_pattern();
+    }
+
+    const char* default_pattern() const
+    {
+        return "[%d{%Y-%m-%d %H:%M:%S}]%T[%l]%T[pid:%p]%T[tid:%t]%T[%f:%n]%T[%c]%T%m%E";
     }
 
     const std::string& get_pattern() const
@@ -55,24 +61,24 @@ public:
         std::ostringstream oss;
         for ( auto item : items_ ) {
             item->format(esptr, oss);
-        } 
+        }
 
         return oss.str();
     }
 
 private:
    /*
-    *    %l	level
-    *    %p	pid
-    *    %t	thread_id
-    *    %d	timestamp
-    *    %f	file_name
-    *    %n	file_line
-    *    %c	logger_name
-    *    %m	message
-    *    %T	tab
-    *    %E	enter
-    *    %%	literal
+    *    %l level
+    *    %p pid
+    *    %t thread_id
+    *    %d timestamp
+    *    %f file_name
+    *    %n file_line
+    *    %c logger_name
+    *    %m message
+    *    %T tab
+    *    %E enter
+    *    %% literal
     * 
     * "[%d{%Y-%m-%d %H:%M:%S}]%T[%l]%T[pid:%p]%T[tid:%t]%T[%f:%n]%T[%c]%T%m%E"
     */

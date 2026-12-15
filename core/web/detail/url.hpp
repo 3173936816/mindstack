@@ -67,7 +67,7 @@ inline std::string lowercase(const std::string& value)
     result.reserve(value.size());
 
     for ( std::size_t i = 0; i < value.size(); ++i ) {
-        const char c = value[i];
+        char c = value[i];
         result.push_back(( c >= 'A' && c <= 'Z' )
             ? static_cast<char>(c - 'A' + 'a') : c);
     }
@@ -122,14 +122,14 @@ inline void parse_form_encoded(const std::string& data, json_type& out)
     }
 }
 
-inline json_type parse_query(const std::string& target)
+inline void parse_query(const std::string& target, json_type& out)
 {
-    json_type result = json_type::object();
+    out = json_type::object();
 
     std::size_t begin = target.find('?');
 
     if ( begin == std::string::npos ) {
-        return result;
+        return;
     }
 
     ++begin;
@@ -140,8 +140,7 @@ inline json_type parse_query(const std::string& target)
         end = target.size();
     }
 
-    parse_form_encoded(target.substr(begin, end - begin), result);
-    return result;
+    parse_form_encoded(target.substr(begin, end - begin), out);
 }
 
 }   // namespace detail

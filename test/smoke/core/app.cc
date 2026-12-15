@@ -29,14 +29,14 @@ static int g_failures = 0;
 
 static void run_test(const char* name, void (*test)())
 {
-    const int checks_before = g_checks;
-    const int failures_before = g_failures;
+    int checks_before = g_checks;
+    int failures_before = g_failures;
 
     std::cout << "[ RUN  ] " << name << std::endl << std::flush;
     test();
 
-    const int checks = g_checks - checks_before;
-    const int failures = g_failures - failures_before;
+    int checks = g_checks - checks_before;
+    int failures = g_failures - failures_before;
 
     if ( failures == 0 ) {
         std::cout << "[  OK  ] " << name << " (" << checks << " checks)"
@@ -48,8 +48,8 @@ static void run_test(const char* name, void (*test)())
     }
 }
 
-static bool run(method_type method, const std::string& target,
-    response_type& response)
+static bool run(method_type method,
+    const std::string& target, response_type& response)
 {
     request_type request;
     request.set_method(method);
@@ -126,7 +126,7 @@ static void test_dashboard()
     CHECK(run(method_type::get, "/dashboard?token=mindstack", response));
     CHECK(response.get_status() == status_type::ok);
 
-    const std::string body = body_of(response);
+    std::string body = body_of(response);
     CHECK(body.find("id=\"requests\"") != std::string::npos);
     CHECK(body.find("id=\"uptime\"") != std::string::npos);
     CHECK(body.find("id=\"memory\"") != std::string::npos);

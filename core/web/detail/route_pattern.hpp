@@ -38,9 +38,11 @@ inline std::string normalize_path(const std::string& path)
     return result;
 }
 
-inline std::list<std::string> split_path(const std::string& path)
+inline void split_path(const std::string& path,
+    std::list<std::string>& parts)
 {
-    std::list<std::string> parts;
+    parts.clear();
+
     std::size_t begin = 0;
 
     while ( begin < path.size() ) {
@@ -58,15 +60,16 @@ inline std::list<std::string> split_path(const std::string& path)
         parts.push_back(path.substr(begin, end - begin));
         begin = end;
     }
-
-    return parts;
 }
 
 inline bool match_pattern(const std::string& pattern,
     const std::string& path, json_type& params)
 {
-    const std::list<std::string> pattern_parts = split_path(pattern);
-    const std::list<std::string> path_parts = split_path(path);
+    std::list<std::string> pattern_parts;
+    split_path(pattern, pattern_parts);
+
+    std::list<std::string> path_parts;
+    split_path(path, path_parts);
 
     auto pattern_iter = pattern_parts.begin();
     auto path_iter = path_parts.begin();

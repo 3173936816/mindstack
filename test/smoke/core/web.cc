@@ -107,8 +107,9 @@ public:
     int value = 9;
 };
 
-static bool run(method_type method, const std::string& target,
-    response_type& response, const std::string& content_type = std::string(),
+static bool run(method_type method,
+    const std::string& target, response_type& response,
+    const std::string& content_type = std::string(),
     const std::string& body = std::string())
 {
     request_type request;
@@ -133,7 +134,7 @@ static bool run(method_type method, const std::string& target,
 
 int main()
 {
-    const std::string static_dir = "/tmp/mindstack_web_smoke";
+    std::string static_dir = "/tmp/mindstack_web_smoke";
     ::mkdir(static_dir.c_str(), 0700);
 
     {
@@ -202,7 +203,7 @@ int main()
     }
 
     {
-        const cron::cronexpr expr = cron::make_cron("0 */15 * * * *");
+        cron::cronexpr expr = cron::make_cron("0 */15 * * * *");
         std::time_t now = std::time(0);
         std::time_t next = cron::cron_next(expr, now);
 
@@ -259,7 +260,7 @@ int main()
         }
 
         const buffer_type& buffer = response.body_container();
-        const std::string content(
+        std::string content(
             static_cast<const char*>(buffer.data()), buffer.size());
 
         if ( content != "hello static" ) {

@@ -70,8 +70,8 @@ private:
 
 public:
     template <typename... MiddlewareTypes>
-    void add_route(method_type method, const std::string& path,
-        handler_func_type handler)
+    void add_route(method_type method,
+        const std::string& path, handler_func_type handler)
     {
         route_entry entry;
         entry.pattern_ = normalize_path(path);

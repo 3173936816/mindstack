@@ -32,10 +32,14 @@ static int g_failures = 0;
         }                                                               \
     } while ( 0 )
 
-template <typename Expected, typename Actual>
-static void check_eq(const char* file, int line,
-    const char* expected_expr, const char* actual_expr,
-    const Expected& expected, const Actual& actual)
+template <
+    typename Expected,
+    typename Actual
+>
+static void check_eq(const char* file,
+    int line, const char* expected_expr,
+    const char* actual_expr, const Expected& expected,
+    const Actual& actual)
 {
     ++g_checks;
     if ( !(expected == actual) ) {
@@ -70,14 +74,14 @@ static void check_eq(const char* file, int line,
 
 static void run_test(const char* name, void (*test)())
 {
-    const int checks_before = g_checks;
-    const int failures_before = g_failures;
+    int checks_before = g_checks;
+    int failures_before = g_failures;
 
     std::cout << "[ RUN  ] " << name << std::endl << std::flush;
     test();
 
-    const int checks = g_checks - checks_before;
-    const int failures = g_failures - failures_before;
+    int checks = g_checks - checks_before;
+    int failures = g_failures - failures_before;
 
     if ( failures == 0 ) {
         std::cout << "[  OK  ] " << name << " (" << checks << " checks)"
@@ -106,8 +110,8 @@ static void write_file(const std::string& path, const std::string& content)
     out << content;
 }
 
-static void set_body(request_type& request, const std::string& content_type,
-    const std::string& body)
+static void set_body(request_type& request,
+    const std::string& content_type, const std::string& body)
 {
     request.set_field("Content-Type", content_type);
 
@@ -161,13 +165,14 @@ static void test_url()
     CHECK_EQ(std::string("/a"), parse_path("/a"));
     CHECK_EQ(std::string(""), parse_path("?x=1"));
 
-    const json_type query = parse_query(
-        "/users?name=tom&id=7&empty=&plus=a+b&name=second");
+    json_type query;
+    parse_query("/users?name=tom&id=7&empty=&plus=a+b&name=second", query);
     CHECK_EQ(std::string("second"), query["name"].get<std::string>());
     CHECK_EQ(std::string("7"), query["id"].get<std::string>());
     CHECK_EQ(std::string(""), query["empty"].get<std::string>());
     CHECK_EQ(std::string("a b"), query["plus"].get<std::string>());
-    CHECK(parse_query("/users").empty());
+    parse_query("/users", query);
+    CHECK(query.empty());
 
     json_type form;
     parse_form_encoded("a=1&b=two&c", form);
@@ -188,10 +193,13 @@ static void test_route_pattern()
     CHECK_EQ(std::string("/a"), normalize_path("/a///"));
     CHECK_EQ(std::string("/a/b"), normalize_path("/a/b"));
 
-    const std::list<std::string> parts = split_path("/a/b/c");
+    std::list<std::string> parts;
+    split_path("/a/b/c", parts);
     CHECK_EQ(static_cast<std::size_t>(3), parts.size());
-    CHECK(split_path("/").empty());
-    CHECK(split_path("///").empty());
+    split_path("/", parts);
+    CHECK(parts.empty());
+    split_path("///", parts);
+    CHECK(parts.empty());
 
     json_type params = json_type::object();
     CHECK(match_pattern("/users/:id", "/users/42", params));
@@ -260,7 +268,7 @@ static void test_file()
 
 static void test_template_render()
 {
-    const std::string path = test_path("view.html");
+    std::string path = test_path("view.html");
 
     write_file(path,
         "Hello {{name}}!"
@@ -270,7 +278,7 @@ static void test_template_render()
         "{{^empty}} EMPTY{{/empty}}"
         " count={{count}}");
 
-    const json_type data = R"({
+    json_type data = R"({
         "name": "World",
         "show": true,
         "hide": false,
@@ -282,14 +290,14 @@ static void test_template_render()
     CHECK_EQ(std::string("Hello World! SHOW [a] [b] EMPTY count=42"),
         render_template(path, data));
 
-    const std::string escape_path = test_path("escape.html");
+    std::string escape_path = test_path("escape.html");
     write_file(escape_path, "{{name}}|{{{name}}}");
 
     CHECK_EQ(std::string("&lt;b&gt;|<b>"),
         render_template(escape_path,
             json_type{{"name", "<b>"}}));
 
-    const std::string value_path = test_path("values.html");
+    std::string value_path = test_path("values.html");
     write_file(value_path, "{{i}}|{{u}}|{{d}}|{{n}}|{{s}}");
 
     json_type values = json_type::object();
@@ -433,7 +441,7 @@ static void test_context_response()
 
 static void test_context_validate()
 {
-    const json_type schema = R"({
+    json_type schema = R"({
         "type": "object",
         "required": ["id", "name"],
         "properties": {
@@ -512,7 +520,7 @@ static void test_context_validate()
 static void test_context_render()
 {
     {
-        const std::string path = test_path("page.html");
+        std::string path = test_path("page.html");
         write_file(path, "Hello {{name}}!");
 
         request_type request;
@@ -532,7 +540,7 @@ static void test_context_render()
     }
 
     {
-        const std::string path = test_path("plain.html");
+        std::string path = test_path("plain.html");
         write_file(path, "plain text");
 
         request_type request;
@@ -552,7 +560,7 @@ static void test_context_render()
         ::mkdir("app", 0700);
         ::mkdir("app/view", 0700);
 
-        const std::string view = std::string("app/view/coverage_")
+        std::string view = std::string("app/view/coverage_")
             + std::to_string(::getpid()) + ".html";
         write_file(view, "Value={{value}}");
 
@@ -634,8 +642,8 @@ public:
     }
 };
 
-static bool route(router& r, method_type method, const std::string& target,
-    response_type& response)
+static bool route(router& r,
+    method_type method, const std::string& target, response_type& response)
 {
     request_type request;
     request.set_method(method);
@@ -766,7 +774,7 @@ static void test_application_config()
 
 static void test_application_static()
 {
-    const std::string dir = test_dir();
+    std::string dir = test_dir();
     ::mkdir(dir.c_str(), 0700);
 
     write_file(dir + "/hello.txt", "hello static");
@@ -944,7 +952,7 @@ static void test_timer_scheduler()
         scheduler.run();
     });
 
-    const auto deadline = std::chrono::steady_clock::now()
+    auto deadline = std::chrono::steady_clock::now()
         + std::chrono::seconds(3);
 
     while ( std::chrono::steady_clock::now() < deadline

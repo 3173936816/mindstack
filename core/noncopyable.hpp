@@ -9,15 +9,15 @@ namespace core
 class noncopyable
 {
 protected:
-	noncopyable() {}
-	~noncopyable() {}
+    noncopyable() {}
+    ~noncopyable() {}
 
 private:
-	noncopyable(const noncopyable&);
-	noncopyable& operator=(const noncopyable&);
+    noncopyable(const noncopyable&);
+    noncopyable& operator=(const noncopyable&);
 };
 
-}	// namespace core
-}	// namespace mindstack
+}   // namespace core
+}   // namespace mindstack
 
-#endif	// __MINDSTACK_CORE_NONCOPYABLE_HPP__
+#endif  // __MINDSTACK_CORE_NONCOPYABLE_HPP__

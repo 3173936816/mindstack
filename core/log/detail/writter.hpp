@@ -24,8 +24,8 @@ class writter :
     private noncopyable
 {
 public:
-    writter(std::string logger_name, level lv,
-        const char* file, std::size_t file_line)
+    writter(std::string logger_name,
+        level lv, const char* file, std::size_t file_line)
     {
         lsptr_ = fetch_dispatcher().get_logger(logger_name);
 

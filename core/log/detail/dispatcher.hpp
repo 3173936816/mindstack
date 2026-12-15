@@ -43,11 +43,15 @@ public:
             throw std::runtime_error("'log' must be an object");
         }
     
-        const formatter_registry_type formatters = parse_formatters(log);
-        const sink_registry_type sinks = parse_sinks(log, formatters);
-        const std::list<logger::sptr_type> loggers =
-            parse_loggers(log, formatters, sinks);
-    
+        formatter_registry_type formatters;
+        parse_formatters(log, formatters);
+
+        sink_registry_type sinks;
+        parse_sinks(log, formatters, sinks);
+
+        std::list<logger::sptr_type> loggers;
+        parse_loggers(log, formatters, sinks, loggers);
+
         for ( auto& lsptr : loggers ) {
             if ( lsptr ) {
                 loggers_[lsptr->get_name()] = lsptr;
@@ -73,7 +77,8 @@ public:
         }
     }
 
-    void flush() {
+    void flush()
+    {
         lcy::asio::post(log_writter_, [this]() {
             for ( auto& pair : loggers_ ) {
                 pair.second->flush();
@@ -109,22 +114,19 @@ private:
     inline std::string require_string(const json_type& cfg,
         const std::string& key, const std::string& context);
 
-    inline formatter::sptr_type resolve_formatter(
-        const json_type& cfg,
+    inline formatter::sptr_type resolve_formatter(const json_type& cfg,
         const formatter_registry_type& formatters,
         const std::string& context);
 
-    inline formatter_registry_type parse_formatters(
-        const json_type& log);
+    inline void parse_formatters(const json_type& log,
+        formatter_registry_type& out);
 
-    inline sink_registry_type parse_sinks(
-        const json_type& log,
-        const formatter_registry_type& formatters);
+    inline void parse_sinks(const json_type& log,
+        const formatter_registry_type& formatters, sink_registry_type& out);
 
-    inline std::list<logger::sptr_type> parse_loggers(
-        const json_type& log,
+    inline void parse_loggers(const json_type& log,
         const formatter_registry_type& formatters,
-        const sink_registry_type& sinks);
+        const sink_registry_type& sinks, std::list<logger::sptr_type>& out);
 
 private:
     std::unordered_map<

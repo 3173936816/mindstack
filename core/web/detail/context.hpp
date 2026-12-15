@@ -30,8 +30,7 @@ class validation_error_handler :
 {
 public:
     void error(const nlohmann::json::json_pointer& ptr,
-        const nlohmann::json& instance,
-        const std::string& message) override
+        const nlohmann::json& instance, const std::string& message) override
     {
         nlohmann::json_schema::basic_error_handler::error(
             ptr, instance, message);
@@ -62,7 +61,7 @@ public:
 
         const std::string& target = request_.get_target();
         path_ = parse_path(target);
-        query_ = parse_query(target);
+        parse_query(target, query_);
         params_ = json_type::object();
     }
 

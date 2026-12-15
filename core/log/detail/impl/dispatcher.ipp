@@ -47,7 +47,7 @@ formatter::sptr_type dispatcher::resolve_formatter(const json_type& cfg,
             context + " : 'formatter' must be a string");
     }
 
-    const std::string name = value.get<std::string>();
+    std::string name = value.get<std::string>();
     formatter_registry_type::const_iterator iter = formatters.find(name);
 
     if ( iter != formatters.end() ) {
@@ -66,13 +66,13 @@ formatter::sptr_type dispatcher::resolve_formatter(const json_type& cfg,
         context + " : unknown formatter '" + name + "'");
 }
 
-dispatcher::formatter_registry_type dispatcher::parse_formatters(
-    const json_type& log)
+void dispatcher::parse_formatters(const json_type& log,
+    formatter_registry_type& out)
 {
-    formatter_registry_type result;
+    out.clear();
 
     if ( !log.contains("formatters") ) {
-        return result;
+        return;
     }
 
     const json_type& formatters = log.at("formatters");
@@ -85,7 +85,7 @@ dispatcher::formatter_registry_type dispatcher::parse_formatters(
           iter != formatters.end(); ++iter ) {
         const std::string& name = iter.key();
         const json_type& value = iter.value();
-        const std::string context = "log.formatters." + name;
+        std::string context = "log.formatters." + name;
         std::string pattern;
 
         if ( value.is_string() ) {
@@ -97,20 +97,17 @@ dispatcher::formatter_registry_type dispatcher::parse_formatters(
                 context + " must be a string or an object");
         }
 
-        result[name] = std::make_shared<formatter>(pattern);
+        out[name] = std::make_shared<formatter>(pattern);
     }
-
-    return result;
 }
 
-dispatcher::sink_registry_type dispatcher::parse_sinks(
-    const json_type& log,
-    const formatter_registry_type& formatters)
+void dispatcher::parse_sinks(const json_type& log,
+    const formatter_registry_type& formatters, sink_registry_type& out)
 {
-    sink_registry_type result;
+    out.clear();
 
     if ( !log.contains("sinks") ) {
-        return result;
+        return;
     }
 
     const json_type& sinks = log.at("sinks");
@@ -123,22 +120,22 @@ dispatcher::sink_registry_type dispatcher::parse_sinks(
           iter != sinks.end(); ++iter ) {
         const std::string& name = iter.key();
         const json_type& cfg = iter.value();
-        const std::string context = "log.sinks." + name;
+        std::string context = "log.sinks." + name;
 
         if ( !cfg.is_object() ) {
             throw std::runtime_error(context + " must be an object");
         }
 
-        const std::string type = require_string(cfg, "type", context);
+        std::string type = require_string(cfg, "type", context);
         sink_base::sptr_type sink;
 
         if ( type == "console" ) {
             sink = std::make_shared<console_sink>();
         } else if ( type == "rotating_file" ) {
-            const std::string file = require_string(cfg, "file", context);
-            const std::size_t max_file_size =
+            std::string file = require_string(cfg, "file", context);
+            std::size_t max_file_size =
                 cfg.value("max_file_size", std::size_t(0));
-            const std::size_t max_file_count =
+            std::size_t max_file_count =
                 cfg.value("max_file_count", std::size_t(3));
 
             try {
@@ -152,25 +149,22 @@ dispatcher::sink_registry_type dispatcher::parse_sinks(
                 context + " : unknown sink type '" + type + "'");
         }
 
-        const formatter::sptr_type fmt =
+        formatter::sptr_type fmt =
             resolve_formatter(cfg, formatters, context);
 
         if ( fmt ) {
             sink->set_formatter(fmt);
         }
 
-        result[name] = sink;
+        out[name] = sink;
     }
-
-    return result;
 }
 
-std::list<logger::sptr_type> dispatcher::parse_loggers(
-    const json_type& log,
+void dispatcher::parse_loggers(const json_type& log,
     const formatter_registry_type& formatters,
-    const sink_registry_type& sinks)
+    const sink_registry_type& sinks, std::list<logger::sptr_type>& out)
 {
-    std::list<logger::sptr_type> result;
+    out.clear();
 
     if ( !log.contains("loggers") ) {
         throw std::runtime_error("log.loggers is required");
@@ -186,7 +180,7 @@ std::list<logger::sptr_type> dispatcher::parse_loggers(
           iter != loggers.end(); ++iter ) {
         const std::string& name = iter.key();
         const json_type& cfg = iter.value();
-        const std::string context = "log.loggers." + name;
+        std::string context = "log.loggers." + name;
 
         if ( !cfg.is_object() ) {
             throw std::runtime_error(context + " must be an object");
@@ -195,7 +189,7 @@ std::list<logger::sptr_type> dispatcher::parse_loggers(
         level lv = level::info;
 
         if ( cfg.contains("level") ) {
-            const std::string level_name =
+            std::string level_name =
                 require_string(cfg, "level", context);
 
             if ( !level_from_string(level_name, lv) ) {
@@ -205,7 +199,7 @@ std::list<logger::sptr_type> dispatcher::parse_loggers(
         }
 
         logger::sptr_type lsptr = std::make_shared<logger>(name, lv);
-        const formatter::sptr_type logger_formatter =
+        formatter::sptr_type logger_formatter =
             resolve_formatter(cfg, formatters, context);
 
         if ( cfg.contains("sinks") ) {
@@ -223,7 +217,7 @@ std::list<logger::sptr_type> dispatcher::parse_loggers(
                         context + ".sinks entries must be strings");
                 }
 
-                const std::string sink_name = ref->get<std::string>();
+                std::string sink_name = ref->get<std::string>();
                 sink_registry_type::const_iterator found =
                     sinks.find(sink_name);
 
@@ -242,10 +236,8 @@ std::list<logger::sptr_type> dispatcher::parse_loggers(
             }
         }
 
-        result.push_back(lsptr);
+        out.push_back(lsptr);
     }
-
-    return result;
 }
 
 }   // namespace detail

@@ -6,6 +6,7 @@
 #include <iterator>
 #include <stdexcept>
 #include <string>
+#include <utility>
 
 #include <mustache.hpp>
 
@@ -20,57 +21,70 @@ namespace web
 namespace detail
 {
 
-inline kainjow::mustache::data to_mustache_data(const json_type& json)
+inline void to_mustache_data(const json_type& json,
+    kainjow::mustache::data& out)
 {
     if ( json.is_object() ) {
         kainjow::mustache::object object;
 
         for ( auto iter = json.begin(); iter != json.end(); ++iter ) {
-            object[iter.key()] = to_mustache_data(iter.value());
+            kainjow::mustache::data value;
+            to_mustache_data(iter.value(), value);
+            object[iter.key()] = std::move(value);
         }
 
-        return kainjow::mustache::data(std::move(object));
+        out = kainjow::mustache::data(std::move(object));
+        return;
     }
 
     if ( json.is_array() ) {
         kainjow::mustache::list list;
 
         for ( auto iter = json.begin(); iter != json.end(); ++iter ) {
-            list.push_back(to_mustache_data(*iter));
+            kainjow::mustache::data value;
+            to_mustache_data(*iter, value);
+            list.push_back(std::move(value));
         }
 
-        return kainjow::mustache::data(std::move(list));
+        out = kainjow::mustache::data(std::move(list));
+        return;
     }
 
     if ( json.is_string() ) {
-        return kainjow::mustache::data(json.get<std::string>());
+        out = kainjow::mustache::data(json.get<std::string>());
+        return;
     }
 
     if ( json.is_boolean() ) {
-        return kainjow::mustache::data(json.get<bool>());
+        out = kainjow::mustache::data(json.get<bool>());
+        return;
     }
 
     if ( json.is_number_integer() ) {
-        return kainjow::mustache::data(
+        out = kainjow::mustache::data(
             std::to_string(json.get<std::int64_t>()));
+        return;
     }
 
     if ( json.is_number_unsigned() ) {
-        return kainjow::mustache::data(
+        out = kainjow::mustache::data(
             std::to_string(json.get<std::uint64_t>()));
+        return;
     }
 
     if ( json.is_number_float() ) {
-        return kainjow::mustache::data(json.dump());
+        out = kainjow::mustache::data(json.dump());
+        return;
     }
 
-    return kainjow::mustache::data(std::string());
+    out = kainjow::mustache::data(std::string());
 }
 
 inline std::string render_template(const std::string& file,
     const json_type& json)
 {
-    kainjow::mustache::data data = to_mustache_data(json);
+    kainjow::mustache::data data;
+    to_mustache_data(json, data);
 
     std::ifstream stream(file.c_str(), std::ios::binary);
 

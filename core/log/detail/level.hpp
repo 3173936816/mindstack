@@ -32,10 +32,10 @@ enum level
 inline std::string level_to_string(level lv, const std::string& default_value = "")
 {
     switch ( lv ) {
-    #define XX(xx_name, xx_num, xx_text)    \
-            case level::xx_name : { return #xx_text; }
+#define XX(xx_name, xx_num, xx_text)    \
+        case level::xx_name : { return #xx_text; }
         MINDSTACK_LOG_LEVEL_MAP(XX)
-    #undef XX
+#undef XX
         default : {
             return default_value;
         }

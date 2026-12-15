@@ -2,6 +2,7 @@
 #include <memory>
 #include <sstream>
 #include <string>
+#include <utility>
 
 namespace mindstack
 {
@@ -19,8 +20,8 @@ class literal_item :
     public formatter::item_base
 {
 public:
-    explicit literal_item(const std::string& text) :
-        text_(text) {}
+    explicit literal_item(std::string text) :
+        text_(std::move(text)) {}
 
     void format(event::sptr_type, std::ostringstream& oss) override
     {
@@ -65,8 +66,9 @@ class timestamp_item :
     public formatter::item_base
 {
 public:
-    explicit timestamp_item(const std::string& date_pattern) :
-        date_pattern_(date_pattern.empty() ? "%Y-%m-%d %H:%M:%S" : date_pattern) {}
+    explicit timestamp_item(std::string date_pattern) :
+        date_pattern_(date_pattern.empty()
+            ? std::string("%Y-%m-%d %H:%M:%S") : std::move(date_pattern)) {}
 
     void format(event::sptr_type esptr, std::ostringstream& oss) override
     {
@@ -193,7 +195,7 @@ void formatter::parse_pattern()
                 items_.push_back(std::make_shared<item::thread_id_item>());
                 break;
             }
-            case 'd': {
+            case 'd' : {
                 std::string date_pattern;
                 if ( i + 1 < pattern_.size() && pattern_[i + 1] == '{' ) {
                     std::string::size_type begin = i + 2;

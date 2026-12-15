@@ -19,7 +19,8 @@ class object_registry_base :
     public object_base
 {
 public:
-    typedef std::shared_ptr<Object> sptr_type;
+    typedef Object object_type;
+    typedef std::shared_ptr<object_type> sptr_type;
 
 public:
     object_id get_id() const override

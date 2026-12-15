@@ -33,18 +33,19 @@ public:
 
     MINDSTACK_WEB_DEFINE_SERVICE_FUNCTION(dashboard, const std::string& refresh)
     {
-        json_type data = snapshot();
+        json_type data;
+        snapshot(data);
         data["refresh"] = refresh;
 
         ctx.render("dashboard.html", data);
     }
 
 private:
-    json_type snapshot()
+    void snapshot(json_type& data)
     {
         auto helper = MINDSTACK_WEB_GET_HELPER(time_helper);
 
-        json_type data = json_type::object();
+        data = json_type::object();
         data["name"] = "mindstack";
         data["version"] = ::mindstack::core::version();
         data["uptime"] = get_uptime();
@@ -52,8 +53,6 @@ private:
         data["memory"] = get_memory();
         data["threads"] = get_threads();
         data["time"] = helper->strf_now();
-
-        return data;
     }
 
     std::string get_uptime() const

@@ -22,10 +22,14 @@ static int g_failures = 0;
         }                                                               \
     } while ( 0 )
 
-template <typename Expected, typename Actual>
-static void check_eq(const char* file, int line,
-    const char* expected_expr, const char* actual_expr,
-    const Expected& expected, const Actual& actual)
+template <
+    typename Expected,
+    typename Actual
+>
+static void check_eq(const char* file,
+    int line, const char* expected_expr,
+    const char* actual_expr, const Expected& expected,
+    const Actual& actual)
 {
     ++g_checks;
     if ( !(expected == actual) ) {
@@ -42,14 +46,14 @@ static void check_eq(const char* file, int line,
 
 static void run_test(const char* name, void (*test)())
 {
-    const int checks_before = g_checks;
-    const int failures_before = g_failures;
+    int checks_before = g_checks;
+    int failures_before = g_failures;
 
     std::cout << "[ RUN  ] " << name << std::endl << std::flush;
     test();
 
-    const int checks = g_checks - checks_before;
-    const int failures = g_failures - failures_before;
+    int checks = g_checks - checks_before;
+    int failures = g_failures - failures_before;
 
     if ( failures == 0 ) {
         std::cout << "[  OK  ] " << name << " (" << checks << " checks)"
@@ -71,7 +75,7 @@ static void test_merge_json()
 {
     json_type dst = json_type::parse(
         R"({"a":{"b":1},"c":1,"arr":[1,2]})");
-    const json_type src = json_type::parse(
+    json_type src = json_type::parse(
         R"({"a":{"d":2},"c":3,"arr":[3],"e":4})");
 
     mindstack::core::merge_json(dst, src);
@@ -101,7 +105,7 @@ static void test_merge_json()
 
 static void test_load_json_file()
 {
-    const std::string path = test_path("config.json");
+    std::string path = test_path("config.json");
 
     {
         std::ofstream out(path.c_str());
@@ -173,7 +177,7 @@ static void test_json_cast()
 
 static void test_json_literal()
 {
-    const json_type value = R"({"name":"mindstack","count":2})"_json;
+    json_type value = R"({"name":"mindstack","count":2})"_json;
 
     CHECK(value.is_object());
     CHECK_EQ(std::string("mindstack"), value["name"].get<std::string>());

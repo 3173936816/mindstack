@@ -6,6 +6,7 @@
 #include <string>
 #include <fstream>
 #include <stdexcept>
+#include <utility>
 
 #include "mindstack/core/log/detail/formatter.hpp"
 #include "mindstack/core/log/detail/sink_base.hpp"
@@ -26,10 +27,9 @@ public:
     typedef std::shared_ptr<rotating_file_sink> sptr_type;
 
 public:
-    rotating_file_sink(const std::string& file_name,
-        std::size_t max_file_size,
-        std::size_t max_file_count) :
-        file_name_(file_name),
+    rotating_file_sink(std::string file_name,
+        std::size_t max_file_size, std::size_t max_file_count) :
+        file_name_(std::move(file_name)),
         max_file_size_(max_file_size),
         max_file_count_(max_file_count),
         current_size_(0)

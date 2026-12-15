@@ -28,8 +28,8 @@ public:
     typedef std::shared_ptr<event> sptr_type;
 
 public:
-    event(level l, std::string file_name,
-        std::size_t file_line,
+    event(level l,
+        std::string file_name, std::size_t file_line,
         std::string logger_name) :
         pid_(::getpid()),
         level_(l),
