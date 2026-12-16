@@ -47,8 +47,8 @@ inline std::string url_decode(const std::string& value,
         if ( plus_as_space && c == '+' ) {
             result.push_back(' ');
         } else if ( c == '%' && i + 2 < value.size()
-            && is_hex_digit(value[i + 1])
-            && is_hex_digit(value[i + 2]) ) {
+                && is_hex_digit(value[i + 1])
+                && is_hex_digit(value[i + 2]) ) {
             result.push_back(static_cast<char>(
                 hex_digit_value(value[i + 1]) * 16
                     + hex_digit_value(value[i + 2])));

@@ -15,6 +15,7 @@
 #include "mindstack/core/types.hpp"
 #include "mindstack/core/web/detail/url.hpp"
 #include "mindstack/core/web/detail/template_render.hpp"
+#include "mindstack/core/web/detail/validation_error_handler.hpp"
 
 namespace mindstack
 {
@@ -25,37 +26,13 @@ namespace web
 namespace detail
 {
 
-class validation_error_handler :
-    public nlohmann::json_schema::basic_error_handler
-{
-public:
-    void error(const nlohmann::json::json_pointer& ptr,
-        const nlohmann::json& instance, const std::string& message) override
-    {
-        nlohmann::json_schema::basic_error_handler::error(
-            ptr, instance, message);
-
-        if ( message_.empty() ) {
-            message_ = message;
-        }
-    }
-
-    const std::string& message() const
-    {
-        return message_;
-    }
-
-private:
-    std::string message_;
-};
-
 class context :
     private noncopyable
 {
 public:
     context(request_type& request, response_type& response) :
-        body_(json_type::object()), body_parsed_(false),
-        request_(request), response_(response)
+        request_(request), response_(response),
+        body_(json_type::object()), body_parsed_(false)
     {
         response_.set_version(request_.get_version());
 
@@ -230,11 +207,12 @@ private:
 private:
     json_type query_;
     json_type params_;
-    mutable json_type body_;
-    mutable bool body_parsed_;
     std::string path_;
     request_type& request_;
     response_type& response_;
+
+    mutable json_type body_;
+    mutable bool body_parsed_;
 };
 
 }   // namespace detail

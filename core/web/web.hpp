@@ -11,6 +11,7 @@
 #include "mindstack/core/web/detail/url.hpp"
 #include "mindstack/core/web/detail/route_pattern.hpp"
 #include "mindstack/core/web/detail/template_render.hpp"
+#include "mindstack/core/web/detail/validation_error_handler.hpp"
 
 namespace mindstack
 {

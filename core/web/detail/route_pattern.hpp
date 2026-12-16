@@ -100,8 +100,7 @@ inline bool match_pattern(const std::string& pattern,
                 return false;
             }
 
-            params[pattern_iter->substr(1)] =
-                url_decode(*path_iter, false);
+            params[pattern_iter->substr(1)] = url_decode(*path_iter, false);
         } else if ( *pattern_iter != *path_iter ) {
             return false;
         }
