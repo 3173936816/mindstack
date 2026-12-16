@@ -13,15 +13,16 @@
 #include <lcy/system/error.hpp>
 
 #include "mindstack/core/json.hpp"
+#include "mindstack/core/init/init.hpp"
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/core/schedule/schedule.hpp"
 #include "mindstack/core/web/web.hpp"
 
-#include "mindstack/app/controller_interface.hpp"
-#include "mindstack/app/helper_interface.hpp"
-#include "mindstack/app/middleware_interface.hpp"
-#include "mindstack/app/schedule_interface.hpp"
-#include "mindstack/app/service_interface.hpp"
+#include "mindstack/app/controller/controller_interface.hpp"
+#include "mindstack/app/helper/helper_interface.hpp"
+#include "mindstack/app/middleware/middleware_interface.hpp"
+#include "mindstack/app/schedule/schedule_interface.hpp"
+#include "mindstack/app/service/service_interface.hpp"
 
 constexpr const char* ENV_KEY = "MINDSTACK_ENV";
 
@@ -118,6 +119,10 @@ int main()
         std::cerr << "init config failed : " << e.what() << std::endl;
         return 1;
     }
+
+    // install core components
+    mindstack::core::init::install_core_middlewares();
+    mindstack::core::init::install_flush_schedule();
 
     // load app components
     mindstack::app::load_app_service();

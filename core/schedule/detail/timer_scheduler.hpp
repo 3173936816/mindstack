@@ -2,7 +2,6 @@
 #define __MINDSTACK_CORE_SCHEDULE_DETAIL_TIMER_SCHEDULER_HPP__
 
 #include <atomic>
-#include <chrono>
 #include <cstddef>
 #include <functional>
 #include <map>
@@ -41,8 +40,7 @@ public:
 
     void add_schedule(long long delay_ms, task_type task)
     {
-        long long now = std::chrono::time_point_cast<std::chrono::milliseconds>(
-            std::chrono::system_clock::now()).time_since_epoch().count();
+        long long now = lcy::asio::system_timer::clock::now();
         tasks_.insert(std::make_pair(now + delay_ms, std::move(task)));
         arm_timer();
     }
@@ -139,8 +137,7 @@ private:
 
         waiting_ = false;
 
-        long long now = std::chrono::time_point_cast<std::chrono::milliseconds>(
-            std::chrono::system_clock::now()).time_since_epoch().count();
+        long long now = lcy::asio::system_timer::clock::now();
 
         run_schedule_tasks(now);
         cron_scheduler_.run_due(now);

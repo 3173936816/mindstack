@@ -3,7 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>MindStack</title>
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <title>{{name}}</title>
     <style>
         :root {
             color-scheme: dark;
@@ -47,6 +48,13 @@
             font-size: 16px;
             letter-spacing: 0.12em;
         }
+        small {
+            display: block;
+            margin-top: 14px;
+            color: #59606b;
+            font-size: 12px;
+            letter-spacing: 0.08em;
+        }
         @keyframes rise {
             from {
                 opacity: 0;
@@ -61,8 +69,9 @@
 </head>
 <body>
     <main>
-        <h1>MindStack</h1>
-        <p>it works.</p>
+        <h1>{{name}}</h1>
+        <p>{{subtitle}}</p>
+        <small>v{{version}}</small>
     </main>
 </body>
 </html>

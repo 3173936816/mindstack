@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_APP_MIDDLEWARE_SERVER_MESSAGE_HPP__
-#define __MINDSTACK_APP_MIDDLEWARE_SERVER_MESSAGE_HPP__
+#ifndef __MINDSTACK_CORE_INIT_COMPONENTS_SERVER_MESSAGE_HPP__
+#define __MINDSTACK_CORE_INIT_COMPONENTS_SERVER_MESSAGE_HPP__
 
 #include <string>
 
@@ -8,7 +8,9 @@
 
 namespace mindstack
 {
-namespace app
+namespace core
+{
+namespace init
 {
 
 MINDSTACK_WEB_DEFINE_MIDDLEWARE(server_message_middleware)
@@ -24,7 +26,8 @@ MINDSTACK_WEB_DEFINE_MIDDLEWARE(server_message_middleware)
     next();
 };
 
-}   // namespace app
+}   // namespace init
+}   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_APP_MIDDLEWARE_SERVER_MESSAGE_HPP__
+#endif  // __MINDSTACK_CORE_INIT_COMPONENTS_SERVER_MESSAGE_HPP__

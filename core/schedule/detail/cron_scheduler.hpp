@@ -1,7 +1,6 @@
 #ifndef __MINDSTACK_CORE_SCHEDULE_DETAIL_CRON_SCHEDULER_HPP__
 #define __MINDSTACK_CORE_SCHEDULE_DETAIL_CRON_SCHEDULER_HPP__
 
-#include <chrono>
 #include <ctime>
 #include <functional>
 #include <list>
@@ -11,6 +10,7 @@
 #include <utility>
 
 #include <croncpp.h>
+#include <lcy/asio/system_timer.hpp>
 
 #include "mindstack/core/noncopyable.hpp"
 
@@ -111,8 +111,7 @@ private:
     long long next_cron_ms(const cron::cronexpr& expr) const
     {
         std::time_t current = static_cast<std::time_t>(
-            std::chrono::time_point_cast<std::chrono::milliseconds>(
-                std::chrono::system_clock::now()).time_since_epoch().count() / 1000);
+            lcy::asio::system_timer::clock::now() / 1000);
         std::time_t next = cron::cron_next(expr, current);
 
         if ( next == cron::INVALID_TIME ) {

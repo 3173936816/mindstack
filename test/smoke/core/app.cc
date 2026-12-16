@@ -3,13 +3,14 @@
 #include <string>
 
 #include "mindstack/core/json.hpp"
+#include "mindstack/core/init/init.hpp"
 #include "mindstack/core/version.hpp"
 #include "mindstack/core/web/web.hpp"
 
-#include "mindstack/app/controller_interface.hpp"
-#include "mindstack/app/helper_interface.hpp"
-#include "mindstack/app/middleware_interface.hpp"
-#include "mindstack/app/service_interface.hpp"
+#include "mindstack/app/controller/controller_interface.hpp"
+#include "mindstack/app/helper/helper_interface.hpp"
+#include "mindstack/app/middleware/middleware_interface.hpp"
+#include "mindstack/app/service/service_interface.hpp"
 
 using namespace mindstack::core;
 using namespace mindstack::core::web::detail;
@@ -105,50 +106,11 @@ static void test_middleware_headers()
     CHECK(has_field(response, "X-Powered-By", "mindstack"));
 }
 
-static void test_dashboard_auth()
-{
-    response_type missing;
-
-    CHECK(run(method_type::get, "/dashboard", missing));
-    CHECK(missing.get_status() == status_type::unauthorized);
-    CHECK(body_of(missing).find("unauthorized") != std::string::npos);
-
-    response_type wrong;
-
-    CHECK(run(method_type::get, "/dashboard?token=wrong", wrong));
-    CHECK(wrong.get_status() == status_type::unauthorized);
-}
-
-static void test_dashboard()
-{
-    response_type response;
-
-    CHECK(run(method_type::get, "/dashboard?token=mindstack", response));
-    CHECK(response.get_status() == status_type::ok);
-
-    std::string body = body_of(response);
-    CHECK(body.find("id=\"requests\"") != std::string::npos);
-    CHECK(body.find("id=\"uptime\"") != std::string::npos);
-    CHECK(body.find("id=\"memory\"") != std::string::npos);
-    CHECK(body.find("id=\"threads\"") != std::string::npos);
-
-    response_type refresh;
-
-    CHECK(run(method_type::get,
-        "/dashboard?token=mindstack&refresh=2", refresh));
-    CHECK(refresh.get_status() == status_type::ok);
-    CHECK(body_of(refresh).find("Number('2')") != std::string::npos);
-
-    response_type invalid;
-
-    CHECK(run(method_type::get,
-        "/dashboard?token=mindstack&refresh=abc", invalid));
-    CHECK(invalid.get_status() == status_type::bad_request);
-    CHECK(body_of(invalid).find("invalid request") != std::string::npos);
-}
-
 int main()
 {
+    mindstack::core::init::install_core_middlewares();
+    mindstack::core::init::install_flush_schedule();
+
     mindstack::app::load_app_service();
     mindstack::app::load_app_controller();
     mindstack::app::load_app_helper();
@@ -156,8 +118,6 @@ int main()
 
     run_test("home", test_home);
     run_test("middleware_headers", test_middleware_headers);
-    run_test("dashboard_auth", test_dashboard_auth);
-    run_test("dashboard", test_dashboard);
 
     if ( g_failures != 0 ) {
         std::cerr << g_failures << " of " << g_checks

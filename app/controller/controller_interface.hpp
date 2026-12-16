@@ -1,8 +1,7 @@
-#ifndef __MINDSTACK_APP_CONTROLLER_INTERFACE_HPP__
-#define __MINDSTACK_APP_CONTROLLER_INTERFACE_HPP__
+#ifndef __MINDSTACK_APP_CONTROLLER_CONTROLLER_INTERFACE_HPP__
+#define __MINDSTACK_APP_CONTROLLER_CONTROLLER_INTERFACE_HPP__
 
-#include "mindstack/app/controller/home.hpp"
-#include "mindstack/app/middleware/dashboard_auth.hpp"
+#include "mindstack/app/controller/controllers/home.hpp"
 
 namespace mindstack
 {
@@ -15,7 +14,6 @@ inline void load_app_controller()
 
     MINDSTACK_WEB_REGISTER_CONTROLLER(home_controller, method_type::get, "/", index);
     MINDSTACK_WEB_REGISTER_CONTROLLER(home_controller, method_type::get, "/healthz", healthz);
-    MINDSTACK_WEB_REGISTER_CONTROLLER(home_controller, method_type::get, "/dashboard", dashboard, dashboard_auth_middleware);
 }
 
 }   // namespace app

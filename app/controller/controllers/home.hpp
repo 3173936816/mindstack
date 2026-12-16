@@ -1,9 +1,9 @@
 #ifndef __MINDSTACK_CONTROLLER_HOME_HPP__
 #define __MINDSTACK_CONTROLLER_HOME_HPP__
 
-#include "mindstack/core/log/log.hpp"
+#include "mindstack/core/json.hpp"
+#include "mindstack/core/version.hpp"
 #include "mindstack/core/web/web.hpp"
-#include "mindstack/app/service/dashboard_service.hpp"
 
 namespace mindstack
 {
@@ -19,31 +19,18 @@ public:
 public:
     MINDSTACK_WEB_DEFINE_HANDLER(index)
     {
-        ctx.render_file("app/public/index.html");
+        json_type data = json_type::object();
+        data["name"] = "MindStack";
+        data["subtitle"] = "it works.";
+        data["version"] = ::mindstack::core::version();
+
+        ctx.render("home.tpl", data);
     }
 
     MINDSTACK_WEB_DEFINE_HANDLER(healthz)
     {
         ctx.set_status(status_type::ok);
         ctx.set_body("health check passed");
-    }
-
-    MINDSTACK_WEB_DEFINE_HANDLER(dashboard)
-    {
-        static const json_type schema = R"(
-            {
-                "type": "object", "properties": {
-                    "refresh": { "type": "string", "pattern": "^[0-9]*$" }
-                }
-            }
-        )"_json;
-
-        if ( !ctx.validate(schema) ) {
-            return;
-        }
-
-        MINDSTACK_WEB_GET_SERVICE(dashboard_service)->dashboard(ctx,
-            ctx.get_query().value("refresh", "0"));
     }
 };
 
