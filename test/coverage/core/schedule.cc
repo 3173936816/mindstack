@@ -1,8 +1,8 @@
 #include <atomic>
 #include <chrono>
+#include <thread>
 #include <iostream>
 #include <stdexcept>
-#include <thread>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/schedule/schedule.hpp"

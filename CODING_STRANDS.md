@@ -35,6 +35,29 @@ json_type::const_iterator iter = values.begin();
 auto iter = values.begin();
 ```
 
+## Includes
+
+Group includes in this order, with a blank line between groups:
+
+1. System headers (`<...>` standard library, platform, POSIX headers).
+2. Third-party headers (`<...>` external dependencies such as `lcy/...`, `nlohmann/...`, `croncpp.h`, `mustache.hpp`).
+3. Local project headers (`"mindstack/..."`).
+
+Within each group, sort by header path length: shorter headers first, longer headers below.
+
+```cpp
+#include <map>
+#include <string>
+#include <utility>
+#include <algorithm>
+
+#include <croncpp.h>
+#include <mustache.hpp>
+
+#include "mindstack/core/json.hpp"
+#include "mindstack/core/version.hpp"
+```
+
 ## Member functions
 
 Inside a class, write a function as a member function when it can be one. Do not mark it `static` just because it does not access member data.

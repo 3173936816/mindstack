@@ -5,24 +5,23 @@
 #include <iostream>
 #include <unistd.h>
 
-#include <lcy/asio/io_context.hpp>
 #include <lcy/asio/ip/tcp.hpp>
-#include <lcy/asio/socket_option.hpp>
-#include <lcy/bytra/flat_buffer.hpp>
-#include <lcy/bytra/http/http.hpp>
 #include <lcy/system/error.hpp>
+#include <lcy/asio/io_context.hpp>
+#include <lcy/bytra/http/http.hpp>
+#include <lcy/bytra/flat_buffer.hpp>
+#include <lcy/asio/socket_option.hpp>
 
 #include "mindstack/core/json.hpp"
-#include "mindstack/core/init/init.hpp"
 #include "mindstack/core/log/log.hpp"
-#include "mindstack/core/schedule/schedule.hpp"
 #include "mindstack/core/web/web.hpp"
-
-#include "mindstack/app/controller/controller_interface.hpp"
+#include "mindstack/core/init/init.hpp"
+#include "mindstack/core/schedule/schedule.hpp"
 #include "mindstack/app/helper/helper_interface.hpp"
-#include "mindstack/app/middleware/middleware_interface.hpp"
-#include "mindstack/app/schedule/schedule_interface.hpp"
 #include "mindstack/app/service/service_interface.hpp"
+#include "mindstack/app/schedule/schedule_interface.hpp"
+#include "mindstack/app/controller/controller_interface.hpp"
+#include "mindstack/app/middleware/middleware_interface.hpp"
 
 constexpr const char* ENV_KEY = "MINDSTACK_ENV";
 
@@ -120,9 +119,9 @@ int main()
         return 1;
     }
 
-    // install core components
-    mindstack::core::init::install_core_middlewares();
-    mindstack::core::init::install_flush_schedule();
+    // load core components
+    mindstack::core::init::load_core_middlewares();
+    mindstack::core::init::load_core_schedules();
 
     // load app components
     mindstack::app::load_app_service();

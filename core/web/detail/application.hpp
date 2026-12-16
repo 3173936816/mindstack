@@ -1,19 +1,19 @@
 #ifndef __MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP__
 #define __MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP__
 
-#include <iterator>
 #include <list>
 #include <memory>
-#include <stdexcept>
 #include <string>
 #include <utility>
+#include <iterator>
+#include <stdexcept>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
-#include "mindstack/core/web/detail/component.hpp"
 #include "mindstack/core/web/detail/file.hpp"
-#include "mindstack/core/web/detail/object_repository.hpp"
 #include "mindstack/core/web/detail/router.hpp"
+#include "mindstack/core/web/detail/component.hpp"
+#include "mindstack/core/web/detail/object_repository.hpp"
 
 namespace mindstack
 {

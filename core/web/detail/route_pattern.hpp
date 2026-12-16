@@ -1,9 +1,9 @@
 #ifndef __MINDSTACK_CORE_WEB_DETAIL_ROUTE_PATTERN_HPP__
 #define __MINDSTACK_CORE_WEB_DETAIL_ROUTE_PATTERN_HPP__
 
-#include <cstddef>
 #include <list>
 #include <string>
+#include <cstddef>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/web/detail/url.hpp"

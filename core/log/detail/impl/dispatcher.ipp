@@ -1,7 +1,8 @@
 #include <list>
-#include <string>
 #include <memory>
+#include <string>
 #include <stdexcept>
+
 #include <nlohmann/json.hpp>
 
 #include "mindstack/core/log/detail/console_sink.hpp"

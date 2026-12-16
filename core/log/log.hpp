@@ -1,8 +1,8 @@
 #ifndef __MINDSTACK_CORE_LOG_LOG_HPP__
 #define __MINDSTACK_CORE_LOG_LOG_HPP__
 
-#include <string>
 #include <memory>
+#include <string>
 #include <fstream>
 #include <stdexcept>
 

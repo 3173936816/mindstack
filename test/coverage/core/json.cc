@@ -1,8 +1,7 @@
 #include <cstdio>
+#include <string>
 #include <fstream>
 #include <iostream>
-#include <string>
-
 #include <unistd.h>
 
 #include "mindstack/core/json.hpp"

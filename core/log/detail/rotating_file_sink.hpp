@@ -5,8 +5,8 @@
 #include <memory>
 #include <string>
 #include <fstream>
-#include <stdexcept>
 #include <utility>
+#include <stdexcept>
 
 #include "mindstack/core/log/detail/formatter.hpp"
 #include "mindstack/core/log/detail/sink_base.hpp"

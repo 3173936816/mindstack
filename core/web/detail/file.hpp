@@ -1,13 +1,13 @@
 #ifndef __MINDSTACK_CORE_WEB_DETAIL_FILE_HPP__
 #define __MINDSTACK_CORE_WEB_DETAIL_FILE_HPP__
 
+#include <string>
 #include <fstream>
 #include <iterator>
-#include <string>
 
 #include "mindstack/core/json.hpp"
-#include "mindstack/core/web/detail/context.hpp"
 #include "mindstack/core/web/detail/url.hpp"
+#include "mindstack/core/web/detail/context.hpp"
 
 namespace mindstack
 {

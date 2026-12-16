@@ -1,9 +1,9 @@
 #ifndef __MINDSTACK_CORE_SCHEDULE_DETAIL_SCHEDULER_HPP__
 #define __MINDSTACK_CORE_SCHEDULE_DETAIL_SCHEDULER_HPP__
 
-#include <stdexcept>
 #include <string>
 #include <utility>
+#include <stdexcept>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"

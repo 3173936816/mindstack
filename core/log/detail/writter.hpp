@@ -3,9 +3,9 @@
 
 #include <memory>
 #include <string>
-#include <utility>
 #include <cstddef>
 #include <ostream>
+#include <utility>
 
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/log/detail/event.hpp"

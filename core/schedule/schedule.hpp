@@ -1,8 +1,8 @@
 #ifndef __MINDSTACK_CORE_SCHEDULE_SCHEDULE_HPP__
 #define __MINDSTACK_CORE_SCHEDULE_SCHEDULE_HPP__
 
-#include "mindstack/core/schedule/detail/schedule_base.hpp"
 #include "mindstack/core/schedule/detail/scheduler.hpp"
+#include "mindstack/core/schedule/detail/schedule_base.hpp"
 
 namespace mindstack
 {

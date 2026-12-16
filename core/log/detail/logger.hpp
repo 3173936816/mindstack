@@ -2,15 +2,15 @@
 #define __MINDSTACK_CORE_LOG_DETAIL_LOGGER_HPP__
 
 #include <list>
-#include <string>
 #include <memory>
+#include <string>
 #include <sstream>
 #include <utility>
 #include <iostream>
 
 #include "mindstack/core/noncopyable.hpp"
-#include "mindstack/core/log/detail/level.hpp"
 #include "mindstack/core/log/detail/event.hpp"
+#include "mindstack/core/log/detail/level.hpp"
 #include "mindstack/core/log/detail/formatter.hpp"
 #include "mindstack/core/log/detail/sink_base.hpp"
 

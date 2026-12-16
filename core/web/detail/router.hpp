@@ -1,20 +1,20 @@
 #ifndef __MINDSTACK_CORE_WEB_DETAIL_ROUTER_HPP__
 #define __MINDSTACK_CORE_WEB_DETAIL_ROUTER_HPP__
 
-#include <cstddef>
-#include <functional>
-#include <iterator>
 #include <list>
 #include <memory>
 #include <string>
-#include <unordered_map>
+#include <cstddef>
 #include <utility>
+#include <iterator>
+#include <functional>
+#include <unordered_map>
 
-#include "mindstack/core/noncopyable.hpp"
-#include "mindstack/core/web/detail/component.hpp"
-#include "mindstack/core/web/detail/context.hpp"
-#include "mindstack/core/web/detail/route_pattern.hpp"
 #include "mindstack/core/types.hpp"
+#include "mindstack/core/noncopyable.hpp"
+#include "mindstack/core/web/detail/context.hpp"
+#include "mindstack/core/web/detail/component.hpp"
+#include "mindstack/core/web/detail/route_pattern.hpp"
 
 namespace mindstack
 {

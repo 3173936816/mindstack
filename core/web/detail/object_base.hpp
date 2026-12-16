@@ -1,9 +1,9 @@
 #ifndef __MINDSTACK_CORE_WEB_DETAIL_OBJECT_BASE_HPP__
 #define __MINDSTACK_CORE_WEB_DETAIL_OBJECT_BASE_HPP__
 
+#include <memory>
 #include <cstddef>
 #include <functional>
-#include <memory>
 
 #include "mindstack/core/noncopyable.hpp"
 

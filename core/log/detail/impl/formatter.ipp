@@ -1,7 +1,7 @@
 #include <ctime>
 #include <memory>
-#include <sstream>
 #include <string>
+#include <sstream>
 #include <utility>
 
 namespace mindstack

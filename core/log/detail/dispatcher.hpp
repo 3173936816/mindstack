@@ -2,10 +2,11 @@
 #define __MINDSTACK_CORE_LOG_DETAIL_DISPATCHER_HPP__
 
 #include <list>
-#include <string>
 #include <memory>
+#include <string>
 #include <stdexcept>
 #include <unordered_map>
+
 #include <lcy/asio/asio.hpp>
 
 #include "mindstack/core/json.hpp"

@@ -1,12 +1,12 @@
 #ifndef __MINDSTACK_CORE_WEB_DETAIL_TEMPLATE_RENDER_HPP__
 #define __MINDSTACK_CORE_WEB_DETAIL_TEMPLATE_RENDER_HPP__
 
+#include <string>
 #include <cstdint>
 #include <fstream>
+#include <utility>
 #include <iterator>
 #include <stdexcept>
-#include <string>
-#include <utility>
 
 #include <mustache.hpp>
 

@@ -1,22 +1,21 @@
-#include <cstddef>
-#include <cstdio>
 #include <ctime>
-#include <fstream>
-#include <iostream>
+#include <cstdio>
 #include <memory>
-#include <sstream>
-#include <stdexcept>
 #include <string>
-
+#include <cstddef>
+#include <fstream>
+#include <sstream>
+#include <iostream>
+#include <unistd.h>
+#include <stdexcept>
 #include <sys/stat.h>
 #include <sys/types.h>
-#include <unistd.h>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/log/log.hpp"
-#include "mindstack/core/log/detail/console_sink.hpp"
 #include "mindstack/core/log/detail/logger.hpp"
 #include "mindstack/core/log/detail/dispatcher.hpp"
+#include "mindstack/core/log/detail/console_sink.hpp"
 #include "mindstack/core/log/detail/rotating_file_sink.hpp"
 
 using namespace mindstack::core::log::detail;
