@@ -25,6 +25,16 @@ void advance(std::size_t consumed);
 void write(const std::string& value) const;
 ```
 
+- Use `auto` for iterator variables when the type is deducible from the initializer. Spell out the type only when `auto` would deduce something unexpected or make the code harder to read.
+
+```cpp
+// Do not
+json_type::const_iterator iter = values.begin();
+
+// Do
+auto iter = values.begin();
+```
+
 ## Member functions
 
 Inside a class, write a function as a member function when it can be one. Do not mark it `static` just because it does not access member data.
@@ -70,6 +80,16 @@ switch ( value ) {
 ```
 
 Macro-generated `case` labels must land at the same indentation as hand-written ones.
+
+## Loops
+
+Keep short `for` loop headers on one line. Wrap the header only when the single line would exceed 150 columns.
+
+```cpp
+for ( auto iter = values.begin(); iter != values.end(); ++iter ) {
+    ...
+}
+```
 
 ## Template parameters
 

@@ -21,7 +21,7 @@ inline void merge_json(json_type& dst, const json_type& src)
     }
 
     for ( auto iter = src.begin(); iter != src.end(); ++iter ) {
-        json_type::iterator found = dst.find(iter.key());
+        auto found = dst.find(iter.key());
 
         if ( found != dst.end() && found->is_object() && iter.value().is_object() ) {
             merge_json(*found, iter.value());

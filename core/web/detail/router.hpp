@@ -83,8 +83,7 @@ public:
         if ( is_dynamic_pattern(entry.pattern_) ) {
             std::list<route_entry>& entries = dynamic_routes_[method];
 
-            for ( auto iter = entries.begin();
-                iter != entries.end(); ++iter ) {
+            for ( auto iter = entries.begin(); iter != entries.end(); ++iter ) {
                 if ( iter->pattern_ == entry.pattern_ ) {
                     *iter = std::move(entry);
                     return;

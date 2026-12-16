@@ -147,8 +147,7 @@ private:
             deadline = tasks_.begin()->first;
         }
 
-        for ( auto iter = cron_tasks_.begin();
-            iter != cron_tasks_.end(); ++iter ) {
+        for ( auto iter = cron_tasks_.begin(); iter != cron_tasks_.end(); ++iter ) {
             long long value = iter->deadline_;
 
             if ( value != 0 && ( deadline == 0 || value < deadline ) ) {
@@ -224,8 +223,7 @@ private:
 
     void run_cron_tasks(long long now)
     {
-        for ( auto iter = cron_tasks_.begin();
-            iter != cron_tasks_.end(); ++iter ) {
+        for ( auto iter = cron_tasks_.begin(); iter != cron_tasks_.end(); ++iter ) {
             if ( iter->deadline_ == 0 || iter->deadline_ > now ) {
                 continue;
             }

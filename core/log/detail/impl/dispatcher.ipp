@@ -48,7 +48,7 @@ formatter::sptr_type dispatcher::resolve_formatter(const json_type& cfg,
     }
 
     std::string name = value.get<std::string>();
-    formatter_registry_type::const_iterator iter = formatters.find(name);
+    auto iter = formatters.find(name);
 
     if ( iter != formatters.end() ) {
         return iter->second;
@@ -81,8 +81,7 @@ void dispatcher::parse_formatters(const json_type& log,
         throw std::runtime_error("log.formatters must be an object");
     }
 
-    for ( json_type::const_iterator iter = formatters.begin();
-          iter != formatters.end(); ++iter ) {
+    for ( auto iter = formatters.begin(); iter != formatters.end(); ++iter ) {
         const std::string& name = iter.key();
         const json_type& value = iter.value();
         std::string context = "log.formatters." + name;
@@ -116,8 +115,7 @@ void dispatcher::parse_sinks(const json_type& log,
         throw std::runtime_error("log.sinks must be an object");
     }
 
-    for ( json_type::const_iterator iter = sinks.begin();
-          iter != sinks.end(); ++iter ) {
+    for ( auto iter = sinks.begin(); iter != sinks.end(); ++iter ) {
         const std::string& name = iter.key();
         const json_type& cfg = iter.value();
         std::string context = "log.sinks." + name;
@@ -176,8 +174,7 @@ void dispatcher::parse_loggers(const json_type& log,
         throw std::runtime_error("log.loggers must be an object");
     }
 
-    for ( json_type::const_iterator iter = loggers.begin();
-          iter != loggers.end(); ++iter ) {
+    for ( auto iter = loggers.begin(); iter != loggers.end(); ++iter ) {
         const std::string& name = iter.key();
         const json_type& cfg = iter.value();
         std::string context = "log.loggers." + name;
@@ -210,16 +207,14 @@ void dispatcher::parse_loggers(const json_type& log,
                     context + ".sinks must be an array");
             }
 
-            for ( json_type::const_iterator ref = refs.begin();
-                  ref != refs.end(); ++ref ) {
+            for ( auto ref = refs.begin(); ref != refs.end(); ++ref ) {
                 if ( !ref->is_string() ) {
                     throw std::runtime_error(
                         context + ".sinks entries must be strings");
                 }
 
                 std::string sink_name = ref->get<std::string>();
-                sink_registry_type::const_iterator found =
-                    sinks.find(sink_name);
+                auto found = sinks.find(sink_name);
 
                 if ( found == sinks.end() ) {
                     throw std::runtime_error(
