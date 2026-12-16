@@ -37,27 +37,34 @@ public:
         if ( !cfg.is_object() || !cfg.contains("log") ) {
             throw std::runtime_error("missing 'log' object");
         }
-    
+
         const json_type& log = cfg.at("log");
-    
+
         if ( !log.is_object() ) {
             throw std::runtime_error("'log' must be an object");
         }
-    
+
+        config_ = log;
+
         formatter_registry_type formatters;
-        parse_formatters(log, formatters);
+        parse_formatters(config_, formatters);
 
         sink_registry_type sinks;
-        parse_sinks(log, formatters, sinks);
+        parse_sinks(config_, formatters, sinks);
 
         std::list<logger::sptr_type> loggers;
-        parse_loggers(log, formatters, sinks, loggers);
+        parse_loggers(config_, formatters, sinks, loggers);
 
         for ( auto& lsptr : loggers ) {
             if ( lsptr ) {
                 loggers_[lsptr->get_name()] = lsptr;
             }
         }
+    }
+
+    const json_type& get_config() const
+    {
+        return config_;
     }
 
     logger::sptr_type get_logger(const std::string& name) const
@@ -130,6 +137,8 @@ private:
         const sink_registry_type& sinks, std::list<logger::sptr_type>& out);
 
 private:
+    json_type config_;
+
     std::unordered_map<
         std::string,
         logger::sptr_type
