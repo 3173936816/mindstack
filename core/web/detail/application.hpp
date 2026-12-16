@@ -11,10 +11,9 @@
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/web/detail/component.hpp"
-#include "mindstack/core/web/detail/not_found_page.hpp"
+#include "mindstack/core/web/detail/file.hpp"
 #include "mindstack/core/web/detail/object_repository.hpp"
 #include "mindstack/core/web/detail/router.hpp"
-#include "mindstack/core/web/detail/static_file.hpp"
 
 namespace mindstack
 {
