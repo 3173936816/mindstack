@@ -10,7 +10,7 @@ namespace app
 
 inline void load_app_schedule()
 {
-    MINDSTACK_WEB_REGISTER_CRON("*/2 * * * * *", log_flush_schedule);
+    MINDSTACK_SCHEDULE_REGISTER_CRON("*/2 * * * * *", log_flush_schedule);
 }
 
 }   // namespace app

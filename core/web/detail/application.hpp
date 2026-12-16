@@ -14,7 +14,6 @@
 #include "mindstack/core/web/detail/file.hpp"
 #include "mindstack/core/web/detail/object_repository.hpp"
 #include "mindstack/core/web/detail/router.hpp"
-#include "mindstack/core/web/detail/timer_scheduler.hpp"
 
 namespace mindstack
 {
@@ -28,9 +27,6 @@ namespace detail
 class application :
     private noncopyable
 {
-public:
-    typedef timer_scheduler::task_type task_type;
-
 private:
     friend application& fetch_app();
     application() {}
@@ -131,37 +127,6 @@ public:
         return matched;
     }
 
-    void add_schedule(long long delay_ms, task_type task)
-    {
-        timer_scheduler_.add_schedule(delay_ms, std::move(task));
-    }
-
-    void add_cron(const std::string& expression, task_type task)
-    {
-        timer_scheduler_.add_cron(expression, std::move(task));
-    }
-
-    bool schedule_enabled() const
-    {
-        auto iter = config_.find("schedule_enable");
-
-        if ( iter == config_.end() || !iter->is_boolean() ) {
-            return true;
-        }
-
-        return iter->get<bool>();
-    }
-
-    void schedule()
-    {
-        timer_scheduler_.run();
-    }
-
-    void stop_schedule()
-    {
-        timer_scheduler_.stop();
-    }
-
 private:
     typedef middleware_base::next_func_type next_func_type;
 
@@ -259,7 +224,6 @@ private:
     object_repository services_;
     object_repository helpers_;
     std::list<middleware_base::sptr_type> middlewares_;
-    timer_scheduler timer_scheduler_;
 };
 
 inline application& fetch_app()

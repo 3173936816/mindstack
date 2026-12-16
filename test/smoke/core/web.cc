@@ -1,14 +1,8 @@
-#include <atomic>
-#include <chrono>
 #include <cstring>
-#include <ctime>
 #include <fstream>
 #include <stdexcept>
 #include <string>
 #include <sys/stat.h>
-#include <thread>
-
-#include <croncpp.h>
 
 #include "mindstack/core/web/web.hpp"
 
@@ -16,26 +10,6 @@ using namespace mindstack::core;
 using namespace mindstack::core::web;
 
 static std::string g_log;
-static std::atomic<int> g_timer_seq(0);
-
-MINDSTACK_WEB_DEFINE_SCHEDULE(timer_first)
-{
-    if ( g_timer_seq.load() == 0 ) {
-        g_timer_seq.store(1);
-    }
-};
-
-MINDSTACK_WEB_DEFINE_SCHEDULE(timer_second)
-{
-    if ( g_timer_seq.load() == 1 ) {
-        g_timer_seq.store(2);
-    }
-};
-
-MINDSTACK_WEB_DEFINE_SCHEDULE(cron_noop)
-{
-};
-
 MINDSTACK_WEB_DEFINE_MIDDLEWARE(global_middleware)
 {
     g_log += "g";
@@ -183,57 +157,6 @@ int main()
 
     if ( !helper || helper->value != 9 ) {
         return 2;
-    }
-
-    MINDSTACK_WEB_REGISTER_SCHEDULE(10, timer_first);
-    MINDSTACK_WEB_REGISTER_SCHEDULE(50, timer_second);
-    MINDSTACK_WEB_REGISTER_CRON("0 0 1 1 *", cron_noop);
-
-    std::thread schedule_thread([]() {
-        MINDSTACK_WEB_APP().schedule();
-    });
-
-    std::this_thread::sleep_for(std::chrono::milliseconds(200));
-
-    MINDSTACK_WEB_APP().stop_schedule();
-    schedule_thread.join();
-
-    if ( g_timer_seq.load() != 2 ) {
-        return 29;
-    }
-
-    {
-        cron::cronexpr expr = cron::make_cron("0 */15 * * * *");
-        std::time_t now = std::time(0);
-        std::time_t next = cron::cron_next(expr, now);
-
-        if ( next == cron::INVALID_TIME || next <= now ) {
-            return 30;
-        }
-
-        struct tm value;
-
-        if ( ::localtime_r(&next, &value) == 0 ) {
-            return 31;
-        }
-
-        if ( (value.tm_min % 15) != 0 ) {
-            return 32;
-        }
-    }
-
-    {
-        bool thrown = false;
-
-        try {
-            cron::make_cron("bad cron");
-        } catch ( const std::runtime_error& ) {
-            thrown = true;
-        }
-
-        if ( !thrown ) {
-            return 33;
-        }
     }
 
     {

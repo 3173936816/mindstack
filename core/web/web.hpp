@@ -106,24 +106,6 @@ namespace web
 #define MINDSTACK_WEB_GET_HELPER(type) \
     (::mindstack::core::web::detail::fetch_app().get_helper<type>())
 
-/*****************************************************************
- * schedule
- *****************************************************************/
-
-#define MINDSTACK_WEB_DEFINE_SCHEDULE(name) \
-    class name : public ::mindstack::core::web::detail::schedule_base \
-    { \
-    public: \
-        void operator()() override; \
-    }; \
-    inline void name::operator()()
-
-#define MINDSTACK_WEB_REGISTER_SCHEDULE(delay_ms, task) \
-    (::mindstack::core::web::detail::fetch_app().add_schedule(delay_ms, task()))
-
-#define MINDSTACK_WEB_REGISTER_CRON(expression, task) \
-    (::mindstack::core::web::detail::fetch_app().add_cron(expression, task()))
-
 }   // namespace web
 }   // namespace core
 }   // namespace mindstack

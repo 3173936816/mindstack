@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_WEB_DETAIL_TIMER_SCHEDULER_HPP__
-#define __MINDSTACK_CORE_WEB_DETAIL_TIMER_SCHEDULER_HPP__
+#ifndef __MINDSTACK_CORE_SCHEDULE_DETAIL_TIMER_SCHEDULER_HPP__
+#define __MINDSTACK_CORE_SCHEDULE_DETAIL_TIMER_SCHEDULER_HPP__
 
 #include <atomic>
 #include <chrono>
@@ -14,13 +14,13 @@
 #include <lcy/asio/work_guard.hpp>
 
 #include "mindstack/core/noncopyable.hpp"
-#include "mindstack/core/web/detail/cron_scheduler.hpp"
+#include "mindstack/core/schedule/detail/cron_scheduler.hpp"
 
 namespace mindstack
 {
 namespace core
 {
-namespace web
+namespace schedule
 {
 namespace detail
 {
@@ -179,8 +179,8 @@ private:
 };
 
 }   // namespace detail
-}   // namespace web
+}   // namespace schedule
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_WEB_DETAIL_TIMER_SCHEDULER_HPP__
+#endif  // __MINDSTACK_CORE_SCHEDULE_DETAIL_TIMER_SCHEDULER_HPP__

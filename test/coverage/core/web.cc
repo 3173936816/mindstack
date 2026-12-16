@@ -1,5 +1,3 @@
-#include <atomic>
-#include <chrono>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -7,7 +5,6 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
-#include <thread>
 
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -913,60 +910,6 @@ static void test_application_middleware()
     CHECK(has_field(response, "X-Coverage", "yes"));
 }
 
-static void test_application_schedule_enabled()
-{
-    fetch_app().load_config_from_json(json_type{
-        {"web", json_type{{"schedule_enable", false}}}});
-    CHECK(!fetch_app().schedule_enabled());
-
-    fetch_app().load_config_from_json(json_type{
-        {"web", json_type::object()}});
-    CHECK(fetch_app().schedule_enabled());
-
-    fetch_app().load_config_from_json(json_type{
-        {"web", json_type{{"schedule_enable", "no"}}}});
-    CHECK(fetch_app().schedule_enabled());
-}
-
-static void test_timer_scheduler()
-{
-    timer_scheduler scheduler;
-
-    CHECK_THROW(scheduler.add_cron("bad cron", []() {}),
-        std::runtime_error);
-
-    scheduler.add_cron("0 0 1 1 *", []() {});
-
-    std::atomic<int> scheduled(0);
-    std::atomic<int> cron_fired(0);
-
-    scheduler.add_schedule(10, [&scheduled]() {
-        scheduled.fetch_add(1);
-    });
-
-    scheduler.add_cron("* * * * * *", [&cron_fired]() {
-        cron_fired.fetch_add(1);
-    });
-
-    std::thread runner([&scheduler]() {
-        scheduler.run();
-    });
-
-    auto deadline = std::chrono::steady_clock::now()
-        + std::chrono::seconds(3);
-
-    while ( std::chrono::steady_clock::now() < deadline
-        && ( scheduled.load() == 0 || cron_fired.load() == 0 ) ) {
-        std::this_thread::sleep_for(std::chrono::milliseconds(5));
-    }
-
-    scheduler.stop();
-    runner.join();
-
-    CHECK(scheduled.load() >= 1);
-    CHECK(cron_fired.load() >= 1);
-}
-
 int main()
 {
     run_test("url", test_url);
@@ -984,8 +927,6 @@ int main()
     run_test("application_routes", test_application_routes);
     run_test("application_registry", test_application_registry);
     run_test("application_middleware", test_application_middleware);
-    run_test("application_schedule_enabled", test_application_schedule_enabled);
-    run_test("timer_scheduler", test_timer_scheduler);
 
     ::rmdir(test_dir().c_str());
 

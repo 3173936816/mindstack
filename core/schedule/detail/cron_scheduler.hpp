@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_WEB_DETAIL_CRON_SCHEDULER_HPP__
-#define __MINDSTACK_CORE_WEB_DETAIL_CRON_SCHEDULER_HPP__
+#ifndef __MINDSTACK_CORE_SCHEDULE_DETAIL_CRON_SCHEDULER_HPP__
+#define __MINDSTACK_CORE_SCHEDULE_DETAIL_CRON_SCHEDULER_HPP__
 
 #include <chrono>
 #include <ctime>
@@ -18,7 +18,7 @@ namespace mindstack
 {
 namespace core
 {
-namespace web
+namespace schedule
 {
 namespace detail
 {
@@ -127,8 +127,8 @@ private:
 };
 
 }   // namespace detail
-}   // namespace web
+}   // namespace schedule
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_WEB_DETAIL_CRON_SCHEDULER_HPP__
+#endif  // __MINDSTACK_CORE_SCHEDULE_DETAIL_CRON_SCHEDULER_HPP__
