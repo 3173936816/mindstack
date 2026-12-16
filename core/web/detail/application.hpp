@@ -11,9 +11,10 @@
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/web/detail/component.hpp"
-#include "mindstack/core/web/detail/file.hpp"
+#include "mindstack/core/web/detail/not_found_page.hpp"
 #include "mindstack/core/web/detail/object_repository.hpp"
 #include "mindstack/core/web/detail/router.hpp"
+#include "mindstack/core/web/detail/static_file.hpp"
 
 namespace mindstack
 {
@@ -112,11 +113,11 @@ public:
                     return;
                 }
 
-                if ( serve_static_file(ctx) ) {
+                if ( serve_static_file(ctx, config_) ) {
                     return;
                 }
 
-                write_not_found(ctx);
+                write_not_found_page(ctx, config_);
             });
         } catch ( ... ) {
             matched = false;
@@ -129,78 +130,6 @@ public:
 
 private:
     typedef middleware_base::next_func_type next_func_type;
-
-    bool resolve_static_file(const std::string& path, std::string& file) const
-    {
-        auto iter = config_.find("static_path_prefix");
-
-        if ( iter == config_.end() || !iter->is_string() ) {
-            return false;
-        }
-
-        std::string root = iter->get<std::string>();
-
-        if ( root.empty() ) {
-            return false;
-        }
-
-        std::string relative = path;
-
-        while ( !relative.empty() && relative[0] == '/' ) {
-            relative.erase(0, 1);
-        }
-
-        relative = url_decode(relative, false);
-
-        if ( relative.empty() || relative[relative.size() - 1] == '/' ) {
-            relative += "index.html";
-        }
-
-        if ( !is_safe_relative_path(relative) ) {
-            return false;
-        }
-
-        file = root + "/" + relative;
-        return true;
-    }
-
-    bool serve_static_file(context& ctx) const
-    {
-        std::string file;
-
-        if ( !resolve_static_file(ctx.get_path(), file) ) {
-            return false;
-        }
-
-        std::string content;
-
-        if ( !read_file(file, content) ) {
-            return false;
-        }
-
-        ctx.set_content_type(mime_type(file));
-        ctx.set_body(content);
-        return true;
-    }
-
-    void write_not_found(context& ctx) const
-    {
-        ctx.set_status(status_type::not_found);
-
-        auto iter = config_.find("not_found_page");
-
-        if ( iter != config_.end() && iter->is_string() ) {
-            std::string content;
-
-            if ( read_file(iter->get<std::string>(), content) ) {
-                ctx.set_content_type("text/html; charset=utf-8");
-                ctx.set_body(content);
-                return;
-            }
-        }
-
-        ctx.set_json_body(json_type{{"error", "not found"}});
-    }
 
     void run_middlewares(context& ctx,
         std::list<middleware_base::sptr_type>::const_iterator iter,
