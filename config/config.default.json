@@ -24,7 +24,8 @@
                 "level": "info",
                 "sinks": ["console", "file"]
             }
-        }
+        },
+        "flush_interval": 3000
     },
 
     "web": {
@@ -33,6 +34,6 @@
     },
 
     "schedule": {
-        "enable": true
+        "enable": false
     }
 }

@@ -67,6 +67,29 @@ formatter::sptr_type dispatcher::resolve_formatter(const json_type& cfg,
         context + " : unknown formatter '" + name + "'");
 }
 
+void dispatcher::parse_flush_interval(const json_type& log)
+{
+    if ( !log.contains("flush_interval") ) {
+        return;
+    }
+
+    const json_type& value = log.at("flush_interval");
+
+    if ( !value.is_number_integer() ) {
+        throw std::runtime_error(
+            "log.flush_interval must be an integer");
+    }
+
+    long long interval = value.get<long long>();
+
+    if ( interval <= 0 ) {
+        throw std::runtime_error(
+            "log.flush_interval must be positive");
+    }
+
+    flush_interval_ = interval;
+}
+
 void dispatcher::parse_formatters(const json_type& log,
     formatter_registry_type& out)
 {

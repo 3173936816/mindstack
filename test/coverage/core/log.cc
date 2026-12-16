@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include <cstddef>
+#include <chrono>
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -10,6 +11,7 @@
 #include <stdexcept>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <thread>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/log/log.hpp"
@@ -834,12 +836,93 @@ static void test_dispatcher_config()
         "\"sinks\": []}}}}",
         message));
     CHECK(load_config_throws("{\"log\": {}}", message));  // 缺 loggers
+    CHECK(!load_config_throws(
+        "{\"log\": {\"loggers\": {}, \"flush_interval\": 5000}}", message));
+    CHECK(load_config_throws(
+        "{\"log\": {\"loggers\": {}, \"flush_interval\": \"fast\"}}",
+        message));
+    CHECK(load_config_throws(
+        "{\"log\": {\"loggers\": {}, \"flush_interval\": 1.5}}", message));
+    CHECK(load_config_throws(
+        "{\"log\": {\"loggers\": {}, \"flush_interval\": true}}", message));
+    CHECK(load_config_throws(
+        "{\"log\": {\"loggers\": {}, \"flush_interval\": 0}}", message));
+    CHECK(load_config_throws(
+        "{\"log\": {\"loggers\": {}, \"flush_interval\": -1}}", message));
 
     CHECK_THROW(fetch_dispatcher().load_logger_from_json_config(
         mindstack::core::json_type()), std::runtime_error);
 
     ::remove(log_file.c_str());
     ::rmdir(config_test_dir().c_str());
+}
+
+static bool wait_for_content(const std::string& path,
+    const std::string& needle)
+{
+    for ( int i = 0; i < 200; ++i ) {
+        if ( read_file(path).find(needle) != std::string::npos ) {
+            return true;
+        }
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+
+    return false;
+}
+
+static void test_flush_timer()
+{
+    ::mkdir(test_dir().c_str(), 0700);
+
+    std::string log_file = test_path("flush_timer.log");
+    remove_file_set(log_file, 2);
+
+    std::string config_text =
+        "{"
+        "\"log\": {"
+        "\"sinks\": {"
+        "\"file\": {"
+        "\"type\": \"rotating_file\","
+        "\"file\": \"" + log_file + "\","
+        "\"max_file_size\": 1048576,"
+        "\"max_file_count\": 2"
+        "}"
+        "},"
+        "\"loggers\": {"
+        "\"flush_root\": {"
+        "\"level\": \"trace\","
+        "\"sinks\": [\"file\"]"
+        "}"
+        "},"
+        "\"flush_interval\": 50"
+        "}"
+        "}";
+
+    dispatcher& disp = fetch_dispatcher();
+    disp.load_logger_from_json_config(
+        mindstack::core::json_type::parse(config_text));
+
+    std::thread log_thread([&disp]() {
+        disp.dispatch();
+    });
+
+    MINDSTACK_LOG_INFO("flush_root") << "flush-line-one";
+
+    CHECK(wait_for_content(log_file, "flush-line-one"));
+
+    MINDSTACK_LOG_INFO("flush_root") << "flush-line-two";
+
+    CHECK(wait_for_content(log_file, "flush-line-two"));
+
+    disp.stop_dispatch();
+    log_thread.join();
+
+    std::string content = read_file(log_file);
+    CHECK(content.find("flush-line-one") != std::string::npos);
+    CHECK(content.find("flush-line-two") != std::string::npos);
+
+    remove_file_set(log_file, 2);
 }
 
 // ---------------------------------------------------------------------------
@@ -854,6 +937,7 @@ int main()
     run_test("console_sink", test_console_sink);
     run_test("rotating_file_sink", test_rotating_file_sink);
     run_test("dispatcher_config", test_dispatcher_config);
+    run_test("flush_timer", test_flush_timer);
 
     if ( g_failures != 0 ) {
         std::cerr << g_failures << " of " << g_checks

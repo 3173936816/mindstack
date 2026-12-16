@@ -5,6 +5,7 @@
 #include <memory>
 #include <string>
 #include <stdexcept>
+#include <functional>
 #include <unordered_map>
 
 #include <lcy/asio/asio.hpp>
@@ -29,9 +30,16 @@ class dispatcher :
 {
 private:
     friend dispatcher& fetch_dispatcher();
-    dispatcher() : writter_guard_(log_writter_) {}
+
+    dispatcher() :
+        writter_guard_(log_writter_),
+        stop_flush_(false),
+        flush_interval_(default_flush_interval),
+        flush_timer_(log_writter_) {}
 
 public:
+    enum { default_flush_interval = 3000 };
+
     void load_logger_from_json_config(const json_type& cfg)
     {
         if ( !cfg.is_object() || !cfg.contains("log") ) {
@@ -45,6 +53,8 @@ public:
         }
 
         config_ = log;
+
+        parse_flush_interval(log);
 
         formatter_registry_type formatters;
         parse_formatters(config_, formatters);
@@ -85,17 +95,10 @@ public:
         }
     }
 
-    void flush()
-    {
-        lcy::asio::post(log_writter_, [this]() {
-            for ( auto& pair : loggers_ ) {
-                pair.second->flush();
-            }
-        });
-    }
-
     void dispatch()
     {
+        arm_flush_timer();
+
         log_writter_.run();
 
         for ( auto& pair : loggers_ ) {
@@ -105,7 +108,32 @@ public:
 
     void stop_dispatch()
     {
-        writter_guard_.reset();
+        lcy::asio::post(log_writter_, [this]() {
+            stop_flush_ = true;
+            flush_timer_.cancel();
+            writter_guard_.reset();
+        });
+    }
+
+private:
+    void arm_flush_timer()
+    {
+        flush_timer_.expires_after(flush_interval_);
+        flush_timer_.async_wait(std::bind(
+            &dispatcher::on_flush_timer, this, std::placeholders::_1));
+    }
+
+    void on_flush_timer(const lcy::system::error_code& ec)
+    {
+        if ( !ec ) {
+            for ( auto& pair : loggers_ ) {
+                pair.second->flush();
+            }
+
+            if ( !stop_flush_ ) {
+                arm_flush_timer();
+            }
+        }
     }
 
 private:
@@ -125,6 +153,8 @@ private:
     inline formatter::sptr_type resolve_formatter(const json_type& cfg,
         const formatter_registry_type& formatters,
         const std::string& context);
+
+    inline void parse_flush_interval(const json_type& log);
 
     inline void parse_formatters(const json_type& log,
         formatter_registry_type& out);
@@ -146,6 +176,10 @@ private:
 
     lcy::asio::io_context log_writter_;
     lcy::asio::work_guard writter_guard_;
+
+    bool stop_flush_;
+    long long flush_interval_;
+    lcy::asio::steady_timer flush_timer_;
 };
 
 inline dispatcher& fetch_dispatcher()

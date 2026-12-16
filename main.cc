@@ -121,7 +121,6 @@ int main()
 
     // load core components
     mindstack::core::init::load_core_middlewares();
-    mindstack::core::init::load_core_schedules();
 
     // load app components
     mindstack::app::load_app_service();

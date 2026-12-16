@@ -108,7 +108,6 @@ static void test_middleware_headers()
 int main()
 {
     mindstack::core::init::load_core_middlewares();
-    mindstack::core::init::load_core_schedules();
 
     mindstack::app::load_app_service();
     mindstack::app::load_app_controller();
