@@ -15,7 +15,7 @@ namespace schedule
  * scheduler
  *****************************************************************/
 
-#define MINDSTACK_SCHEDULER() \
+#define MINDSTACK_SCHEDULE_SCHEDULER() \
     (::mindstack::core::schedule::detail::fetch_scheduler())
 
 /*****************************************************************
@@ -31,10 +31,10 @@ namespace schedule
     inline void name::operator()()
 
 #define MINDSTACK_SCHEDULE_REGISTER_DELAY(delay_ms, task) \
-    (MINDSTACK_SCHEDULER().add_schedule(delay_ms, task()))
+    (MINDSTACK_SCHEDULE_SCHEDULER().add_schedule(delay_ms, task()))
 
 #define MINDSTACK_SCHEDULE_REGISTER_CRON(expression, task) \
-    (MINDSTACK_SCHEDULER().add_cron(expression, task()))
+    (MINDSTACK_SCHEDULE_SCHEDULER().add_cron(expression, task()))
 
 }   // namespace schedule
 }   // namespace core

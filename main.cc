@@ -112,7 +112,7 @@ int main()
         MINDSTACK_WEB_APP().load_config_from_json(config);
 
         // init schedule config
-        MINDSTACK_SCHEDULER().load_config_from_json(config);
+        MINDSTACK_SCHEDULE_SCHEDULER().load_config_from_json(config);
 
     } catch ( const std::exception& e ) {
         std::cerr << "init config failed : " << e.what() << std::endl;
@@ -134,9 +134,9 @@ int main()
     // start schedule thread
     std::thread schedule_thread;
 
-    if ( MINDSTACK_SCHEDULER().schedule_enabled() ) {
+    if ( MINDSTACK_SCHEDULE_SCHEDULER().schedule_enabled() ) {
         schedule_thread = std::thread([]() {
-            MINDSTACK_SCHEDULER().schedule();
+            MINDSTACK_SCHEDULE_SCHEDULER().schedule();
         });
     }
 
@@ -145,7 +145,7 @@ int main()
 
     // stop schedule thread
     if ( schedule_thread.joinable() ) {
-        MINDSTACK_SCHEDULER().stop_schedule();
+        MINDSTACK_SCHEDULE_SCHEDULER().stop_schedule();
         schedule_thread.join();
     }
 

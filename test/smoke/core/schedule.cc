@@ -38,12 +38,12 @@ int main()
     MINDSTACK_SCHEDULE_REGISTER_CRON("0 0 1 1 *", cron_noop);
 
     std::thread schedule_thread([]() {
-        MINDSTACK_SCHEDULER().schedule();
+        MINDSTACK_SCHEDULE_SCHEDULER().schedule();
     });
 
     std::this_thread::sleep_for(std::chrono::milliseconds(200));
 
-    MINDSTACK_SCHEDULER().stop_schedule();
+    MINDSTACK_SCHEDULE_SCHEDULER().stop_schedule();
     schedule_thread.join();
 
     if ( g_timer_seq.load() != 2 ) {
