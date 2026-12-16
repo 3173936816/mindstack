@@ -26,7 +26,7 @@ inline void load_core_middlewares()
 inline void load_core_schedules()
 {
     MINDSTACK_SCHEDULE_SCHEDULER().add_cron(
-        "*/2 * * * * *", log_flush_schedule());
+        "*/5 * * * * *", log_flush_schedule());
 }
 
 }   // namespace init
