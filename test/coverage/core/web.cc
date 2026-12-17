@@ -330,6 +330,11 @@ static void test_context_request()
         ctx.get_query().at("id").get<std::string>());
     CHECK(ctx.get_params().is_object());
     CHECK(ctx.get_params().empty());
+    CHECK(ctx.get_extend().is_object());
+    CHECK(ctx.get_extend().empty());
+    ctx.get_extend()["token"] = "abc";
+    CHECK_EQ(std::string("abc"),
+        ctx.get_extend().at("token").get<std::string>());
     CHECK(&ctx.get_request() == &request);
     CHECK(&ctx.get_response() == &response);
 }

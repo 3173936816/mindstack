@@ -40,6 +40,7 @@ public:
         path_ = parse_path(target);
         parse_query(target, query_);
         params_ = json_type::object();
+        extend_ = json_type::object();
     }
 
     bool validate(const json_type& rule)
@@ -101,6 +102,16 @@ public:
     const json_type& get_params() const
     {
         return params_;
+    }
+
+    json_type& get_extend()
+    {
+        return extend_;
+    }
+
+    const json_type& get_extend() const
+    {
+        return extend_;
     }
 
     const json_type& get_body() const
@@ -207,6 +218,7 @@ private:
 private:
     json_type query_;
     json_type params_;
+    json_type extend_;
     std::string path_;
     request_type& request_;
     response_type& response_;
