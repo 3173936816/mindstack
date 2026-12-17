@@ -706,7 +706,7 @@ static void test_rotating_file_sink()
 }
 
 // ---------------------------------------------------------------------------
-// dispatcher: load_logger_from_json_config
+// dispatcher: load_config_from_json
 // ---------------------------------------------------------------------------
 
 static const std::string& config_test_dir()
@@ -726,7 +726,7 @@ static bool load_config_throws(const std::string& text, std::string& message)
     try {
         mindstack::core::json_type cfg =
             mindstack::core::json_type::parse(text);
-        fetch_dispatcher().load_logger_from_json_config(cfg);
+        fetch_dispatcher().load_config_from_json(cfg);
     } catch ( const std::runtime_error& e ) {
         message = e.what();
         return true;
@@ -777,7 +777,7 @@ static void test_dispatcher_config()
         mindstack::core::json_type::parse(config_text);
 
     dispatcher& disp = fetch_dispatcher();
-    disp.load_logger_from_json_config(config);
+    disp.load_config_from_json(config);
 
     logger::sptr_type root = disp.get_logger("cfg_root");
     logger::sptr_type business = disp.get_logger("cfg_business");
@@ -850,7 +850,7 @@ static void test_dispatcher_config()
     CHECK(load_config_throws(
         "{\"log\": {\"loggers\": {}, \"flush_interval\": -1}}", message));
 
-    CHECK_THROW(fetch_dispatcher().load_logger_from_json_config(
+    CHECK_THROW(fetch_dispatcher().load_config_from_json(
         mindstack::core::json_type()), std::runtime_error);
 
     ::remove(log_file.c_str());
@@ -900,7 +900,7 @@ static void test_flush_timer()
         "}";
 
     dispatcher& disp = fetch_dispatcher();
-    disp.load_logger_from_json_config(
+    disp.load_config_from_json(
         mindstack::core::json_type::parse(config_text));
 
     std::thread log_thread([&disp]() {

@@ -128,7 +128,7 @@ int main()
     json_type web_config = json_type::object();
     web_config["web"] = web;
 
-    MINDSTACK_WEB_APP().load_config_from_json(web_config);
+    MINDSTACK_WEB_APPLICATION().load_config_from_json(web_config);
 
     MINDSTACK_WEB_USE(global_middleware);
 

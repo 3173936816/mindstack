@@ -30,7 +30,7 @@ namespace web
  * application
  *****************************************************************/
 
-#define MINDSTACK_WEB_APP() \
+#define MINDSTACK_WEB_APPLICATION() \
     (::mindstack::core::web::detail::fetch_app())
 
 #define MINDSTACK_WEB_RUN_ROUTE(request, response) \

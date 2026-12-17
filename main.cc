@@ -106,10 +106,10 @@ int main()
         }
 
         // init log config
-        MINDSTACK_LOG_DISPATCHER().load_logger_from_json_config(config);
+        MINDSTACK_LOG_DISPATCHER().load_config_from_json(config);
 
         // init web config
-        MINDSTACK_WEB_APP().load_config_from_json(config);
+        MINDSTACK_WEB_APPLICATION().load_config_from_json(config);
 
         // init schedule config
         MINDSTACK_SCHEDULE_SCHEDULER().load_config_from_json(config);

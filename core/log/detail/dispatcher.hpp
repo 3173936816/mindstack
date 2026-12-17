@@ -40,21 +40,28 @@ private:
 public:
     enum { default_flush_interval = 3000 };
 
-    void load_logger_from_json_config(const json_type& cfg)
+    void load_config_from_json(const json_type& json)
     {
-        if ( !cfg.is_object() || !cfg.contains("log") ) {
-            throw std::runtime_error("missing 'log' object");
+        if ( !json.is_object() ) {
+            throw std::runtime_error(
+                "log::dispatcher::load_config_from_json : json is not object");
         }
 
-        const json_type& log_config = cfg.at("log");
+        auto iter = json.find("log");
 
-        if ( !log_config.is_object() ) {
-            throw std::runtime_error("'log' must be an object");
+        if ( iter == json.end() ) {
+            throw std::runtime_error(
+                "log::dispatcher::load_config_from_json : missing 'log' object");
         }
 
-        config_ = log_config;
+        if ( !iter->is_object() ) {
+            throw std::runtime_error(
+                "log::dispatcher::load_config_from_json : 'log' must be an object");
+        }
 
-        parse_flush_interval(log_config);
+        config_ = *iter;
+
+        parse_flush_interval(config_);
 
         formatter_registry_type formatters;
         parse_formatters(config_, formatters);

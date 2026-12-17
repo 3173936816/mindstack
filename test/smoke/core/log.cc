@@ -11,7 +11,7 @@ int main()
         "}");
 
     mindstack::core::log::detail::fetch_dispatcher()
-        .load_logger_from_json_config(config);
+        .load_config_from_json(config);
 
     std::thread log_thread([]() {
         mindstack::core::log::detail::fetch_dispatcher().dispatch();

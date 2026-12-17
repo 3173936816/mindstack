@@ -26,7 +26,7 @@ public:
 
 private:
     friend scheduler& fetch_scheduler();
-    scheduler() : enabled_(true) {}
+    scheduler() : enabled_(false) {}
 
 public:
     void load_config_from_json(const json_type& json)
@@ -39,7 +39,8 @@ public:
         auto iter = json.find("schedule");
 
         if ( iter == json.end() ) {
-            enabled_ = true;
+            config_ = json_type::object();
+            enabled_ = false;
             return;
         }
 
@@ -48,14 +49,21 @@ public:
                 "schedule::scheduler::load_config_from_json : 'schedule' must be an object");
         }
 
-        auto enable_iter = iter->find("enable");
+        config_ = *iter;
 
-        if ( enable_iter == iter->end() || !enable_iter->is_boolean() ) {
-            enabled_ = true;
+        auto enable_iter = config_.find("enable");
+
+        if ( enable_iter == config_.end() || !enable_iter->is_boolean() ) {
+            enabled_ = false;
             return;
         }
 
         enabled_ = enable_iter->get<bool>();
+    }
+
+    const json_type& get_config() const
+    {
+        return config_;
     }
 
     bool schedule_enabled() const
@@ -84,6 +92,8 @@ public:
     }
 
 private:
+    json_type config_;
+
     bool enabled_;
     timer_scheduler timer_scheduler_;
 };
