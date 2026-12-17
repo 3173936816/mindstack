@@ -114,6 +114,11 @@ public:
         return extend_;
     }
 
+    const json_type& get_extend() const
+    {
+        return extend_;
+    }
+
     const json_type& get_body() const
     {
         if ( body_parsed_ ) {
