@@ -4,3 +4,5 @@ deps/sources
 build
 logs/*
 .vscode/*
+__pycache__/
+*.pyc

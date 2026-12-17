@@ -4,7 +4,7 @@
 #include <thread>
 #include <stdexcept>
 
-#include <croncpp.h>
+#include <croncpp/croncpp.h>
 
 #include "mindstack/core/schedule/schedule.hpp"
 

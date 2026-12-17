@@ -10,6 +10,7 @@ git_packages = [
 	["https://github.com/3173936816/lcy.git", "lcy", "-DLCY_BUILD_TESTS=OFF"],
 	["https://github.com/kainjow/Mustache.git", "mustache", "", True],
 	["https://github.com/mariusbancila/croncpp.git", "croncpp", "", True],
+	["https://github.com/basson099/websocketfiles.git", "websocketfiles", "", True],
 	["https://github.com/pboettch/json-schema-validator.git", "json-schema-validator", "-DJSON_VALIDATOR_BUILD_TESTS=OFF -DJSON_VALIDATOR_BUILD_EXAMPLES=OFF"],
 ]
 
@@ -38,7 +39,7 @@ if __name__ == "__main__":
 		header_only = len(package) > 3 and package[3]
 
 		if header_only:
-			include_dir = "./packages/include"
+			include_dir = "./packages/include/{0}".format(package[1])
 			source_dir = "./sources/{0}".format(package[1])
 			os.makedirs(include_dir, exist_ok=True)
 
@@ -47,7 +48,7 @@ if __name__ == "__main__":
 					dirs.remove(".git")
 
 				for name in files:
-					if name.endswith(".h") or name.endswith(".hpp"):
+					if name.endswith(".h") or name.endswith(".hpp") or name.endswith(".inl"):
 						shutil.copy(
 							os.path.join(root, name),
 							os.path.join(include_dir, name))

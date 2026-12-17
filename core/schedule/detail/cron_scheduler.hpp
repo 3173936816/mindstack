@@ -9,7 +9,7 @@
 #include <stdexcept>
 #include <functional>
 
-#include <croncpp.h>
+#include <croncpp/croncpp.h>
 #include <lcy/asio/system_timer.hpp>
 
 #include "mindstack/core/noncopyable.hpp"

@@ -8,7 +8,7 @@
 #include <iterator>
 #include <stdexcept>
 
-#include <mustache.hpp>
+#include <mustache/mustache.hpp>
 
 #include "mindstack/core/json.hpp"
 
