@@ -72,6 +72,10 @@ static void test_scheduler_config()
         json_type{{"schedule", "no"}}), std::runtime_error);
 
     instance.load_config_from_json(json_type::object());
+    CHECK(!instance.schedule_enabled());
+
+    instance.load_config_from_json(json_type{
+        {"schedule", json_type{{"enable", true}}}});
     CHECK(instance.schedule_enabled());
 
     instance.load_config_from_json(json_type{
@@ -80,11 +84,11 @@ static void test_scheduler_config()
 
     instance.load_config_from_json(json_type{
         {"schedule", json_type{{"enable", "no"}}}});
-    CHECK(instance.schedule_enabled());
+    CHECK(!instance.schedule_enabled());
 
     instance.load_config_from_json(json_type{
         {"schedule", json_type::object()}});
-    CHECK(instance.schedule_enabled());
+    CHECK(!instance.schedule_enabled());
 }
 
 static void test_timer_scheduler()
