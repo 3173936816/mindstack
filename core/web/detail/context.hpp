@@ -89,6 +89,11 @@ public:
         return response_;
     }
 
+    const response_type& get_response() const
+    {
+        return response_;
+    }
+
     const std::string& get_path() const
     {
         return path_;
@@ -105,11 +110,6 @@ public:
     }
 
     json_type& get_extend()
-    {
-        return extend_;
-    }
-
-    const json_type& get_extend() const
     {
         return extend_;
     }
