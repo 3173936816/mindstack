@@ -66,9 +66,7 @@ public:
         parse_loggers(config_, formatters, sinks, loggers);
 
         for ( auto& lsptr : loggers ) {
-            if ( lsptr ) {
-                loggers_[lsptr->get_name()] = lsptr;
-            }
+            loggers_[lsptr->get_name()] = lsptr;
         }
     }
 

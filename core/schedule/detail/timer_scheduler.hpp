@@ -31,7 +31,10 @@ public:
     typedef std::function<void()> task_type;
 
 private:
-    typedef std::multimap<long long, task_type> task_map_type;
+    typedef std::multimap<
+        long long,
+        task_type
+    > task_map_type;
 
 public:
     timer_scheduler() :
@@ -120,12 +123,11 @@ private:
         wait_deadline_ = deadline;
         timer_.expires_at(deadline);
 
-        timer_.async_wait([this, deadline](lcy::system::error_code ec) {
-            on_timer(ec, deadline);
-        });
+        timer_.async_wait(std::bind(
+            &timer_scheduler::on_timer, this, deadline, std::placeholders::_1));
     }
 
-    void on_timer(lcy::system::error_code ec, long long deadline)
+    void on_timer(long long deadline, lcy::system::error_code ec)
     {
         if ( ec ) {
             if ( waiting_ && wait_deadline_ == deadline ) {
