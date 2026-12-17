@@ -46,15 +46,15 @@ public:
             throw std::runtime_error("missing 'log' object");
         }
 
-        const json_type& log = cfg.at("log");
+        const json_type& log_config = cfg.at("log");
 
-        if ( !log.is_object() ) {
+        if ( !log_config.is_object() ) {
             throw std::runtime_error("'log' must be an object");
         }
 
-        config_ = log;
+        config_ = log_config;
 
-        parse_flush_interval(log);
+        parse_flush_interval(log_config);
 
         formatter_registry_type formatters;
         parse_formatters(config_, formatters);
