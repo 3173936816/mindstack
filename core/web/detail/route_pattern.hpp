@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_WEB_DETAIL_ROUTE_PATTERN_HPP__
-#define __MINDSTACK_CORE_WEB_DETAIL_ROUTE_PATTERN_HPP__
+#ifndef _MINDSTACK_CORE_WEB_DETAIL_ROUTE_PATTERN_HPP_
+#define _MINDSTACK_CORE_WEB_DETAIL_ROUTE_PATTERN_HPP_
 
 #include <list>
 #include <string>
@@ -117,4 +117,4 @@ inline bool match_pattern(const std::string& pattern,
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_WEB_DETAIL_ROUTE_PATTERN_HPP__
+#endif  // _MINDSTACK_CORE_WEB_DETAIL_ROUTE_PATTERN_HPP_

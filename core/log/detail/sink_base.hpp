@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_LOG_DETAIL_SINK_BASE_HPP__
-#define __MINDSTACK_CORE_LOG_DETAIL_SINK_BASE_HPP__
+#ifndef _MINDSTACK_CORE_LOG_DETAIL_SINK_BASE_HPP_
+#define _MINDSTACK_CORE_LOG_DETAIL_SINK_BASE_HPP_
 
 #include <memory>
 
@@ -47,4 +47,4 @@ protected:
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_LOG_DETAIL_SINK_BASE_HPP__
+#endif  // _MINDSTACK_CORE_LOG_DETAIL_SINK_BASE_HPP_

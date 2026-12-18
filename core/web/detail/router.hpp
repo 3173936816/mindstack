@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_WEB_DETAIL_ROUTER_HPP__
-#define __MINDSTACK_CORE_WEB_DETAIL_ROUTER_HPP__
+#ifndef _MINDSTACK_CORE_WEB_DETAIL_ROUTER_HPP_
+#define _MINDSTACK_CORE_WEB_DETAIL_ROUTER_HPP_
 
 #include <list>
 #include <memory>
@@ -188,4 +188,4 @@ private:
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_WEB_DETAIL_ROUTER_HPP__
+#endif  // _MINDSTACK_CORE_WEB_DETAIL_ROUTER_HPP_

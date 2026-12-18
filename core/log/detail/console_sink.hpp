@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_LOG_DETAIL_CONSOLE_SINK_HPP__
-#define __MINDSTACK_CORE_LOG_DETAIL_CONSOLE_SINK_HPP__
+#ifndef _MINDSTACK_CORE_LOG_DETAIL_CONSOLE_SINK_HPP_
+#define _MINDSTACK_CORE_LOG_DETAIL_CONSOLE_SINK_HPP_
 
 #include <mutex>
 #include <memory>
@@ -42,4 +42,4 @@ public:
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_LOG_DETAIL_CONSOLE_SINK_HPP__
+#endif  // _MINDSTACK_CORE_LOG_DETAIL_CONSOLE_SINK_HPP_

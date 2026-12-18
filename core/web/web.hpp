@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_WEB_WEB_HPP__
-#define __MINDSTACK_CORE_WEB_WEB_HPP__
+#ifndef _MINDSTACK_CORE_WEB_WEB_HPP_
+#define _MINDSTACK_CORE_WEB_WEB_HPP_
 
 #include <memory>
 
@@ -110,4 +110,4 @@ namespace web
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_WEB_WEB_HPP__
+#endif  // _MINDSTACK_CORE_WEB_WEB_HPP_

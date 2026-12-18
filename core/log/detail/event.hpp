@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_LOG_DETAIL_EVENT_HPP__
-#define __MINDSTACK_CORE_LOG_DETAIL_EVENT_HPP__
+#ifndef _MINDSTACK_CORE_LOG_DETAIL_EVENT_HPP_
+#define _MINDSTACK_CORE_LOG_DETAIL_EVENT_HPP_
 
 #include <ctime>
 #include <memory>
@@ -100,4 +100,4 @@ private:
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_LOG_DETAIL_EVENT_HPP__
+#endif  // _MINDSTACK_CORE_LOG_DETAIL_EVENT_HPP_

@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_LOG_DETAIL_LEVEL_HPP__
-#define __MINDSTACK_CORE_LOG_DETAIL_LEVEL_HPP__
+#ifndef _MINDSTACK_CORE_LOG_DETAIL_LEVEL_HPP_
+#define _MINDSTACK_CORE_LOG_DETAIL_LEVEL_HPP_
 
 #include <string>
 
@@ -61,4 +61,4 @@ inline bool level_from_string(const std::string& s, level& outlv)
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_LOG_DETAIL_LEVEL_HPP__
+#endif  // _MINDSTACK_CORE_LOG_DETAIL_LEVEL_HPP_

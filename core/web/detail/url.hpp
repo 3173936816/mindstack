@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_WEB_DETAIL_URL_HPP__
-#define __MINDSTACK_CORE_WEB_DETAIL_URL_HPP__
+#ifndef _MINDSTACK_CORE_WEB_DETAIL_URL_HPP_
+#define _MINDSTACK_CORE_WEB_DETAIL_URL_HPP_
 
 #include <string>
 #include <cstddef>
@@ -148,4 +148,4 @@ inline void parse_query(const std::string& target, json_type& out)
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_WEB_DETAIL_URL_HPP__
+#endif  // _MINDSTACK_CORE_WEB_DETAIL_URL_HPP_

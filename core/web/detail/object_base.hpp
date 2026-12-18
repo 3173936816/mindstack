@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_WEB_DETAIL_OBJECT_BASE_HPP__
-#define __MINDSTACK_CORE_WEB_DETAIL_OBJECT_BASE_HPP__
+#ifndef _MINDSTACK_CORE_WEB_DETAIL_OBJECT_BASE_HPP_
+#define _MINDSTACK_CORE_WEB_DETAIL_OBJECT_BASE_HPP_
 
 #include <memory>
 #include <cstddef>
@@ -55,4 +55,4 @@ struct object_id_hash
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_WEB_DETAIL_OBJECT_BASE_HPP__
+#endif  // _MINDSTACK_CORE_WEB_DETAIL_OBJECT_BASE_HPP_

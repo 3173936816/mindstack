@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_WEB_DETAIL_CONTEXT_HPP__
-#define __MINDSTACK_CORE_WEB_DETAIL_CONTEXT_HPP__
+#ifndef _MINDSTACK_CORE_WEB_DETAIL_CONTEXT_HPP_
+#define _MINDSTACK_CORE_WEB_DETAIL_CONTEXT_HPP_
 
 #include <memory>
 #include <string>
@@ -237,4 +237,4 @@ private:
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_WEB_DETAIL_CONTEXT_HPP__
+#endif  // _MINDSTACK_CORE_WEB_DETAIL_CONTEXT_HPP_

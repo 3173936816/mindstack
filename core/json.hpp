@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_JSON_HPP__
-#define __MINDSTACK_CORE_JSON_HPP__
+#ifndef _MINDSTACK_CORE_JSON_HPP_
+#define _MINDSTACK_CORE_JSON_HPP_
 
 #include <string>
 #include <fstream>
@@ -66,4 +66,4 @@ inline bool json_cast(const std::string& str, json_type& out)
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_JSON_HPP__
+#endif  // _MINDSTACK_CORE_JSON_HPP_

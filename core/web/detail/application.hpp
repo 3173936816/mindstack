@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP__
-#define __MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP__
+#ifndef _MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP_
+#define _MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP_
 
 #include <list>
 #include <memory>
@@ -60,6 +60,11 @@ public:
     }
 
     router& get_router()
+    {
+        return router_;
+    }
+
+    const router& get_router() const
     {
         return router_;
     }
@@ -165,4 +170,4 @@ inline application& fetch_app()
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP__
+#endif  // _MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP_

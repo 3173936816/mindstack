@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_LOG_DETAIL_LOGGER_HPP__
-#define __MINDSTACK_CORE_LOG_DETAIL_LOGGER_HPP__
+#ifndef _MINDSTACK_CORE_LOG_DETAIL_LOGGER_HPP_
+#define _MINDSTACK_CORE_LOG_DETAIL_LOGGER_HPP_
 
 #include <list>
 #include <memory>
@@ -114,4 +114,4 @@ private:
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_LOG_DETAIL_LOGGER_HPP__
+#endif  // _MINDSTACK_CORE_LOG_DETAIL_LOGGER_HPP_

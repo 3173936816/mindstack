@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_LOG_DETAIL_DISPATCHER_HPP__
-#define __MINDSTACK_CORE_LOG_DETAIL_DISPATCHER_HPP__
+#ifndef _MINDSTACK_CORE_LOG_DETAIL_DISPATCHER_HPP_
+#define _MINDSTACK_CORE_LOG_DETAIL_DISPATCHER_HPP_
 
 #include <list>
 #include <memory>
@@ -153,23 +153,24 @@ private:
     > sink_registry_type;
 
     inline std::string require_string(const json_type& cfg,
-        const std::string& key, const std::string& context);
+        const std::string& key, const std::string& context) const;
 
     inline formatter::sptr_type resolve_formatter(const json_type& cfg,
         const formatter_registry_type& formatters,
-        const std::string& context);
+        const std::string& context) const;
 
     inline void parse_flush_interval(const json_type& log);
 
     inline void parse_formatters(const json_type& log,
-        formatter_registry_type& out);
+        formatter_registry_type& out) const;
 
     inline void parse_sinks(const json_type& log,
-        const formatter_registry_type& formatters, sink_registry_type& out);
+        const formatter_registry_type& formatters,
+        sink_registry_type& out) const;
 
     inline void parse_loggers(const json_type& log,
         const formatter_registry_type& formatters,
-        const sink_registry_type& sinks, std::list<logger::sptr_type>& out);
+        const sink_registry_type& sinks, std::list<logger::sptr_type>& out) const;
 
 private:
     json_type config_;
@@ -200,4 +201,4 @@ inline dispatcher& fetch_dispatcher()
 
 #include "mindstack/core/log/detail/impl/dispatcher.ipp"
 
-#endif  // __MINDSTACK_CORE_LOG_DETAIL_DISPATCHER_HPP__
+#endif  // _MINDSTACK_CORE_LOG_DETAIL_DISPATCHER_HPP_

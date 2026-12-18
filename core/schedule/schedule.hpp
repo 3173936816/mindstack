@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_SCHEDULE_SCHEDULE_HPP__
-#define __MINDSTACK_CORE_SCHEDULE_SCHEDULE_HPP__
+#ifndef _MINDSTACK_CORE_SCHEDULE_SCHEDULE_HPP_
+#define _MINDSTACK_CORE_SCHEDULE_SCHEDULE_HPP_
 
 #include "mindstack/core/schedule/detail/scheduler.hpp"
 #include "mindstack/core/schedule/detail/schedule_base.hpp"
@@ -40,4 +40,4 @@ namespace schedule
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_SCHEDULE_SCHEDULE_HPP__
+#endif  // _MINDSTACK_CORE_SCHEDULE_SCHEDULE_HPP_

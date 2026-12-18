@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_TYPES_HPP__
-#define __MINDSTACK_CORE_TYPES_HPP__
+#ifndef _MINDSTACK_CORE_TYPES_HPP_
+#define _MINDSTACK_CORE_TYPES_HPP_
 
 #include <lcy/bytra/http/http.hpp>
 #include <lcy/bytra/flat_buffer.hpp>
@@ -23,4 +23,4 @@ typedef lcy::bytra::http::response_parser<buffer_type> response_parser_type;
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_TYPES_HPP__
+#endif  // _MINDSTACK_CORE_TYPES_HPP_

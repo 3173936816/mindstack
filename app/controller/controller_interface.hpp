@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_APP_CONTROLLER_CONTROLLER_INTERFACE_HPP__
-#define __MINDSTACK_APP_CONTROLLER_CONTROLLER_INTERFACE_HPP__
+#ifndef _MINDSTACK_APP_CONTROLLER_CONTROLLER_INTERFACE_HPP_
+#define _MINDSTACK_APP_CONTROLLER_CONTROLLER_INTERFACE_HPP_
 
 #include "mindstack/app/controller/controllers/home.hpp"
 
@@ -19,4 +19,4 @@ inline void load_app_controller()
 }   // namespace app
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_APP_CONTROLLER_CONTROLLER_INTERFACE_HPP__
+#endif  // _MINDSTACK_APP_CONTROLLER_CONTROLLER_INTERFACE_HPP_

@@ -23,7 +23,7 @@ public:
     explicit literal_item(std::string text) :
         text_(std::move(text)) {}
 
-    void format(event::sptr_type, std::ostringstream& oss) override
+    void format(event::sptr_type, std::ostringstream& oss) const override
     {
         oss << text_;
     }
@@ -36,7 +36,7 @@ class level_item :
     public formatter::item_base
 {
 public:
-    void format(event::sptr_type esptr, std::ostringstream& oss) override
+    void format(event::sptr_type esptr, std::ostringstream& oss) const override
     {
         oss << level_to_string(esptr->get_level());
     }
@@ -46,7 +46,7 @@ class pid_item :
     public formatter::item_base
 {
 public:
-    void format(event::sptr_type esptr, std::ostringstream& oss) override
+    void format(event::sptr_type esptr, std::ostringstream& oss) const override
     {
         oss << esptr->get_pid();
     }
@@ -56,7 +56,7 @@ class thread_id_item :
     public formatter::item_base
 {
 public:
-    void format(event::sptr_type esptr, std::ostringstream& oss) override
+    void format(event::sptr_type esptr, std::ostringstream& oss) const override
     {
         oss << esptr->get_thread_id();
     }
@@ -70,7 +70,7 @@ public:
         date_pattern_(date_pattern.empty()
             ? std::string("%Y-%m-%d %H:%M:%S") : std::move(date_pattern)) {}
 
-    void format(event::sptr_type esptr, std::ostringstream& oss) override
+    void format(event::sptr_type esptr, std::ostringstream& oss) const override
     {
         std::time_t timestamp = esptr->get_timestamp();
         struct tm tm_value;
@@ -90,7 +90,7 @@ class file_name_item :
     public formatter::item_base
 {
 public:
-    void format(event::sptr_type esptr, std::ostringstream& oss) override
+    void format(event::sptr_type esptr, std::ostringstream& oss) const override
     {
         oss << esptr->get_file_name();
     }
@@ -100,7 +100,7 @@ class file_line_item :
     public formatter::item_base
 {
 public:
-    void format(event::sptr_type esptr, std::ostringstream& oss) override
+    void format(event::sptr_type esptr, std::ostringstream& oss) const override
     {
         oss << esptr->get_file_line();
     }
@@ -110,7 +110,7 @@ class logger_name_item :
     public formatter::item_base
 {
 public:
-    void format(event::sptr_type esptr, std::ostringstream& oss) override
+    void format(event::sptr_type esptr, std::ostringstream& oss) const override
     {
         oss << esptr->get_logger_name();
     }
@@ -120,7 +120,7 @@ class message_item :
     public formatter::item_base
 {
 public:
-    void format(event::sptr_type esptr, std::ostringstream& oss) override
+    void format(event::sptr_type esptr, std::ostringstream& oss) const override
     {
         oss << esptr->get_message();
     }
@@ -130,7 +130,7 @@ class tab_item :
     public formatter::item_base
 {
 public:
-    void format(event::sptr_type, std::ostringstream& oss) override
+    void format(event::sptr_type, std::ostringstream& oss) const override
     {
         oss << '\t';
     }
@@ -140,7 +140,7 @@ class enter_item :
     public formatter::item_base
 {
 public:
-    void format(event::sptr_type, std::ostringstream& oss) override
+    void format(event::sptr_type, std::ostringstream& oss) const override
     {
         oss << std::endl;
     }

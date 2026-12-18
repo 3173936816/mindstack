@@ -18,7 +18,7 @@ namespace detail
 {
 
 std::string dispatcher::require_string(const json_type& cfg,
-    const std::string& key, const std::string& context)
+    const std::string& key, const std::string& context) const
 {
     if ( !cfg.contains(key) ) {
         throw std::runtime_error(context + " : missing '" + key + "'");
@@ -35,7 +35,7 @@ std::string dispatcher::require_string(const json_type& cfg,
 }
 
 formatter::sptr_type dispatcher::resolve_formatter(const json_type& cfg,
-    const formatter_registry_type& formatters, const std::string& context)
+    const formatter_registry_type& formatters, const std::string& context) const
 {
     if ( !cfg.contains("formatter") ) {
         return formatter::sptr_type();
@@ -91,7 +91,7 @@ void dispatcher::parse_flush_interval(const json_type& log)
 }
 
 void dispatcher::parse_formatters(const json_type& log,
-    formatter_registry_type& out)
+    formatter_registry_type& out) const
 {
     out.clear();
 
@@ -125,7 +125,7 @@ void dispatcher::parse_formatters(const json_type& log,
 }
 
 void dispatcher::parse_sinks(const json_type& log,
-    const formatter_registry_type& formatters, sink_registry_type& out)
+    const formatter_registry_type& formatters, sink_registry_type& out) const
 {
     out.clear();
 
@@ -184,7 +184,7 @@ void dispatcher::parse_sinks(const json_type& log,
 
 void dispatcher::parse_loggers(const json_type& log,
     const formatter_registry_type& formatters,
-    const sink_registry_type& sinks, std::list<logger::sptr_type>& out)
+    const sink_registry_type& sinks, std::list<logger::sptr_type>& out) const
 {
     out.clear();
 

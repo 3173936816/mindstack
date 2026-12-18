@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_SCHEDULE_DETAIL_SCHEDULER_HPP__
-#define __MINDSTACK_CORE_SCHEDULE_DETAIL_SCHEDULER_HPP__
+#ifndef _MINDSTACK_CORE_SCHEDULE_DETAIL_SCHEDULER_HPP_
+#define _MINDSTACK_CORE_SCHEDULE_DETAIL_SCHEDULER_HPP_
 
 #include <string>
 #include <utility>
@@ -109,4 +109,4 @@ inline scheduler& fetch_scheduler()
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_SCHEDULE_DETAIL_SCHEDULER_HPP__
+#endif  // _MINDSTACK_CORE_SCHEDULE_DETAIL_SCHEDULER_HPP_

@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_VERSION_HPP__
-#define __MINDSTACK_CORE_VERSION_HPP__
+#ifndef _MINDSTACK_CORE_VERSION_HPP_
+#define _MINDSTACK_CORE_VERSION_HPP_
 
 #define MINDSTACK_VERSION_MAJOR 0
 #define MINDSTACK_VERSION_MINOR 1
@@ -35,4 +35,4 @@ inline const char* version()
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_VERSION_HPP__
+#endif  // _MINDSTACK_CORE_VERSION_HPP_

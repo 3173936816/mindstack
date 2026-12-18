@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_WEB_DETAIL_COMPONENT_HPP__
-#define __MINDSTACK_CORE_WEB_DETAIL_COMPONENT_HPP__
+#ifndef _MINDSTACK_CORE_WEB_DETAIL_COMPONENT_HPP_
+#define _MINDSTACK_CORE_WEB_DETAIL_COMPONENT_HPP_
 
 #include <memory>
 #include <cstddef>
@@ -41,4 +41,4 @@ using helper_base = object_registry_base<Helper>;
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_WEB_DETAIL_COMPONENT_HPP__
+#endif  // _MINDSTACK_CORE_WEB_DETAIL_COMPONENT_HPP_

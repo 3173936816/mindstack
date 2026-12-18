@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_INIT_INIT_HPP__
-#define __MINDSTACK_CORE_INIT_INIT_HPP__
+#ifndef _MINDSTACK_CORE_INIT_INIT_HPP_
+#define _MINDSTACK_CORE_INIT_INIT_HPP_
 
 #include <memory>
 
@@ -26,4 +26,4 @@ inline void load_core_middlewares()
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_INIT_INIT_HPP__
+#endif  // _MINDSTACK_CORE_INIT_INIT_HPP_

@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CONTROLLER_HOME_HPP__
-#define __MINDSTACK_CONTROLLER_HOME_HPP__
+#ifndef _MINDSTACK_CONTROLLER_HOME_HPP_
+#define _MINDSTACK_CONTROLLER_HOME_HPP_
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/version.hpp"
@@ -37,4 +37,4 @@ public:
 }   // namespace app
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CONTROLLER_HOME_HPP__
+#endif  // _MINDSTACK_CONTROLLER_HOME_HPP_

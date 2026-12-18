@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_WEB_DETAIL_FILE_HPP__
-#define __MINDSTACK_CORE_WEB_DETAIL_FILE_HPP__
+#ifndef _MINDSTACK_CORE_WEB_DETAIL_FILE_HPP_
+#define _MINDSTACK_CORE_WEB_DETAIL_FILE_HPP_
 
 #include <string>
 #include <fstream>
@@ -197,4 +197,4 @@ inline void write_not_found_page(context& ctx, const json_type& config)
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_WEB_DETAIL_FILE_HPP__
+#endif  // _MINDSTACK_CORE_WEB_DETAIL_FILE_HPP_

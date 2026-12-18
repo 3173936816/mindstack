@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_LOG_DETAIL_FORMATTER_HPP__
-#define __MINDSTACK_CORE_LOG_DETAIL_FORMATTER_HPP__
+#ifndef _MINDSTACK_CORE_LOG_DETAIL_FORMATTER_HPP_
+#define _MINDSTACK_CORE_LOG_DETAIL_FORMATTER_HPP_
 
 #include <list>
 #include <memory>
@@ -30,7 +30,7 @@ public:
 
     public:
         virtual ~item_base() {}
-        virtual void format(event::sptr_type esptr, std::ostringstream& oss) = 0;
+        virtual void format(event::sptr_type esptr, std::ostringstream& oss) const = 0;
     };
 
 public:
@@ -56,7 +56,7 @@ public:
         return pattern_;
     }
 
-    std::string format(event::sptr_type esptr)
+    std::string format(event::sptr_type esptr) const
     {
         std::ostringstream oss;
         for ( auto item : items_ ) {
@@ -96,4 +96,4 @@ private:
 
 #include "mindstack/core/log/detail/impl/formatter.ipp"
 
-#endif  // __MINDSTACK_CORE_LOG_DETAIL_FORMATTER_HPP__
+#endif  // _MINDSTACK_CORE_LOG_DETAIL_FORMATTER_HPP_

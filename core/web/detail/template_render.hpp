@@ -1,5 +1,5 @@
-#ifndef __MINDSTACK_CORE_WEB_DETAIL_TEMPLATE_RENDER_HPP__
-#define __MINDSTACK_CORE_WEB_DETAIL_TEMPLATE_RENDER_HPP__
+#ifndef _MINDSTACK_CORE_WEB_DETAIL_TEMPLATE_RENDER_HPP_
+#define _MINDSTACK_CORE_WEB_DETAIL_TEMPLATE_RENDER_HPP_
 
 #include <string>
 #include <cstdint>
@@ -106,4 +106,4 @@ inline std::string render_template(const std::string& file,
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // __MINDSTACK_CORE_WEB_DETAIL_TEMPLATE_RENDER_HPP__
+#endif  // _MINDSTACK_CORE_WEB_DETAIL_TEMPLATE_RENDER_HPP_
