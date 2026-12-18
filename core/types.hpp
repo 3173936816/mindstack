@@ -9,16 +9,17 @@ namespace mindstack
 namespace core
 {
 
-typedef lcy::bytra::flat_buffer buffer_type;
 typedef lcy::bytra::http::method method_type;
 typedef lcy::bytra::http::status status_type;
 typedef lcy::bytra::http::version version_type;
 
-typedef lcy::bytra::http::request<buffer_type> request_type;
-typedef lcy::bytra::http::response<buffer_type> response_type;
+typedef lcy::bytra::http::request<
+    lcy::bytra::flat_buffer
+> request_type;
 
-typedef lcy::bytra::http::request_parser<buffer_type> request_parser_type;
-typedef lcy::bytra::http::response_parser<buffer_type> response_parser_type;
+typedef lcy::bytra::http::response<
+    lcy::bytra::flat_buffer
+> response_type;
 
 }   // namespace core
 }   // namespace mindstack

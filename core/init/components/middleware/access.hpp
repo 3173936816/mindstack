@@ -24,8 +24,15 @@ MINDSTACK_WEB_DEFINE_MIDDLEWARE(access_middleware)
 
     long long elapsed = lcy::asio::steady_timer::clock::now() - start;
 
+    std::string peer;
+    auto iter = ctx.get_request().get_field("X-Peer-Addr");
+
+    if ( iter != ctx.get_request().field_end() ) {
+        peer = iter->second;
+    }
+
     MINDSTACK_LOG_INFO("access")
-        << "[ "
+        << "[ " << peer << " ]\t[ "
         << lcy::bytra::http::method_to_string(
             ctx.get_request().get_method()) << " "
         << ctx.get_request().get_target() << " "

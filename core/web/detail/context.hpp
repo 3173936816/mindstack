@@ -127,7 +127,7 @@ public:
 
         body_parsed_ = true;
 
-        const buffer_type& buffer = request_.body_container();
+        const lcy::bytra::flat_buffer& buffer = request_.body_container();
         std::string raw(
             static_cast<const char*>(buffer.data()), buffer.size());
 
@@ -168,7 +168,7 @@ public:
 
     void set_body(const std::string& body)
     {
-        buffer_type& buffer = response_.body_container();
+        lcy::bytra::flat_buffer& buffer = response_.body_container();
 
         buffer.clear();
 

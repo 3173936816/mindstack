@@ -51,9 +51,9 @@ inline void run_server()
             continue;
         }
 
-        mindstack::core::buffer_type buffer;
+        lcy::bytra::flat_buffer buffer;
         mindstack::core::request_type request;
-        mindstack::core::request_parser_type parser;
+        lcy::bytra::http::request_parser<lcy::bytra::flat_buffer> parser;
 
         lcy::bytra::http::read(socket, buffer, parser, request, ec);
 

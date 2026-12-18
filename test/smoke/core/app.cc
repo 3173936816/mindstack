@@ -60,7 +60,7 @@ static bool run(method_type method,
 
 static std::string body_of(response_type& response)
 {
-    const buffer_type& buffer = response.body_container();
+    const lcy::bytra::flat_buffer& buffer = response.body_container();
 
     if ( buffer.size() == 0 ) {
         return std::string();

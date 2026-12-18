@@ -94,7 +94,7 @@ static bool run(method_type method,
         request.set_field("Content-Type", content_type);
     }
 
-    buffer_type& buffer = request.body_container();
+    lcy::bytra::flat_buffer& buffer = request.body_container();
     buffer.clear();
 
     if ( !body.empty() ) {
@@ -182,7 +182,7 @@ int main()
             return 39;
         }
 
-        const buffer_type& buffer = response.body_container();
+        const lcy::bytra::flat_buffer& buffer = response.body_container();
         std::string content(
             static_cast<const char*>(buffer.data()), buffer.size());
 

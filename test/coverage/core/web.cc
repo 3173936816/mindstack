@@ -111,7 +111,7 @@ static void set_body(request_type& request,
 {
     request.set_field("Content-Type", content_type);
 
-    buffer_type& buffer = request.body_container();
+    lcy::bytra::flat_buffer& buffer = request.body_container();
     buffer.clear();
 
     if ( !body.empty() ) {
@@ -123,7 +123,7 @@ static void set_body(request_type& request,
 
 static std::string body_of(response_type& response)
 {
-    const buffer_type& buffer = response.body_container();
+    const lcy::bytra::flat_buffer& buffer = response.body_container();
 
     if ( buffer.size() == 0 ) {
         return std::string();
