@@ -10,7 +10,6 @@ git_packages = [
 	["https://github.com/3173936816/lcy.git", "lcy", "-DLCY_BUILD_TESTS=OFF"],
 	["https://github.com/kainjow/Mustache.git", "mustache", "", True],
 	["https://github.com/mariusbancila/croncpp.git", "croncpp", "", True],
-	["https://github.com/basson099/websocketfiles.git", "websocketfiles", "", True],
 	["https://github.com/pboettch/json-schema-validator.git", "json-schema-validator", "-DJSON_VALIDATOR_BUILD_TESTS=OFF -DJSON_VALIDATOR_BUILD_EXAMPLES=OFF"],
 ]
 
