@@ -4,6 +4,7 @@
 #include <list>
 #include <thread>
 #include <memory>
+#include <string>
 #include <cstddef>
 #include <utility>
 #include <functional>
@@ -12,6 +13,7 @@
 #include <lcy/asio/work_guard.hpp>
 
 #include "mindstack/core/noncopyable.hpp"
+#include "mindstack/core/util/thread_name.hpp"
 
 namespace mindstack
 {
@@ -53,6 +55,7 @@ public:
     {
         for ( std::size_t i = 0; i < thread_num_; ++i ) {
             threads_.push_back(std::thread([this](){
+                ::mindstack::core::util::set_thread_name("worker");
                 ioc_.run();
             }));
         }

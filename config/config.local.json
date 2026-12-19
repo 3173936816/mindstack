@@ -14,7 +14,7 @@
         "loggers": {
             "root": {
                 "level": "debug",
-                "sinks": ["console", "file"]
+                "sinks": ["file"]
             },
             "access": {
                 "level": "debug",
@@ -25,5 +25,13 @@
                 "sinks": ["console", "file"]
             }
         }
+    },
+
+    "worker": {
+        "worker_thread_num": 1
+    },
+
+    "network": {
+        "net_thread_num": 1
     }
 }

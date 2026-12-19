@@ -34,7 +34,7 @@
     },
 
     "worker": {
-        "worker_thread_num": 1
+        "worker_thread_num": 4
     },
 
     "schedule": {
@@ -42,7 +42,7 @@
     },
 
     "network": {
-        "net_thread_num": 1,
+        "net_thread_num": 4,
         "http": {
             "ip": "0.0.0.0",
             "port": 5000,

@@ -9,6 +9,7 @@
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
+#include "mindstack/core/util/thread_name.hpp"
 #include "mindstack/core/schedule/detail/timer_scheduler.hpp"
 
 namespace mindstack
@@ -81,7 +82,10 @@ public:
     void start()
     {
         if ( enabled_ ) {
-            thread_ = std::thread(std::bind(&scheduler::schedule, this));
+            thread_ = std::thread([this](){
+                ::mindstack::core::util::set_thread_name("schedule");
+                schedule();
+            });
         }
     }
 

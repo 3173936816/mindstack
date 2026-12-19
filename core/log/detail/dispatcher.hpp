@@ -13,6 +13,7 @@
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
+#include "mindstack/core/util/thread_name.hpp"
 #include "mindstack/core/log/detail/logger.hpp"
 #include "mindstack/core/log/detail/console_sink.hpp"
 #include "mindstack/core/log/detail/rotating_file_sink.hpp"
@@ -104,6 +105,7 @@ public:
     void start()
     {
         thread_ = std::thread([this](){
+            ::mindstack::core::util::set_thread_name("log");
             arm_flush_timer();
 
             log_writter_.run();

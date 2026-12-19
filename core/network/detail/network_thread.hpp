@@ -1,13 +1,16 @@
 #ifndef _MINDSTACK_CORE_NETWORK_DETAIL_NETWORK_THREAD_HPP_
 #define _MINDSTACK_CORE_NETWORK_DETAIL_NETWORK_THREAD_HPP_
 
+#include <string>
 #include <thread>
+#include <cstddef>
 #include <functional>
 
 #include <lcy/asio/asio.hpp>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
+#include "mindstack/core/util/thread_name.hpp"
 #include "mindstack/core/network/detail/http_server.hpp"
 
 namespace mindstack
@@ -30,6 +33,7 @@ public:
     void start()
     {
         thread_ = std::thread([this](){
+            ::mindstack::core::util::set_thread_name("network");
             http_srv_.start();
             ioc_.run();
         });
