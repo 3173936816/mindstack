@@ -77,11 +77,6 @@ public:
         return config_;
     }
 
-    std::size_t get_thread_num() const
-    {
-        return thread_pool_.get_thread_num();
-    }
-
     void start()
     {
         thread_pool_.start();

@@ -68,11 +68,6 @@ public:
         return config_;
     }
 
-    bool schedule_enabled() const
-    {
-        return enabled_;
-    }
-
     void add_schedule(long long delay_ms, task_type task)
     {
         timer_scheduler_.add_schedule(delay_ms, std::move(task));
@@ -83,6 +78,22 @@ public:
         timer_scheduler_.add_cron(expression, std::move(task));
     }
 
+    void start()
+    {
+        if ( enabled_ ) {
+            thread_ = std::thread(std::bind(&scheduler::schedule, this));
+        }
+    }
+
+    void stop()
+    {
+        if ( enabled_ ) {
+            stop_schedule();
+            thread_.join();
+        }
+    }
+
+private:
     void schedule()
     {
         timer_scheduler_.run();
@@ -91,25 +102,6 @@ public:
     void stop_schedule()
     {
         timer_scheduler_.stop();
-    }
-
-    void start()
-    {
-        if ( !enabled_ || thread_.joinable() ) {
-            return;
-        }
-
-        thread_ = std::thread(std::bind(&scheduler::schedule, this));
-    }
-
-    void stop()
-    {
-        if ( !thread_.joinable() ) {
-            return;
-        }
-
-        stop_schedule();
-        thread_.join();
     }
 
 private:
