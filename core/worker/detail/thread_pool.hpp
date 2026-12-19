@@ -29,7 +29,7 @@ public:
     typedef std::function<void()> task_type;
 
 public:
-    thread_pool() : work_guard_(ioc_), thread_num_(0) {}
+    thread_pool() : work_guard_(ioc_), thread_num_(1) {}
 
     void set_thread_num(std::size_t thread_num)
     {
