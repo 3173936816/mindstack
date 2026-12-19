@@ -14,15 +14,15 @@
         "loggers": {
             "root": {
                 "level": "info",
-                "sinks": ["console", "file"]
+                "sinks": ["file"]
             },
             "access": {
                 "level": "info",
-                "sinks": ["console", "file"]
+                "sinks": ["file"]
             },
             "business": {
                 "level": "info",
-                "sinks": ["console", "file"]
+                "sinks": ["file"]
             }
         },
         "flush_interval": 3000
