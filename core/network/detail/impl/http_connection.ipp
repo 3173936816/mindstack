@@ -6,6 +6,7 @@
 
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/core/web/web.hpp"
+#include "mindstack/core/worker/worker.hpp"
 
 namespace mindstack
 {
@@ -47,11 +48,28 @@ void http_connection::on_read_func(std::shared_ptr<request_type> request,
     request->set_field("X-Peer-Addr", endpoint.to_string());
 
     auto response = std::make_shared<response_type>();
-    MINDSTACK_WEB_RUN_ROUTE(*request, *response);
+    auto self = shared_from_this();
 
-    send_to_remote(response);
+    MINDSTACK_WROKER_WORKERS().post(std::bind(
+        &http_connection::run_route, self, request, response));
 
     parser_.reset();
+}
+
+void http_connection::run_route(std::shared_ptr<request_type> request,
+    std::shared_ptr<response_type> response)
+{
+    MINDSTACK_WEB_RUN_ROUTE(*request, *response);
+
+    auto self = shared_from_this();
+
+    lcy::asio::post(ioc_, std::bind(
+        &http_connection::on_route_done, self, response));
+}
+
+void http_connection::on_route_done(std::shared_ptr<response_type> response)
+{
+    send_to_remote(response);
     start_read();
 }
 

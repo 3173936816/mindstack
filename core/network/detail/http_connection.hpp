@@ -70,6 +70,10 @@ private:
     void on_read_func(std::shared_ptr<request_type> request,
         lcy::system::error_code ec, std::size_t transfered_bytes);
 
+    void run_route(std::shared_ptr<request_type> request,
+        std::shared_ptr<response_type> response);
+    void on_route_done(std::shared_ptr<response_type> response);
+
     void send_to_remote(std::shared_ptr<response_type> response);
     void on_write_func(lcy::system::error_code ec, std::size_t transfered_bytes);
 

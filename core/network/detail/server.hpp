@@ -45,7 +45,7 @@ public:
     void stop()
     {
         lcy::system::error_code ignored_ec;
-        acceptor_.close(ignored_ec);
+        acceptor_.cancel(ignored_ec);
     }
 
 private:
