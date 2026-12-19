@@ -56,7 +56,7 @@ public:
 private:
     void start_accept()
     {
-        if ( !stopped_ && !acceptor_.is_open() ) {
+        if ( !stopped_ && acceptor_.is_open() ) {
             connection_sptr_type connection =
                 std::make_shared<connection_type>(ioc_, config_);
 
