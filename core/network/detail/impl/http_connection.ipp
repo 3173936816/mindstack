@@ -70,28 +70,23 @@ void http_connection::run_route(std::shared_ptr<request_type> request,
 void http_connection::on_route_done(std::shared_ptr<response_type> response)
 {
     send_to_remote(response);
-    start_read();
 }
 
 void http_connection::send_to_remote(std::shared_ptr<response_type> response)
 {
-    bool need_start_write = write_buf_.empty();
-    write_buf_.push_back(response);
+    update_active_time();
 
-    if ( need_start_write ) {
-        update_active_time();
+    auto self = shared_from_this();
 
-        auto self = shared_from_this();
-        auto& first = write_buf_.front();
-
-        lcy::bytra::http::async_write(socket_, *first, std::bind(
-            &http_connection::on_write_func, self, std::placeholders::_1, std::placeholders::_2));
-    }
+    lcy::bytra::http::async_write(socket_, *response, std::bind(
+        &http_connection::on_write_func, self, response,
+            std::placeholders::_1, std::placeholders::_2));
 }
 
-void http_connection::on_write_func(lcy::system::error_code ec,
-    std::size_t transfered_bytes)
+void http_connection::on_write_func(std::shared_ptr<response_type> response,
+    lcy::system::error_code ec, std::size_t transfered_bytes)
 {
+    (void)response;
     (void)transfered_bytes;
 
     if ( ec ) {
@@ -104,20 +99,7 @@ void http_connection::on_write_func(lcy::system::error_code ec,
 
     update_active_time();
 
-    if ( !write_buf_.empty() ) {
-        write_buf_.pop_front();
-    }
-
-    if ( write_buf_.empty() ) {
-        return;
-    }
-
-    auto self = shared_from_this();
-    auto& next = write_buf_.front();
-
-    lcy::bytra::http::async_write(socket_, *next, std::bind(
-        &http_connection::on_write_func, self,
-            std::placeholders::_1, std::placeholders::_2));
+    start_read();
 }
 
 }   // namespace detail

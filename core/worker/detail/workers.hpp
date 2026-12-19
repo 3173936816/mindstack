@@ -51,7 +51,7 @@ public:
 
         config_ = *iter;
 
-        auto num_iter = config_.find("thread_num");
+        auto num_iter = config_.find("worker_thread_num");
 
         if ( num_iter == config_.end() ) {
             return;
@@ -59,14 +59,14 @@ public:
 
         if ( !num_iter->is_number_integer() ) {
             throw std::runtime_error(
-                "worker::workers::load_config_from_json : 'thread_num' must be an integer");
+                "worker::workers::load_config_from_json : 'worker_thread_num' must be an integer");
         }
 
         int thread_num = num_iter->get<int>();
 
         if ( thread_num <= 0 ) {
             throw std::runtime_error(
-                "worker::workers::load_config_from_json : 'thread_num' must be positive");
+                "worker::workers::load_config_from_json : 'worker_thread_num' must be positive");
         }
 
         thread_pool_.set_thread_num(static_cast<std::size_t>(thread_num));

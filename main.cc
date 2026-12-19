@@ -1,12 +1,15 @@
 #include <string>
 #include <thread>
+#include <csignal>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <unistd.h>
+#include <functional>
 
 #include <lcy/asio/ip/tcp.hpp>
 #include <lcy/system/error.hpp>
+#include <lcy/asio/signal_set.hpp>
 #include <lcy/asio/io_context.hpp>
 #include <lcy/bytra/http/http.hpp>
 #include <lcy/bytra/flat_buffer.hpp>
@@ -17,6 +20,7 @@
 #include "mindstack/core/web/web.hpp"
 #include "mindstack/core/init/init.hpp"
 #include "mindstack/core/worker/worker.hpp"
+#include "mindstack/core/network/network.hpp"
 #include "mindstack/core/schedule/schedule.hpp"
 #include "mindstack/app/helper/helper_interface.hpp"
 #include "mindstack/app/service/service_interface.hpp"
@@ -31,49 +35,14 @@ inline std::string config_file(const std::string& env)
     return "config/config." + env + ".json";
 }
 
-inline void run_server()
+inline void handle_signal(lcy::system::error_code ec, int signum)
 {
-    lcy::asio::io_context context;
-
-    lcy::asio::ip::tcp::endpoint endpoint("0.0.0.0", 8080);
-
-    lcy::asio::ip::tcp::acceptor acceptor(
-        context, endpoint,
-        lcy::asio::socket_option::reuse_address(1));
-
-    for ( ;; ) {
-        lcy::asio::ip::tcp::socket socket(context);
-        lcy::asio::ip::tcp::endpoint peer;
-        lcy::system::error_code ec;
-
-        acceptor.accept(socket, peer, ec);
-
-        if ( ec ) {
-            continue;
-        }
-
-        lcy::bytra::flat_buffer buffer;
-        mindstack::core::request_type request;
-        lcy::bytra::http::request_parser<lcy::bytra::flat_buffer> parser;
-
-        lcy::bytra::http::read(socket, buffer, parser, request, ec);
-
-        if ( ec ) {
-            socket.close(ec);
-            continue;
-        }
-
-        mindstack::core::response_type response;
-
-        MINDSTACK_WEB_RUN_ROUTE(request, response);
-
-        response.remove_fields("Connection");
-        response.set_field("Connection", "close");
-
-        lcy::bytra::http::write(socket, response, ec);
-
-        socket.close(ec);
+    if ( ec ) {
+        return;
     }
+
+    MINDSTACK_LOG_INFO("root")
+        << "receive signal " << signum << ", server will exit";
 }
 
 int main()
@@ -118,6 +87,9 @@ int main()
         // init schedule config
         MINDSTACK_SCHEDULE_SCHEDULER().load_config_from_json(config);
 
+        // init network config
+        MINDSTACK_NETWORK_SERVER().load_config_from_json(config);
+
     } catch ( const std::exception& e ) {
         std::cerr << "init config failed : " << e.what() << std::endl;
         return 1;
@@ -132,6 +104,13 @@ int main()
     mindstack::app::load_app_helper();
     mindstack::app::load_app_middleware();
     mindstack::app::load_app_schedule();
+
+    // register exit signal
+    lcy::asio::io_context signal_ioc;
+    lcy::asio::signal_set signals(signal_ioc, { SIGINT, SIGTERM });
+
+    signals.async_wait(std::bind(&handle_signal,
+        std::placeholders::_1, std::placeholders::_2));
 
     // start log thread
     std::thread log_thread = std::thread([]() {
@@ -150,8 +129,11 @@ int main()
         });
     }
 
-    // run server
-    run_server();
+    // start network server
+    MINDSTACK_NETWORK_SERVER().start();
+
+    // wait for exit signal
+    signal_ioc.run();
 
     // stop schedule thread
     if ( schedule_thread.joinable() ) {
@@ -161,6 +143,9 @@ int main()
 
     // stop workers threads
     MINDSTACK_WROKER_WORKERS().stop();
+
+    // stop network server
+    MINDSTACK_NETWORK_SERVER().stop();
 
     // stop log thread
     MINDSTACK_LOG_DISPATCHER().stop_dispatch();

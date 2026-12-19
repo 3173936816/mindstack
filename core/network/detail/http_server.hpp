@@ -1,5 +1,5 @@
-#ifndef _MINDSTACK_CORE_NETWORK_DETAIL_SERVER_HPP_
-#define _MINDSTACK_CORE_NETWORK_DETAIL_SERVER_HPP_
+#ifndef _MINDSTACK_CORE_NETWORK_DETAIL_HTTP_SERVER_HPP_
+#define _MINDSTACK_CORE_NETWORK_DETAIL_HTTP_SERVER_HPP_
 
 #include <memory>
 #include <functional>
@@ -9,6 +9,7 @@
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/core/noncopyable.hpp"
+#include "mindstack/core/network/detail/http_connection.hpp"
 
 namespace mindstack
 {
@@ -19,19 +20,20 @@ namespace network
 namespace detail
 {
 
-template <typename Connection>
-class server :
+class http_server :
     private noncopyable
 {
 public:
-    typedef std::shared_ptr<server> sptr_type;
+    typedef std::shared_ptr<http_server> sptr_type;
 
-    typedef Connection connection_type;
+    typedef http_connection connection_type;
     typedef std::shared_ptr<connection_type> connection_sptr_type;
 
 public:
-    server(lcy::asio::io_context& ioc,
-        const lcy::asio::ip::tcp::endpoint& endpoint) :
+    http_server(lcy::asio::io_context& ioc,
+        const lcy::asio::ip::tcp::endpoint& endpoint,
+        const json_type& config) :
+        config_(config),
         ioc_(ioc),
         acceptor_(ioc, endpoint,
             lcy::asio::socket_option::reuse_port(1),
@@ -56,13 +58,13 @@ private:
         }
 
         connection_sptr_type connection =
-            std::make_shared<connection_type>(ioc_);
+            std::make_shared<connection_type>(ioc_, config_);
 
         std::shared_ptr<lcy::asio::ip::tcp::endpoint> endpoint =
             std::make_shared<lcy::asio::ip::tcp::endpoint>();
 
         acceptor_.async_accept(connection->get_socket(), *endpoint,
-            std::bind(&server::on_accept_func, this,
+            std::bind(&http_server::on_accept_func, this,
                 connection, endpoint, std::placeholders::_1));
     }
 
@@ -73,14 +75,14 @@ private:
         if ( ec ) {
             if ( acceptor_.is_open() ) {
                 MINDSTACK_LOG_WARN("root")
-                    << "server : accept error : " << ec.message();
+                    << "http_server : accept error : " << ec.message();
                 start_accept();
             }
             return;
         }
 
         MINDSTACK_LOG_DEBUG("root")
-            << "server : accepted " << endpoint->to_string();
+            << "http_server : accepted " << endpoint->to_string();
 
         connection->start_read();
         start_accept();
@@ -98,4 +100,4 @@ private:
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // _MINDSTACK_CORE_NETWORK_DETAIL_SERVER_HPP_
+#endif  // _MINDSTACK_CORE_NETWORK_DETAIL_HTTP_SERVER_HPP_

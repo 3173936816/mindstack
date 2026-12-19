@@ -1,7 +1,6 @@
 #ifndef _MINDSTACK_CORE_NETWORK_DETAIL_HTTP_CONNECTION_HPP_
 #define _MINDSTACK_CORE_NETWORK_DETAIL_HTTP_CONNECTION_HPP_
 
-#include <list>
 #include <memory>
 #include <string>
 #include <cstddef>
@@ -11,6 +10,7 @@
 #include <lcy/bytra/http/http.hpp>
 #include <lcy/bytra/flat_buffer.hpp>
 
+#include "mindstack/core/json.hpp"
 #include "mindstack/core/types.hpp"
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/core/web/web.hpp"
@@ -33,10 +33,17 @@ public:
     typedef std::shared_ptr<http_connection> sptr_type;
 
 public:
-    http_connection(lcy::asio::io_context& ioc,
-        std::size_t header_limit = 8192, std::size_t body_limit = 65536) :
+    http_connection(lcy::asio::io_context& ioc, const json_type& config) :
         ioc_(ioc), socket_(ioc), last_active_time_(0)
     {
+        std::size_t header_limit = 8192;
+        std::size_t body_limit = 65536;
+
+        if ( config.is_object() ) {
+            header_limit = config.value("header_limit", header_limit);
+            body_limit = config.value("body_limit", body_limit);
+        }
+
         parser_.set_header_limit(header_limit);
         parser_.set_body_limit(body_limit);
     }
@@ -75,7 +82,8 @@ private:
     void on_route_done(std::shared_ptr<response_type> response);
 
     void send_to_remote(std::shared_ptr<response_type> response);
-    void on_write_func(lcy::system::error_code ec, std::size_t transfered_bytes);
+    void on_write_func(std::shared_ptr<response_type> response,
+        lcy::system::error_code ec, std::size_t transfered_bytes);
 
     void update_active_time()
     {
@@ -88,7 +96,6 @@ private:
     lcy::bytra::http::request_parser<lcy::bytra::flat_buffer> parser_;
 
     lcy::bytra::flat_buffer read_buf_;
-    std::list<std::shared_ptr<response_type> > write_buf_;
 
     long long last_active_time_;
 };

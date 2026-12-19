@@ -44,6 +44,8 @@
     "network": {
         "net_thread_num": 1,
         "http": {
+            "ip": "0.0.0.0",
+            "port": 5000,
             "header_limit": 8192,
             "body_limit": 65536
         }
