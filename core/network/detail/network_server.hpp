@@ -31,8 +31,6 @@ public:
     network_server() :
         config_(json_type::object()),
         http_config_(json_type::object()),
-        http_port_(80),
-        http_ip_("0.0.0.0"),
         net_thread_num_(1) {}
 
     void load_config_from_json(const json_type& json)
@@ -45,9 +43,8 @@ public:
         auto iter = json.find("network");
 
         if ( iter == json.end() ) {
-            config_ = json_type::object();
-            http_config_ = json_type::object();
-            return;
+            throw std::runtime_error(
+                "network_server::network_server::load_config_from_json : missing 'network' object");
         }
 
         if ( !iter->is_object() ) {
@@ -77,6 +74,11 @@ public:
             net_thread_num_ = thread_num;
         }
 
+        if ( config_.find("http") == config_.end() ) {
+            throw std::runtime_error(
+                "network_server::network_server::load_config_from_json : missing 'http' object");
+        }
+
         parse_object(config_, "http", http_config_);
         parse_http_config();
     }
@@ -88,11 +90,14 @@ public:
 
     void start()
     {
-        lcy::asio::ip::tcp::endpoint endpoint(http_ip_,
-            static_cast<std::uint16_t>(http_port_));
+        if ( config_.empty() ) {
+            throw std::runtime_error(
+                "network_server::start : network config is not loaded");
+        }
 
         for ( int i = 0; i < net_thread_num_; ++i ) {
-            auto net_thread = std::make_shared<network_thread>(endpoint, http_config_);
+            auto net_thread =
+                std::make_shared<network_thread>(http_endpoint_, http_config_);
             net_threads_.push_back(net_thread);
 
             net_thread->start();
@@ -129,37 +134,41 @@ private:
 
     void parse_http_config()
     {
-        http_ip_ = "0.0.0.0";
-        http_port_ = 8080;
-
         auto ip_iter = http_config_.find("ip");
 
-        if ( ip_iter != http_config_.end() ) {
-            if ( !ip_iter->is_string() ) {
-                throw std::runtime_error(
-                    "network_server::network_server::load_config_from_json : 'http.ip' must be a string");
-            }
-
-            http_ip_ = ip_iter->get<std::string>();
+        if ( ip_iter == http_config_.end() ) {
+            throw std::runtime_error(
+                "network_server::network_server::load_config_from_json : missing 'http.ip'");
         }
+
+        if ( !ip_iter->is_string() ) {
+            throw std::runtime_error(
+                "network_server::network_server::load_config_from_json : 'http.ip' must be a string");
+        }
+
+        std::string ip = ip_iter->get<std::string>();
 
         auto port_iter = http_config_.find("port");
 
-        if ( port_iter != http_config_.end() ) {
-            if ( !port_iter->is_number_integer() ) {
-                throw std::runtime_error(
-                    "network_server::network_server::load_config_from_json : 'http.port' must be an integer");
-            }
-
-            int port = port_iter->get<int>();
-
-            if ( port <= 0 || port > 65535 ) {
-                throw std::runtime_error(
-                    "network_server::network_server::load_config_from_json : 'http.port' is out of range");
-            }
-
-            http_port_ = port;
+        if ( port_iter == http_config_.end() ) {
+            throw std::runtime_error(
+                "network_server::network_server::load_config_from_json : missing 'http.port'");
         }
+
+        if ( !port_iter->is_number_integer() ) {
+            throw std::runtime_error(
+                "network_server::network_server::load_config_from_json : 'http.port' must be an integer");
+        }
+
+        int port = port_iter->get<int>();
+
+        if ( port <= 0 || port > 65535 ) {
+            throw std::runtime_error(
+                "network_server::network_server::load_config_from_json : 'http.port' is out of range");
+        }
+
+        http_endpoint_ = lcy::asio::ip::tcp::endpoint(ip,
+            static_cast<std::uint16_t>(port));
     }
 
 private:
@@ -167,9 +176,7 @@ private:
 
     json_type config_;
     json_type http_config_;
-
-    int http_port_;
-    std::string http_ip_;
+    lcy::asio::ip::tcp::endpoint http_endpoint_;
 
     int net_thread_num_;
     std::list<network_thread_sptr_type> net_threads_;
