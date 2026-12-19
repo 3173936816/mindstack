@@ -38,16 +38,17 @@ int main()
     MINDSTACK_SCHEDULE_REGISTER_DELAY(50, timer_second);
     MINDSTACK_SCHEDULE_REGISTER_CRON("0 0 1 1 *", cron_noop);
 
+    MINDSTACK_WROKER_WORKERS().load_config_from_json(
+        json_type{{"worker", json_type{{"worker_thread_num", 1}}}});
     MINDSTACK_WROKER_WORKERS().start();
 
-    std::thread schedule_thread([]() {
-        MINDSTACK_SCHEDULE_SCHEDULER().schedule();
-    });
+    MINDSTACK_SCHEDULE_SCHEDULER().load_config_from_json(
+        json_type{{"schedule", json_type{{"enable", true}}}});
+    MINDSTACK_SCHEDULE_SCHEDULER().start();
 
     std::this_thread::sleep_for(std::chrono::milliseconds(200));
 
-    MINDSTACK_SCHEDULE_SCHEDULER().stop_schedule();
-    schedule_thread.join();
+    MINDSTACK_SCHEDULE_SCHEDULER().stop();
 
     MINDSTACK_WROKER_WORKERS().stop();
 

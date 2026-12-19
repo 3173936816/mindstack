@@ -903,9 +903,7 @@ static void test_flush_timer()
     disp.load_config_from_json(
         mindstack::core::json_type::parse(config_text));
 
-    std::thread log_thread([&disp]() {
-        disp.dispatch();
-    });
+    disp.start();
 
     MINDSTACK_LOG_INFO("flush_root") << "flush-line-one";
 
@@ -915,8 +913,7 @@ static void test_flush_timer()
 
     CHECK(wait_for_content(log_file, "flush-line-two"));
 
-    disp.stop_dispatch();
-    log_thread.join();
+    disp.stop();
 
     std::string content = read_file(log_file);
     CHECK(content.find("flush-line-one") != std::string::npos);

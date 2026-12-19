@@ -4,18 +4,16 @@
 #include <list>
 #include <memory>
 #include <string>
-#include <thread>
 #include <cstddef>
 #include <cstdint>
 #include <utility>
 #include <stdexcept>
-#include <functional>
 
 #include <lcy/asio/asio.hpp>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
-#include "mindstack/core/network/detail/http_server.hpp"
+#include "mindstack/core/network/detail/network_thread.hpp"
 
 namespace mindstack
 {
@@ -26,54 +24,16 @@ namespace network
 namespace detail
 {
 
-class net_thread :
-    private noncopyable
-{
-public:
-    net_thread(const lcy::asio::ip::tcp::endpoint& endpoint,
-        const json_type& config) :
-        http_srv_(ioc_, endpoint, config) {}
-
-    void start()
-    {
-        thread_ = std::thread(std::bind(&net_thread::run, this));
-    }
-
-    void wait()
-    {
-        if ( thread_.joinable() ) {
-            thread_.join();
-        }
-    }
-
-    void stop()
-    {
-        ioc_.stop();
-    }
-
-private:
-    void run()
-    {
-        http_srv_.start();
-        ioc_.run();
-    }
-
-private:
-    lcy::asio::io_context ioc_;
-    http_server http_srv_;
-    std::thread thread_;
-};
-
 class network_server :
     private noncopyable
 {
 public:
     network_server() :
         config_(json_type::object()),
-        net_thread_num_(1),
         http_config_(json_type::object()),
+        http_port_(80),
         http_ip_("0.0.0.0"),
-        http_port_(8080) {}
+        net_thread_num_(1) {}
 
     void load_config_from_json(const json_type& json)
     {
@@ -86,10 +46,7 @@ public:
 
         if ( iter == json.end() ) {
             config_ = json_type::object();
-            net_thread_num_ = 1;
             http_config_ = json_type::object();
-            http_ip_ = "0.0.0.0";
-            http_port_ = 8080;
             return;
         }
 
@@ -135,35 +92,19 @@ public:
             static_cast<std::uint16_t>(http_port_));
 
         for ( int i = 0; i < net_thread_num_; ++i ) {
-            std::shared_ptr<net_thread> worker =
-                std::make_shared<net_thread>(endpoint, http_config_);
-            net_threads_.push_back(worker);
-            worker->start();
-        }
-    }
+            auto net_thread = std::make_shared<network_thread>(endpoint, http_config_);
+            net_threads_.push_back(net_thread);
 
-    void wait()
-    {
-        for ( auto iter = net_threads_.begin();
-            iter != net_threads_.end(); ++iter ) {
-            (*iter)->wait();
+            net_thread->start();
         }
     }
 
     void stop()
     {
         for ( auto iter = net_threads_.begin();
-            iter != net_threads_.end(); ++iter ) {
+                iter != net_threads_.end(); ++iter ) {
             (*iter)->stop();
         }
-
-        wait();
-    }
-
-    void run()
-    {
-        start();
-        wait();
     }
 
 private:
@@ -222,13 +163,16 @@ private:
     }
 
 private:
-    json_type config_;
-    int net_thread_num_;
-    json_type http_config_;
-    std::string http_ip_;
-    int http_port_;
+    typedef std::shared_ptr<network_thread> network_thread_sptr_type;
 
-    std::list<std::shared_ptr<net_thread> > net_threads_;
+    json_type config_;
+    json_type http_config_;
+
+    int http_port_;
+    std::string http_ip_;
+
+    int net_thread_num_;
+    std::list<network_thread_sptr_type> net_threads_;
 };
 
 inline network_server& fetch_network_server()

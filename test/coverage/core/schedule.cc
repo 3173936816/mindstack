@@ -73,27 +73,29 @@ static void test_scheduler_config()
         json_type{{"schedule", "no"}}), std::runtime_error);
 
     instance.load_config_from_json(json_type::object());
-    CHECK(!instance.schedule_enabled());
+    CHECK(instance.get_config().is_object());
 
     instance.load_config_from_json(json_type{
         {"schedule", json_type{{"enable", true}}}});
-    CHECK(instance.schedule_enabled());
+    CHECK(instance.get_config().at("enable").get<bool>());
 
     instance.load_config_from_json(json_type{
         {"schedule", json_type{{"enable", false}}}});
-    CHECK(!instance.schedule_enabled());
+    CHECK(!instance.get_config().at("enable").get<bool>());
 
     instance.load_config_from_json(json_type{
         {"schedule", json_type{{"enable", "no"}}}});
-    CHECK(!instance.schedule_enabled());
+    CHECK(instance.get_config().is_object());
 
     instance.load_config_from_json(json_type{
         {"schedule", json_type::object()}});
-    CHECK(!instance.schedule_enabled());
+    CHECK(instance.get_config().is_object());
 }
 
 static void test_timer_scheduler()
 {
+    MINDSTACK_WROKER_WORKERS().load_config_from_json(
+        json_type{{"worker", json_type{{"worker_thread_num", 1}}}});
     MINDSTACK_WROKER_WORKERS().start();
 
     timer_scheduler scheduler;

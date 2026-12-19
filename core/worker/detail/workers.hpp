@@ -26,9 +26,7 @@ public:
     typedef thread_pool::task_type task_type;
 
 public:
-    workers() :
-        config_(json_type::object()),
-        thread_pool_(1) {}
+    workers() : config_(json_type::object()) {}
 
     void load_config_from_json(const json_type& json)
     {

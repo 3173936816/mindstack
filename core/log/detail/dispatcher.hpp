@@ -103,13 +103,28 @@ public:
 
     void start()
     {
-        thread_ = std::thread(std::bind(&dispatcher::dispatch, this));
+        thread_ = std::thread([this](){
+            arm_flush_timer();
+
+            log_writter_.run();
+
+            for ( auto& pair : loggers_ ) {
+                pair.second->flush();
+            }
+        });
     }
 
     void stop()
     {
-        stop_dispatch();
-        thread_.join();
+        lcy::asio::post(log_writter_, [this]() {
+            stop_flush_ = true;
+            flush_timer_.cancel();
+            writter_guard_.reset();
+        });
+
+        if ( thread_.joinable() ) {
+            thread_.join();
+        }
     }
 
 private:
@@ -131,26 +146,6 @@ private:
                 arm_flush_timer();
             }
         }
-    }
-
-    void dispatch()
-    {
-        arm_flush_timer();
-
-        log_writter_.run();
-
-        for ( auto& pair : loggers_ ) {
-            pair.second->flush();
-        }
-    }
-
-    void stop_dispatch()
-    {
-        lcy::asio::post(log_writter_, [this]() {
-            stop_flush_ = true;
-            flush_timer_.cancel();
-            writter_guard_.reset();
-        });
     }
 
 private:

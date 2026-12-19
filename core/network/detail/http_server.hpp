@@ -53,10 +53,6 @@ public:
 private:
     void start_accept()
     {
-        if ( !acceptor_.is_open() ) {
-            return;
-        }
-
         connection_sptr_type connection =
             std::make_shared<connection_type>(ioc_, config_);
 
@@ -73,11 +69,10 @@ private:
         lcy::system::error_code ec)
     {
         if ( ec ) {
-            if ( acceptor_.is_open() ) {
-                MINDSTACK_LOG_WARN("root")
-                    << "http_server : accept error : " << ec.message();
-                start_accept();
-            }
+            MINDSTACK_LOG_WARN("root")
+                << "http_server : accept error : " << ec.message();
+            start_accept();
+    
             return;
         }
 
