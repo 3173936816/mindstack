@@ -37,11 +37,11 @@ void http_connection::on_read_func(std::shared_ptr<request_type> request,
                 << endpoint.to_string() << " : " << ec.message();
         }
 
-        socket.cancel();
+        socket_.cancel();
         return;
     }
 
-    last_active_time_ = lcy::asio::steady_timer::clock::now();
+    update_active_time();
 
     request->remove_fields("X-Peer-Addr");
     request->set_field("X-Peer-Addr", endpoint.to_string());
@@ -61,6 +61,8 @@ void http_connection::send_to_remote(std::shared_ptr<response_type> response)
     write_buf_.push_back(response);
 
     if ( need_start_write ) {
+        update_active_time();
+
         auto self = shared_from_this();
         auto& first = write_buf_.front();
 
@@ -78,14 +80,13 @@ void http_connection::on_write_func(lcy::system::error_code ec,
         MINDSTACK_LOG_WARN("root")
             << "http_connection : write error : " << ec.message();
 
-        socket.cancel();
+        socket_.cancel();
         return;
     }
 
-    std::shared_ptr<response_type> current;
+    update_active_time();
 
     if ( !write_buf_.empty() ) {
-        current = write_buf_.front();
         write_buf_.pop_front();
     }
 

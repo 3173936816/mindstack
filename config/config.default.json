@@ -33,7 +33,19 @@
         "not_found_page": "app/public/404.html"
     },
 
+    "worker": {
+        "worker_thread_num": 1
+    },
+
     "schedule": {
         "enable": true
+    },
+
+    "network": {
+        "net_thread_num": 1,
+        "http": {
+            "header_limit": 8192,
+            "body_limit": 65536
+        }
     }
 }

@@ -5,6 +5,7 @@
 #include <stdexcept>
 
 #include "mindstack/core/json.hpp"
+#include "mindstack/core/worker/worker.hpp"
 #include "mindstack/core/schedule/schedule.hpp"
 
 using namespace mindstack::core;
@@ -93,6 +94,8 @@ static void test_scheduler_config()
 
 static void test_timer_scheduler()
 {
+    MINDSTACK_WROKER_WORKERS().start();
+
     timer_scheduler scheduler;
 
     CHECK_THROW(scheduler.add_cron("bad cron", []() {}),
@@ -125,6 +128,8 @@ static void test_timer_scheduler()
 
     scheduler.stop();
     runner.join();
+
+    MINDSTACK_WROKER_WORKERS().stop();
 
     CHECK(scheduled.load() >= 1);
     CHECK(cron_fired.load() >= 1);

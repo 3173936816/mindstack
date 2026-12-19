@@ -1,0 +1,101 @@
+#ifndef _MINDSTACK_CORE_NETWORK_DETAIL_SERVER_HPP_
+#define _MINDSTACK_CORE_NETWORK_DETAIL_SERVER_HPP_
+
+#include <memory>
+#include <functional>
+
+#include <lcy/asio/asio.hpp>
+
+#include "mindstack/core/json.hpp"
+#include "mindstack/core/log/log.hpp"
+#include "mindstack/core/noncopyable.hpp"
+
+namespace mindstack
+{
+namespace core
+{
+namespace network
+{
+namespace detail
+{
+
+template <typename Connection>
+class server :
+    private noncopyable
+{
+public:
+    typedef std::shared_ptr<server> sptr_type;
+
+    typedef Connection connection_type;
+    typedef std::shared_ptr<connection_type> connection_sptr_type;
+
+public:
+    server(lcy::asio::io_context& ioc,
+        const lcy::asio::ip::tcp::endpoint& endpoint) :
+        ioc_(ioc),
+        acceptor_(ioc, endpoint,
+            lcy::asio::socket_option::reuse_port(1),
+            lcy::asio::socket_option::reuse_address(1)) {}
+
+    void start()
+    {
+        start_accept();
+    }
+
+    void stop()
+    {
+        lcy::system::error_code ignored_ec;
+        acceptor_.close(ignored_ec);
+    }
+
+private:
+    void start_accept()
+    {
+        if ( !acceptor_.is_open() ) {
+            return;
+        }
+
+        connection_sptr_type connection =
+            std::make_shared<connection_type>(ioc_);
+
+        std::shared_ptr<lcy::asio::ip::tcp::endpoint> endpoint =
+            std::make_shared<lcy::asio::ip::tcp::endpoint>();
+
+        acceptor_.async_accept(connection->get_socket(), *endpoint,
+            std::bind(&server::on_accept_func, this,
+                connection, endpoint, std::placeholders::_1));
+    }
+
+    void on_accept_func(connection_sptr_type connection,
+        std::shared_ptr<lcy::asio::ip::tcp::endpoint> endpoint,
+        lcy::system::error_code ec)
+    {
+        if ( ec ) {
+            if ( acceptor_.is_open() ) {
+                MINDSTACK_LOG_WARN("root")
+                    << "server : accept error : " << ec.message();
+                start_accept();
+            }
+            return;
+        }
+
+        MINDSTACK_LOG_DEBUG("root")
+            << "server : accepted " << endpoint->to_string();
+
+        connection->start_read();
+        start_accept();
+    }
+
+private:
+    json_type config_;
+
+    lcy::asio::io_context& ioc_;
+    lcy::asio::ip::tcp::acceptor acceptor_;
+};
+
+}   // namespace detail
+}   // namespace network
+}   // namespace core
+}   // namespace mindstack
+
+#endif  // _MINDSTACK_CORE_NETWORK_DETAIL_SERVER_HPP_

@@ -16,6 +16,7 @@
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/core/web/web.hpp"
 #include "mindstack/core/init/init.hpp"
+#include "mindstack/core/worker/worker.hpp"
 #include "mindstack/core/schedule/schedule.hpp"
 #include "mindstack/app/helper/helper_interface.hpp"
 #include "mindstack/app/service/service_interface.hpp"
@@ -111,6 +112,9 @@ int main()
         // init web config
         MINDSTACK_WEB_APPLICATION().load_config_from_json(config);
 
+        // init workers config
+        MINDSTACK_WROKER_WORKERS().load_config_from_json(config);
+
         // init schedule config
         MINDSTACK_SCHEDULE_SCHEDULER().load_config_from_json(config);
 
@@ -134,6 +138,9 @@ int main()
         MINDSTACK_LOG_DISPATCHER().dispatch();
     });
 
+    // start workers threads
+    MINDSTACK_WROKER_WORKERS().start();
+
     // start schedule thread
     std::thread schedule_thread;
 
@@ -151,6 +158,9 @@ int main()
         MINDSTACK_SCHEDULE_SCHEDULER().stop_schedule();
         schedule_thread.join();
     }
+
+    // stop workers threads
+    MINDSTACK_WROKER_WORKERS().stop();
 
     // stop log thread
     MINDSTACK_LOG_DISPATCHER().stop_dispatch();

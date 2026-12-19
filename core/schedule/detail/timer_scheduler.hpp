@@ -2,6 +2,7 @@
 #define _MINDSTACK_CORE_SCHEDULE_DETAIL_TIMER_SCHEDULER_HPP_
 
 #include <map>
+#include <list>
 #include <atomic>
 #include <string>
 #include <cstddef>
@@ -13,6 +14,7 @@
 #include <lcy/asio/system_timer.hpp>
 
 #include "mindstack/core/noncopyable.hpp"
+#include "mindstack/core/worker/worker.hpp"
 #include "mindstack/core/schedule/detail/cron_scheduler.hpp"
 
 namespace mindstack
@@ -141,13 +143,19 @@ private:
 
         long long now = lcy::asio::system_timer::clock::now();
 
-        run_schedule_tasks(now);
-        cron_scheduler_.run_due(now);
+        std::list<task_type> ready;
+
+        take_schedule_tasks(now, ready);
+        cron_scheduler_.take_due(now, ready);
+
+        for ( auto iter = ready.begin(); iter != ready.end(); ++iter ) {
+            MINDSTACK_WROKER_WORKERS().post(std::move(*iter));
+        }
 
         arm_timer();
     }
 
-    void run_schedule_tasks(long long now)
+    void take_schedule_tasks(long long now, std::list<task_type>& out)
     {
         task_map_type ready;
 
@@ -158,11 +166,7 @@ private:
         }
 
         for ( auto iter = ready.begin(); iter != ready.end(); ++iter ) {
-            try {
-                iter->second();
-            } catch ( ... ) {
-                // nothing to do
-            }
+            out.push_back(std::move(iter->second));
         }
     }
 

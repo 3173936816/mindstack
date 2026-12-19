@@ -6,6 +6,7 @@
 
 #include <croncpp/croncpp.h>
 
+#include "mindstack/core/worker/worker.hpp"
 #include "mindstack/core/schedule/schedule.hpp"
 
 using namespace mindstack::core;
@@ -37,6 +38,8 @@ int main()
     MINDSTACK_SCHEDULE_REGISTER_DELAY(50, timer_second);
     MINDSTACK_SCHEDULE_REGISTER_CRON("0 0 1 1 *", cron_noop);
 
+    MINDSTACK_WROKER_WORKERS().start();
+
     std::thread schedule_thread([]() {
         MINDSTACK_SCHEDULE_SCHEDULER().schedule();
     });
@@ -45,6 +48,8 @@ int main()
 
     MINDSTACK_SCHEDULE_SCHEDULER().stop_schedule();
     schedule_thread.join();
+
+    MINDSTACK_WROKER_WORKERS().stop();
 
     if ( g_timer_seq.load() != 2 ) {
         return 1;

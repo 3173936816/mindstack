@@ -68,19 +68,14 @@ public:
         return deadline;
     }
 
-    void run_due(long long now)
+    void take_due(long long now, std::list<task_type>& out)
     {
         for ( auto iter = tasks_.begin(); iter != tasks_.end(); ++iter ) {
             if ( iter->deadline == 0 || iter->deadline > now ) {
                 continue;
             }
 
-            try {
-                iter->task();
-            } catch ( ... ) {
-                // nothing to do
-            }
-
+            out.push_back(iter->task);
             iter->deadline = next_cron_ms(iter->expr);
         }
     }
