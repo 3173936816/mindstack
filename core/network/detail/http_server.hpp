@@ -34,6 +34,7 @@ public:
         const lcy::asio::ip::tcp::endpoint& endpoint,
         const json_type& config) :
         config_(config),
+        stopped_(false),
         ioc_(ioc),
         acceptor_(ioc, endpoint,
             lcy::asio::socket_option::reuse_port(1),
@@ -46,6 +47,8 @@ public:
 
     void stop()
     {
+        stopped_ = true;
+
         lcy::system::error_code ignored_ec;
         acceptor_.cancel(ignored_ec);
     }
@@ -53,26 +56,31 @@ public:
 private:
     void start_accept()
     {
-        connection_sptr_type connection =
-            std::make_shared<connection_type>(ioc_, config_);
+        if ( !stopped_ && !acceptor_.is_open() ) {
+            connection_sptr_type connection =
+                std::make_shared<connection_type>(ioc_, config_);
 
-        std::shared_ptr<lcy::asio::ip::tcp::endpoint> endpoint =
-            std::make_shared<lcy::asio::ip::tcp::endpoint>();
+            std::shared_ptr<lcy::asio::ip::tcp::endpoint> endpoint =
+                std::make_shared<lcy::asio::ip::tcp::endpoint>();
 
-        acceptor_.async_accept(connection->get_socket(), *endpoint,
-            std::bind(&http_server::on_accept_func, this,
-                connection, endpoint, std::placeholders::_1));
+            acceptor_.async_accept(connection->get_socket(), *endpoint,
+                std::bind(&http_server::on_accept_func, this,
+                    connection, endpoint, std::placeholders::_1));
+        }
     }
 
     void on_accept_func(connection_sptr_type connection,
         std::shared_ptr<lcy::asio::ip::tcp::endpoint> endpoint,
         lcy::system::error_code ec)
     {
+        if ( stopped_ && !acceptor_.is_open() ) {
+            return;
+        }
+
         if ( ec ) {
             MINDSTACK_LOG_WARN("root")
                 << "http_server : accept error : " << ec.message();
             start_accept();
-    
             return;
         }
 
@@ -86,6 +94,7 @@ private:
 private:
     json_type config_;
 
+    bool stopped_;
     lcy::asio::io_context& ioc_;
     lcy::asio::ip::tcp::acceptor acceptor_;
 };

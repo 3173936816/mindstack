@@ -34,7 +34,7 @@ public:
 
 public:
     http_connection(lcy::asio::io_context& ioc, const json_type& config) :
-        ioc_(ioc), socket_(ioc), last_active_time_(0)
+        ioc_(ioc), socket_(ioc)
     {
         std::size_t header_limit = 8192;
         std::size_t body_limit = 65536;
@@ -56,11 +56,6 @@ public:
         lcy::bytra::http::async_read(socket_, read_buf_, parser_, *request,
             std::bind(&http_connection::on_read_func, self,
                 request, std::placeholders::_1, std::placeholders::_2));
-    }
-
-    long long get_last_active_time() const
-    {
-        return last_active_time_;
     }
 
     lcy::asio::ip::tcp::socket& get_socket()
@@ -85,19 +80,12 @@ private:
     void on_write_func(std::shared_ptr<response_type> response,
         lcy::system::error_code ec, std::size_t transfered_bytes);
 
-    void update_active_time()
-    {
-        last_active_time_ = lcy::asio::steady_timer::clock::now();
-    }
-
 private:
     lcy::asio::io_context& ioc_;
     lcy::asio::ip::tcp::socket socket_;
     lcy::bytra::http::request_parser<lcy::bytra::flat_buffer> parser_;
 
     lcy::bytra::flat_buffer read_buf_;
-
-    long long last_active_time_;
 };
 
 }   // namespace detail

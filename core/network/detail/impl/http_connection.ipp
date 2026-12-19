@@ -42,8 +42,6 @@ void http_connection::on_read_func(std::shared_ptr<request_type> request,
         return;
     }
 
-    update_active_time();
-
     request->remove_fields("X-Peer-Addr");
     request->set_field("X-Peer-Addr", endpoint.to_string());
 
@@ -74,8 +72,6 @@ void http_connection::on_route_done(std::shared_ptr<response_type> response)
 
 void http_connection::send_to_remote(std::shared_ptr<response_type> response)
 {
-    update_active_time();
-
     auto self = shared_from_this();
 
     lcy::bytra::http::async_write(socket_, *response, std::bind(
@@ -96,8 +92,6 @@ void http_connection::on_write_func(std::shared_ptr<response_type> response,
         socket_.cancel();
         return;
     }
-
-    update_active_time();
 
     start_read();
 }
