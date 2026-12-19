@@ -4,6 +4,7 @@
 #include <list>
 #include <memory>
 #include <string>
+#include <thread>
 #include <stdexcept>
 #include <functional>
 #include <unordered_map>
@@ -100,6 +101,24 @@ public:
         }
     }
 
+    void start()
+    {
+        if ( thread_.joinable() ) {
+            return;
+        }
+
+        thread_ = std::thread(std::bind(&dispatcher::dispatch, this));
+    }
+
+    void stop()
+    {
+        stop_dispatch();
+
+        if ( thread_.joinable() ) {
+            thread_.join();
+        }
+    }
+
     void dispatch()
     {
         arm_flush_timer();
@@ -186,6 +205,7 @@ private:
     bool stop_flush_;
     long long flush_interval_;
     lcy::asio::steady_timer flush_timer_;
+    std::thread thread_;
 };
 
 inline dispatcher& fetch_dispatcher()

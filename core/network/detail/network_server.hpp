@@ -158,7 +158,6 @@ public:
         }
 
         wait();
-        net_threads_.clear();
     }
 
     void run()

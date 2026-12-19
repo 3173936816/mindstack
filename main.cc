@@ -35,16 +35,6 @@ inline std::string config_file(const std::string& env)
     return "config/config." + env + ".json";
 }
 
-inline void handle_signal(lcy::system::error_code ec, int signum)
-{
-    if ( ec ) {
-        return;
-    }
-
-    MINDSTACK_LOG_INFO("root")
-        << "receive signal " << signum << ", server will exit";
-}
-
 int main()
 {
     // change work dir to project root
@@ -109,25 +99,25 @@ int main()
     lcy::asio::io_context signal_ioc;
     lcy::asio::signal_set signals(signal_ioc, { SIGINT, SIGTERM });
 
-    signals.async_wait(std::bind(&handle_signal,
-        std::placeholders::_1, std::placeholders::_2));
+    signals.async_wait([&signal_ioc](lcy::system::error_code ec, int signum) {
+        if ( ec ) {
+            MINDSTACK_LOG_INFO("root")
+                << "signal error : " << ec.message();
+            return;
+        }
+
+        MINDSTACK_LOG_INFO("root")
+            << "receive signal " << signum << ", server will exit";
+    });
 
     // start log thread
-    std::thread log_thread = std::thread([]() {
-        MINDSTACK_LOG_DISPATCHER().dispatch();
-    });
+    MINDSTACK_LOG_DISPATCHER().start();
 
     // start workers threads
     MINDSTACK_WROKER_WORKERS().start();
 
     // start schedule thread
-    std::thread schedule_thread;
-
-    if ( MINDSTACK_SCHEDULE_SCHEDULER().schedule_enabled() ) {
-        schedule_thread = std::thread([]() {
-            MINDSTACK_SCHEDULE_SCHEDULER().schedule();
-        });
-    }
+    MINDSTACK_SCHEDULE_SCHEDULER().start();
 
     // start network server
     MINDSTACK_NETWORK_SERVER().start();
@@ -135,21 +125,17 @@ int main()
     // wait for exit signal
     signal_ioc.run();
 
+    // stop network server
+    MINDSTACK_NETWORK_SERVER().stop();
+
     // stop schedule thread
-    if ( schedule_thread.joinable() ) {
-        MINDSTACK_SCHEDULE_SCHEDULER().stop_schedule();
-        schedule_thread.join();
-    }
+    MINDSTACK_SCHEDULE_SCHEDULER().stop();
 
     // stop workers threads
     MINDSTACK_WROKER_WORKERS().stop();
 
-    // stop network server
-    MINDSTACK_NETWORK_SERVER().stop();
-
     // stop log thread
-    MINDSTACK_LOG_DISPATCHER().stop_dispatch();
-    log_thread.join();
+    MINDSTACK_LOG_DISPATCHER().stop();
 
     return 0;
 }

@@ -2,8 +2,10 @@
 #define _MINDSTACK_CORE_SCHEDULE_DETAIL_SCHEDULER_HPP_
 
 #include <string>
+#include <thread>
 #include <utility>
 #include <stdexcept>
+#include <functional>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
@@ -91,11 +93,31 @@ public:
         timer_scheduler_.stop();
     }
 
+    void start()
+    {
+        if ( !enabled_ || thread_.joinable() ) {
+            return;
+        }
+
+        thread_ = std::thread(std::bind(&scheduler::schedule, this));
+    }
+
+    void stop()
+    {
+        if ( !thread_.joinable() ) {
+            return;
+        }
+
+        stop_schedule();
+        thread_.join();
+    }
+
 private:
     json_type config_;
 
     bool enabled_;
     timer_scheduler timer_scheduler_;
+    std::thread thread_;
 };
 
 inline scheduler& fetch_scheduler()
