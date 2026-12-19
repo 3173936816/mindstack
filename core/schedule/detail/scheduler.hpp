@@ -89,7 +89,10 @@ public:
     {
         if ( enabled_ ) {
             stop_schedule();
-            thread_.join();
+
+            if ( thread_.joinable() ) {
+                thread_.join();
+            }
         }
     }
 

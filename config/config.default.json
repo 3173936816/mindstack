@@ -13,7 +13,7 @@
         },
         "loggers": {
             "root": {
-                "level": "trace",
+                "level": "info",
                 "sinks": ["console", "file"]
             },
             "access": {
@@ -38,7 +38,7 @@
     },
 
     "schedule": {
-        "enable": true
+        "enable": false
     },
 
     "network": {
