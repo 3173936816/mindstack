@@ -42,7 +42,7 @@
     },
 
     "network": {
-        "net_thread_num": 4,
+        "net_thread_num": 2,
         "http": {
             "ip": "0.0.0.0",
             "port": 5000,
