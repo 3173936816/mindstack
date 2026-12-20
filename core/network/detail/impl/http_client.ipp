@@ -178,8 +178,6 @@ inline http_client::http_client(std::string base_url) :
 inline bool http_client::call(request_type& request,
     response_type& response, long long timeout_ms) const
 {
-    response = response_type();
-
     CURL* curl = curl_easy_init();
 
     if ( curl == 0 ) {
