@@ -97,7 +97,7 @@ int main()
 
     // register exit signal
     lcy::asio::io_context signal_ioc;
-    lcy::asio::signal_set signals(signal_ioc, { SIGINT, SIGTERM });
+    lcy::asio::signal_set signals(signal_ioc, { SIGINT });
 
     signals.async_wait([&signal_ioc](lcy::system::error_code ec, int signum) {
         if ( ec ) {

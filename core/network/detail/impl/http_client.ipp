@@ -199,8 +199,7 @@ inline bool http_client::call(request_type& request,
     }
 
     std::string method = method_to_string(request.get_method(), "GET");
-    long timeout = timeout_ms > 0
-        ? static_cast<long>(timeout_ms) : 0L;
+    long timeout = timeout_ms > 0 ? static_cast<long>(timeout_ms) : 0L;
 
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
