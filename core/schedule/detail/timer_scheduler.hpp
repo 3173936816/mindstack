@@ -3,7 +3,6 @@
 
 #include <map>
 #include <list>
-#include <atomic>
 #include <string>
 #include <cstddef>
 #include <utility>
@@ -40,8 +39,9 @@ private:
 
 public:
     timer_scheduler() :
-        timer_(context_), work_guard_(context_),
-        running_(false), waiting_(false), wait_deadline_(0) {}
+        work_guard_(context_), waiting_(false),
+        running_(false), wait_deadline_(0),
+        timer_(context_) {}
 
     void add_schedule(long long delay_ms, task_type task)
     {
@@ -58,14 +58,16 @@ public:
 
     void run()
     {
-        if ( running_.exchange(true) ) {
+        if ( running_ ) {
             return;
         }
+
+        running_ = true;
 
         arm_timer();
 
         context_.run();
-        running_.store(false);
+        running_ = false;
     }
 
     void stop()
@@ -172,13 +174,15 @@ private:
 
 private:
     lcy::asio::io_context context_;
-    lcy::asio::system_timer timer_;
     lcy::asio::work_guard work_guard_;
-    std::multimap<long long, task_type> tasks_;
+
     cron_scheduler cron_scheduler_;
-    std::atomic<bool> running_;
+    std::multimap<long long, task_type> tasks_;
+
     bool waiting_;
+    bool running_;
     long long wait_deadline_;
+    lcy::asio::system_timer timer_;
 };
 
 }   // namespace detail
