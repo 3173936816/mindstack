@@ -167,8 +167,7 @@ inline http_client::http_client(std::string base_url) :
     if ( base_url_.compare(0, 7, "http://") != 0
             && base_url_.compare(0, 8, "https://") != 0 ) {
         throw std::runtime_error(
-            "http_client::http_client : invalid base url '"
-            + base_url_ + "'");
+            "http_client::http_client : invalid base url '" + base_url_ + "'");
     }
 
     http_client_init();
@@ -207,8 +206,7 @@ inline bool http_client::call(const request_type& request,
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, timeout);
     curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, method.c_str());
 
-    struct curl_slist* headers =
-        curl_slist_append(0, "Expect:");
+    struct curl_slist* headers = curl_slist_append(0, "Expect:");
 
     for ( auto iter = request.field_begin(); iter != request.field_end(); ++iter ) {
         if ( http_client_equals_ignore_case(iter->first, "Content-Length")
@@ -241,11 +239,9 @@ inline bool http_client::call(const request_type& request,
     char error_buffer[CURL_ERROR_SIZE];
     error_buffer[0] = '\0';
 
-    curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION,
-        &http_client_on_header);
+    curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, &http_client_on_header);
     curl_easy_setopt(curl, CURLOPT_HEADERDATA, &context);
-    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION,
-        &http_client_on_body);
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, &http_client_on_body);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &context);
     curl_easy_setopt(curl, CURLOPT_ERRORBUFFER, error_buffer);
 
