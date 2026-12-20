@@ -43,9 +43,13 @@ int main()
         return 1;
     }
 
-    mindstack::core::json_type config;
+    // get env from ENV_KEY
+    const char* env_value = ::getenv(ENV_KEY);
+    std::string env = env_value ? env_value : "default";
 
     try {
+        mindstack::core::json_type config;
+
         // load the config for default
         if ( !mindstack::core::load_json_file(config_file("default"), config) ) {
             std::cerr << "cannot load default config: "
@@ -54,9 +58,6 @@ int main()
         }
 
         // load the config for the environment
-        const char* env_value = ::getenv(ENV_KEY);
-        std::string env = env_value ? env_value : "default";
-
         if ( env != "default" ) {
             mindstack::core::json_type overlay;
 
@@ -85,6 +86,9 @@ int main()
         return 1;
     }
 
+    MINDSTACK_LOG_INFO("root") << "server start on pid : "
+        << ::getpid() << ", env : " << env << ", work dir : " << ::getcwd(0, 0);
+
     // load core components
     mindstack::core::init::load_core_middlewares();
 
@@ -99,15 +103,14 @@ int main()
     lcy::asio::io_context signal_ioc;
     lcy::asio::signal_set signals(signal_ioc, { SIGINT });
 
-    signals.async_wait([&signal_ioc](lcy::system::error_code ec, int signum) {
+    signals.async_wait([&signal_ioc, &env](lcy::system::error_code ec, int signum) {
         if ( ec ) {
-            MINDSTACK_LOG_INFO("root")
-                << "signal error : " << ec.message();
+            MINDSTACK_LOG_INFO("root") << "signal error : " << ec.message();
             return;
         }
 
-        MINDSTACK_LOG_INFO("root")
-            << "receive signal " << signum << ", server will exit";
+        MINDSTACK_LOG_INFO("root") << "receive signal " << signum
+            << ", server { pid : " << ::getpid() << ", env : " << env << " } will exit";
     });
 
     // start log thread

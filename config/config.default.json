@@ -13,16 +13,16 @@
         },
         "loggers": {
             "root": {
-                "level": "info",
-                "sinks": ["file"]
+                "level": "debug",
+                "sinks": ["console", "file"]
             },
             "access": {
-                "level": "info",
-                "sinks": ["file"]
+                "level": "debug",
+                "sinks": ["console", "file"]
             },
             "business": {
-                "level": "info",
-                "sinks": ["file"]
+                "level": "debug",
+                "sinks": ["console", "file"]
             }
         },
         "flush_interval": 3000
