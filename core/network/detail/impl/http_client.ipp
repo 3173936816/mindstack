@@ -140,8 +140,7 @@ inline std::size_t http_client_on_body(char* data,
     std::size_t length = size * count;
     http_client_call_context* context =
         static_cast<http_client_call_context*>(userdata);
-    lcy::bytra::flat_buffer& buffer =
-        context->response->body_container();
+    auto& buffer = context->response->body_container();
 
     if ( length > 0 ) {
         auto view = buffer.prepare(length);
@@ -175,7 +174,7 @@ inline http_client::http_client(std::string base_url) :
     http_client_init();
 }
 
-inline bool http_client::call(request_type& request,
+inline bool http_client::call(const request_type& request,
     response_type& response, long long timeout_ms) const
 {
     CURL* curl = curl_easy_init();
@@ -211,8 +210,7 @@ inline bool http_client::call(request_type& request,
     struct curl_slist* headers =
         curl_slist_append(0, "Expect:");
 
-    for ( auto iter = request.field_begin();
-            iter != request.field_end(); ++iter ) {
+    for ( auto iter = request.field_begin(); iter != request.field_end(); ++iter ) {
         if ( http_client_equals_ignore_case(iter->first, "Content-Length")
                 || http_client_equals_ignore_case(iter->first,
                     "Transfer-Encoding") ) {
@@ -225,7 +223,7 @@ inline bool http_client::call(request_type& request,
 
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
 
-    lcy::bytra::flat_buffer& request_body = request.body_container();
+    const auto& request_body = request.body_container();
     std::size_t request_body_size = request_body.size();
     bool send_body = request_body_size > 0
         || method == "POST" || method == "PUT" || method == "PATCH";

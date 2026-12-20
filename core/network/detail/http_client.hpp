@@ -31,7 +31,7 @@ public:
         return base_url_;
     }
 
-    bool call(request_type& request,
+    bool call(const request_type& request,
         response_type& response, long long timeout_ms) const;
 
 private:
