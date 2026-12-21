@@ -20,7 +20,7 @@ public:
     MINDSTACK_WEB_DEFINE_HANDLER(index)
     {
         json_type data = json_type::object();
-        data["name"] = "MindStack";
+        data["name"] = "mindstack";
         data["subtitle"] = "it works.";
         data["version"] = ::mindstack::core::version();
 
