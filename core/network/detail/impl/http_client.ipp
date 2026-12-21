@@ -210,8 +210,7 @@ inline bool http_client::call(const request_type& request,
 
     for ( auto iter = request.field_begin(); iter != request.field_end(); ++iter ) {
         if ( http_client_equals_ignore_case(iter->first, "Content-Length")
-                || http_client_equals_ignore_case(iter->first,
-                    "Transfer-Encoding") ) {
+                || http_client_equals_ignore_case(iter->first, "Transfer-Encoding") ) {
             continue;
         }
 
