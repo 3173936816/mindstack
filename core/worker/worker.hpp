@@ -14,7 +14,7 @@ namespace worker
  * workers
  *****************************************************************/
 
-#define MINDSTACK_WROKER_WORKERS() \
+#define MINDSTACK_WORKER_WORKERS() \
     (::mindstack::core::worker::detail::fetch_workers())
 
 }   // namespace worker

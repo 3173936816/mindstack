@@ -34,10 +34,10 @@ private:
     friend dispatcher& fetch_dispatcher();
 
     dispatcher() :
-        writter_guard_(log_writter_),
+        writer_guard_(log_writer_),
         stop_flush_(false),
         flush_interval_(default_flush_interval),
-        flush_timer_(log_writter_) {}
+        flush_timer_(log_writer_) {}
 
 public:
     enum { default_flush_interval = 3000 };
@@ -96,7 +96,7 @@ public:
     void log(logger::sptr_type lsptr, event::sptr_type esptr)
     {
         if ( lsptr && esptr ) {
-            lcy::asio::post(log_writter_, [lsptr, esptr]() {
+            lcy::asio::post(log_writer_, [lsptr, esptr]() {
                 lsptr->log(esptr);
             });
         }
@@ -108,7 +108,7 @@ public:
             ::mindstack::core::util::set_thread_name("log");
             arm_flush_timer();
 
-            log_writter_.run();
+            log_writer_.run();
 
             for ( auto& pair : loggers_ ) {
                 pair.second->flush();
@@ -118,10 +118,10 @@ public:
 
     void stop()
     {
-        lcy::asio::post(log_writter_, [this]() {
+        lcy::asio::post(log_writer_, [this]() {
             stop_flush_ = true;
             flush_timer_.cancel();
-            writter_guard_.reset();
+            writer_guard_.reset();
         });
 
         if ( thread_.joinable() ) {
@@ -189,8 +189,8 @@ private:
         logger::sptr_type
     > loggers_;
 
-    lcy::asio::io_context log_writter_;
-    lcy::asio::work_guard writter_guard_;
+    lcy::asio::io_context log_writer_;
+    lcy::asio::work_guard writer_guard_;
 
     bool stop_flush_;
     long long flush_interval_;

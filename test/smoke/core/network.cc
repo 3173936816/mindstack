@@ -113,9 +113,9 @@ int main()
     MINDSTACK_WEB_REGISTER_CONTROLLER(network_client_controller,
         method_type::post, "/echo", echo);
 
-    MINDSTACK_WROKER_WORKERS().load_config_from_json(
+    MINDSTACK_WORKER_WORKERS().load_config_from_json(
         json_type{{"worker", json_type{{"worker_thread_num", 2}}}});
-    MINDSTACK_WROKER_WORKERS().start();
+    MINDSTACK_WORKER_WORKERS().start();
 
     MINDSTACK_NETWORK_SERVER().load_config_from_json(
         json_type{{"network", json_type{
@@ -172,7 +172,7 @@ int main()
         CHECK(body_of(response).empty());
     }
 
-    MINDSTACK_WROKER_WORKERS().stop();
+    MINDSTACK_WORKER_WORKERS().stop();
 
     if ( g_failures != 0 ) {
         std::cerr << g_failures << " of " << g_checks

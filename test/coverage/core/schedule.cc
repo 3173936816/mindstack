@@ -94,9 +94,9 @@ static void test_scheduler_config()
 
 static void test_timer_scheduler()
 {
-    MINDSTACK_WROKER_WORKERS().load_config_from_json(
+    MINDSTACK_WORKER_WORKERS().load_config_from_json(
         json_type{{"worker", json_type{{"worker_thread_num", 1}}}});
-    MINDSTACK_WROKER_WORKERS().start();
+    MINDSTACK_WORKER_WORKERS().start();
 
     timer_scheduler scheduler;
 
@@ -131,7 +131,7 @@ static void test_timer_scheduler()
     scheduler.stop();
     runner.join();
 
-    MINDSTACK_WROKER_WORKERS().stop();
+    MINDSTACK_WORKER_WORKERS().stop();
 
     CHECK(scheduled.load() >= 1);
     CHECK(cron_fired.load() >= 1);

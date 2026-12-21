@@ -73,7 +73,7 @@ int main()
         MINDSTACK_WEB_APPLICATION().load_config_from_json(config);
 
         // init workers config
-        MINDSTACK_WROKER_WORKERS().load_config_from_json(config);
+        MINDSTACK_WORKER_WORKERS().load_config_from_json(config);
 
         // init schedule config
         MINDSTACK_SCHEDULE_SCHEDULER().load_config_from_json(config);
@@ -117,7 +117,7 @@ int main()
     MINDSTACK_LOG_DISPATCHER().start();
 
     // start workers threads
-    MINDSTACK_WROKER_WORKERS().start();
+    MINDSTACK_WORKER_WORKERS().start();
 
     // start schedule thread
     MINDSTACK_SCHEDULE_SCHEDULER().start();
@@ -135,7 +135,7 @@ int main()
     MINDSTACK_SCHEDULE_SCHEDULER().stop();
 
     // stop workers threads
-    MINDSTACK_WROKER_WORKERS().stop();
+    MINDSTACK_WORKER_WORKERS().stop();
 
     // stop log thread
     MINDSTACK_LOG_DISPATCHER().stop();

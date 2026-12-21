@@ -38,9 +38,9 @@ int main()
     MINDSTACK_SCHEDULE_REGISTER_DELAY(50, timer_second);
     MINDSTACK_SCHEDULE_REGISTER_CRON("0 0 1 1 *", cron_noop);
 
-    MINDSTACK_WROKER_WORKERS().load_config_from_json(
+    MINDSTACK_WORKER_WORKERS().load_config_from_json(
         json_type{{"worker", json_type{{"worker_thread_num", 1}}}});
-    MINDSTACK_WROKER_WORKERS().start();
+    MINDSTACK_WORKER_WORKERS().start();
 
     MINDSTACK_SCHEDULE_SCHEDULER().load_config_from_json(
         json_type{{"schedule", json_type{{"enable", true}}}});
@@ -50,7 +50,7 @@ int main()
 
     MINDSTACK_SCHEDULE_SCHEDULER().stop();
 
-    MINDSTACK_WROKER_WORKERS().stop();
+    MINDSTACK_WORKER_WORKERS().stop();
 
     if ( g_timer_seq.load() != 2 ) {
         return 1;

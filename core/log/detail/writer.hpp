@@ -1,5 +1,5 @@
-#ifndef _MINDSTACK_CORE_LOG_DETAIL_WRITTER_HPP_
-#define _MINDSTACK_CORE_LOG_DETAIL_WRITTER_HPP_
+#ifndef _MINDSTACK_CORE_LOG_DETAIL_WRITER_HPP_
+#define _MINDSTACK_CORE_LOG_DETAIL_WRITER_HPP_
 
 #include <memory>
 #include <string>
@@ -20,11 +20,11 @@ namespace log
 namespace detail
 {
 
-class writter :
+class writer :
     private noncopyable
 {
 public:
-    writter(std::string logger_name,
+    writer(std::string logger_name,
         level lv, const char* file, std::size_t file_line)
     {
         lsptr_ = fetch_dispatcher().get_logger(logger_name);
@@ -34,7 +34,7 @@ public:
         }
     }
 
-    ~writter()
+    ~writer()
     {
         if ( lsptr_ && esptr_ ) {
             fetch_dispatcher().log(lsptr_, esptr_);
@@ -42,7 +42,7 @@ public:
     }
 
     template <typename T>
-    writter& operator<<(const T& value)
+    writer& operator<<(const T& value)
     {
         if ( esptr_ ) {
             esptr_->get_oss() << value;
@@ -60,4 +60,4 @@ private:
 }   // namespace core
 }   // namespace mindstack
 
-#endif  // _MINDSTACK_CORE_LOG_DETAIL_WRITTER_HPP_
+#endif  // _MINDSTACK_CORE_LOG_DETAIL_WRITER_HPP_

@@ -18,9 +18,9 @@ namespace detail
 {
 
 void http_connection::on_read_func(std::shared_ptr<request_type> request,
-    lcy::system::error_code ec, std::size_t transfered_bytes)
+    lcy::system::error_code ec, std::size_t transferred_bytes)
 {
-    (void)transfered_bytes;
+    (void)transferred_bytes;
 
     lcy::system::error_code ignored_ec;
 
@@ -48,7 +48,7 @@ void http_connection::on_read_func(std::shared_ptr<request_type> request,
     auto response = std::make_shared<response_type>();
     auto self = shared_from_this();
 
-    MINDSTACK_WROKER_WORKERS().post(std::bind(
+    MINDSTACK_WORKER_WORKERS().post(std::bind(
         &http_connection::run_route, self, request, response));
 
     parser_.reset();
@@ -80,10 +80,10 @@ void http_connection::send_to_remote(std::shared_ptr<response_type> response)
 }
 
 void http_connection::on_write_func(std::shared_ptr<response_type> response,
-    lcy::system::error_code ec, std::size_t transfered_bytes)
+    lcy::system::error_code ec, std::size_t transferred_bytes)
 {
     (void)response;
-    (void)transfered_bytes;
+    (void)transferred_bytes;
 
     if ( ec ) {
         MINDSTACK_LOG_WARN("root")

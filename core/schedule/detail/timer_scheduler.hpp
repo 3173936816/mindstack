@@ -151,7 +151,7 @@ private:
         cron_scheduler_.take_due(now, ready);
 
         for ( auto iter = ready.begin(); iter != ready.end(); ++iter ) {
-            MINDSTACK_WROKER_WORKERS().post(std::move(*iter));
+            MINDSTACK_WORKER_WORKERS().post(std::move(*iter));
         }
 
         arm_timer();

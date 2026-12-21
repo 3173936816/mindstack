@@ -63,14 +63,14 @@ public:
         return socket_;
     }
 
-    lcy::asio::io_context& get_executer() const
+    lcy::asio::io_context& get_executor() const
     {
         return ioc_;
     }
 
 private:
     void on_read_func(std::shared_ptr<request_type> request,
-        lcy::system::error_code ec, std::size_t transfered_bytes);
+        lcy::system::error_code ec, std::size_t transferred_bytes);
 
     void run_route(std::shared_ptr<request_type> request,
         std::shared_ptr<response_type> response);
@@ -78,7 +78,7 @@ private:
 
     void send_to_remote(std::shared_ptr<response_type> response);
     void on_write_func(std::shared_ptr<response_type> response,
-        lcy::system::error_code ec, std::size_t transfered_bytes);
+        lcy::system::error_code ec, std::size_t transferred_bytes);
 
 private:
     lcy::asio::io_context& ioc_;
