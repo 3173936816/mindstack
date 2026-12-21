@@ -25,20 +25,15 @@ public:
 public:
     object_id get_id() const override
     {
-        return object_id(&id_);
+        return id();
     }
 
     static object_id id()
     {
-        return object_id(&id_);
+        static int id = 0;
+        return object_id(&id);
     }
-
-private:
-    static int id_;
 };
-
-template <typename Object>
-int object_registry_base<Object>::id_ = 0;
 
 }   // namespace detail
 }   // namespace web
