@@ -12,6 +12,7 @@
 #include <lcy/asio/io_context.hpp>
 #include <lcy/asio/work_guard.hpp>
 
+#include "mindstack/core/log/log.hpp"
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/util/thread_name.hpp"
 
@@ -44,8 +45,12 @@ public:
             lcy::asio::post(ioc_, [task](){
                 try {
                     task();
+                } catch ( const std::exception& e ) {
+                    MINDSTACK_LOG_ERROR("root")
+                        << "worker task threw exception : " << e.what();
                 } catch ( ... ) {
-                    // nothing to do
+                    MINDSTACK_LOG_ERROR("root")
+                        << "worker task threw unknown exception";
                 }
             });
         }
