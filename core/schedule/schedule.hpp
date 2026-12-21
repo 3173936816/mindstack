@@ -2,7 +2,6 @@
 #define _MINDSTACK_CORE_SCHEDULE_SCHEDULE_HPP_
 
 #include "mindstack/core/schedule/detail/scheduler.hpp"
-#include "mindstack/core/schedule/detail/schedule_base.hpp"
 
 namespace mindstack
 {
@@ -23,12 +22,12 @@ namespace schedule
  *****************************************************************/
 
 #define MINDSTACK_SCHEDULE_DEFINE(name) \
-    class name : public ::mindstack::core::schedule::detail::schedule_base \
+    class name \
     { \
     public: \
-        void operator()() override; \
+        void operator()() const; \
     }; \
-    inline void name::operator()()
+    inline void name::operator()() const
 
 #define MINDSTACK_SCHEDULE_REGISTER_DELAY(delay_ms, task) \
     (MINDSTACK_SCHEDULE_SCHEDULER().add_schedule(delay_ms, task()))
