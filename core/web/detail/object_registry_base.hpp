@@ -23,15 +23,15 @@ public:
     typedef std::shared_ptr<object_type> sptr_type;
 
 public:
-    object_id get_id() const override
-    {
-        return id();
-    }
-
     static object_id id()
     {
         static int id = 0;
         return object_id(&id);
+    }
+
+    object_id get_id() const override
+    {
+        return id();
     }
 };
 
