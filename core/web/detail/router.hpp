@@ -99,7 +99,7 @@ public:
     bool route(context& ctx) const
     {
         method_type method = ctx.get_request().get_method();
-        std::string path = normalize_path(ctx.path_);
+        std::string path = normalize_path(ctx.get_path());
 
         json_type params = json_type::object();
         const route_entry* entry = find_static_route(method, path);
