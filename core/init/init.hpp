@@ -6,6 +6,7 @@
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/core/web/web.hpp"
 #include "mindstack/core/schedule/schedule.hpp"
+#include "mindstack/core/init/components/middleware/cors.hpp"
 #include "mindstack/core/init/components/middleware/access.hpp"
 #include "mindstack/core/init/components/middleware/server_message.hpp"
 
@@ -20,6 +21,7 @@ inline void load_core_middlewares()
 {
     MINDSTACK_WEB_USE(server_message_middleware);
     MINDSTACK_WEB_USE(access_middleware);
+    MINDSTACK_WEB_USE(cors_middleware);
 }
 
 }   // namespace init

@@ -30,7 +30,17 @@
 
     "web": {
         "static_path_prefix": "app/public/",
-        "not_found_page": "app/public/404.html"
+        "not_found_page": "app/public/404.html",
+
+        "cors": {
+            "enable": true,
+            "allow_origins": ["*"],
+            "allow_methods": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+            "allow_headers": ["*"],
+            "expose_headers": [],
+            "allow_credentials": false,
+            "max_age": 600
+        }
     },
 
     "worker": {
