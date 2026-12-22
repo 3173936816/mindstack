@@ -53,8 +53,7 @@ MINDSTACK_WEB_DEFINE_MIDDLEWARE(cors_middleware)
     }
 
     bool preflight = ctx.get_request().get_method() == method_type::options
-        && !detail::cors_get_header(ctx,
-            "Access-Control-Request-Method").empty();
+        && !detail::cors_get_header(ctx, "Access-Control-Request-Method").empty();
 
     std::string request_method;
     std::string request_headers;

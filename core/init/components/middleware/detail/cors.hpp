@@ -100,8 +100,7 @@ inline bool cors_string_allows(const std::string& allowed_values,
     return false;
 }
 
-inline bool cors_list_has_wildcard(const json_type& cors,
-    const std::string& key)
+inline bool cors_list_has_wildcard(const json_type& cors, const std::string& key)
 {
     auto iter = cors.find(key);
 
@@ -125,8 +124,8 @@ inline bool cors_list_has_wildcard(const json_type& cors,
     return false;
 }
 
-inline bool cors_list_allows(const json_type& cors, const std::string& key,
-    const std::string& value, bool ignore_case)
+inline bool cors_list_allows(const json_type& cors,
+    const std::string& key, const std::string& value, bool ignore_case)
 {
     auto iter = cors.find(key);
 
