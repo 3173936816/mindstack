@@ -59,5 +59,18 @@
             "header_limit": 8192,
             "body_limit": 65536
         }
+    },
+
+    "db": {
+        "mysql": {
+            "host": "127.0.0.1",
+            "port": 3306,
+            "user": "root",
+            "password": "",
+            "database": "mindstack",
+            "charset": "utf8mb4",
+            "connect_timeout": 5,
+            "pool_size": 4
+        }
     }
 }

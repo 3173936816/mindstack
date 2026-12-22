@@ -26,6 +26,10 @@ list(APPEND CMAKE_PREFIX_PATH "${MINDSTACK_DEPS_DIR}")
 set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 
+find_package(PkgConfig REQUIRED)
+set(ENV{PKG_CONFIG_PATH} "${MINDSTACK_DEPS_DIR}/lib/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+pkg_check_modules(MARIADB REQUIRED IMPORTED_TARGET libmariadb)
+
 find_package(CURL REQUIRED)
 find_package(nlohmann_json REQUIRED)
 find_package(nlohmann_json_schema_validator REQUIRED)
@@ -54,10 +58,14 @@ if(NOT MSVC)
         "-ffile-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}/="
         "-ffile-prefix-map=${MINDSTACK_GENERATED_INCLUDE_DIR}/mindstack/="
     )
+    target_link_options(mindstack_core INTERFACE
+        "-Wl,-rpath,${MINDSTACK_DEPS_DIR}/lib/mariadb"
+    )
 endif()
 
 target_link_libraries(mindstack_core INTERFACE
     CURL::libcurl
+    PkgConfig::MARIADB
     nlohmann_json::nlohmann_json
     nlohmann_json_schema_validator::validator
     lcy::lcy

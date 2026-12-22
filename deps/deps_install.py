@@ -9,15 +9,15 @@ curl_min_version_num = 0x075400
 
 
 git_packages = [
-	# git_url, folder_name, cmake_options[optional], header_only[optional], git_ref[optional]
+	# git_url, folder_name, cmake_options[optional], header_only[optional], git_ref[optional], parallel[optional]
 	["https://github.com/nlohmann/json.git", "nlohmann", "-DJSON_BuildTests=OFF"],
 	["https://github.com/3173936816/lcy.git", "lcy", "-DLCY_BUILD_TESTS=OFF"],
 	["https://github.com/kainjow/Mustache.git", "mustache", "", True],
 	["https://github.com/mariusbancila/croncpp.git", "croncpp", "", True],
 	["https://github.com/pboettch/json-schema-validator.git", "json-schema-validator", "-DJSON_VALIDATOR_BUILD_TESTS=OFF -DJSON_VALIDATOR_BUILD_EXAMPLES=OFF"],
 	["https://github.com/curl/curl.git", "curl", "-DBUILD_SHARED_LIBS=OFF -DBUILD_CURL_EXE=OFF -DBUILD_TESTING=OFF -DCURL_USE_OPENSSL=ON -DCURL_USE_LIBPSL=OFF -DCURL_BROTLI=OFF -DCURL_ZSTD=OFF -DUSE_LIBIDN2=OFF -DCURL_USE_LIBSSH2=OFF", False, "curl-8_24_0"],
+	["https://github.com/mariadb-corporation/mariadb-connector-c.git", "mariadb-connector-c", "-DWITH_UNIT_TESTS=OFF -DWITH_SSL=OPENSSL -DWITH_CURL=OFF -DCMAKE_BUILD_TYPE=Release -DCLIENT_PLUGIN_CACHING_SHA2_PASSWORD=STATIC -DCLIENT_PLUGIN_SHA256_PASSWORD=STATIC", False, "v3.4.9"],
 ]
-
 
 def curl_version_num(include_root):
 	curlver = os.path.join(include_root, "curl", "curlver.h")
@@ -102,5 +102,7 @@ if __name__ == "__main__":
 			cmake_build_flags = package[2]
 
 		os.makedirs("./builds/{0}".format(package[1]), exist_ok=True)
+		parallel = package[5] if len(package) > 5 else 8
+
 		os.system("cmake ./sources/{0} -B ./builds/{0}  -DCMAKE_PREFIX_PATH=./packages -DCMAKE_INSTALL_PREFIX=./packages {1}".format(package[1], cmake_build_flags))
-		os.system("cmake --build ./builds/{0}  --parallel 8 --target install".format(package[1]))
+		os.system("cmake --build ./builds/{0}  --parallel {1} --target install".format(package[1], parallel))

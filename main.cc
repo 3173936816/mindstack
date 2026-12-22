@@ -16,6 +16,7 @@
 #include <lcy/asio/socket_option.hpp>
 
 #include "mindstack/core/json.hpp"
+#include "mindstack/core/db/mysql/mysql.hpp"
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/core/web/web.hpp"
 #include "mindstack/core/init/init.hpp"
@@ -81,8 +82,14 @@ int main()
         // init network config
         MINDSTACK_NETWORK_SERVER().load_config_from_json(config);
 
+        // init MYSQL config
+        MINDSTACK_DB_MYSQL_POOL().load_config_from_json(config);
+
+        // start MYSQL pool
+        MINDSTACK_DB_MYSQL_POOL().start();
+
     } catch ( const std::exception& e ) {
-        std::cerr << "init config failed : " << e.what() << std::endl;
+        std::cerr << "init failed : " << e.what() << std::endl;
         return 1;
     }
 
@@ -136,6 +143,9 @@ int main()
 
     // stop workers threads
     MINDSTACK_WORKER_WORKERS().stop();
+
+    // stop MYSQL pool
+    MINDSTACK_DB_MYSQL_POOL().stop();
 
     // stop log thread
     MINDSTACK_LOG_DISPATCHER().stop();
