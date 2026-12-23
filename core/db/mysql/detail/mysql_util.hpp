@@ -52,6 +52,11 @@ inline void make_value_from_field(const MYSQL_FIELD& field,
         errno = 0;
 
         if ( field.flags & UNSIGNED_FLAG ) {
+            if ( data.find('-') != std::string::npos ) {
+                throw db_error(
+                    "db::value : invalid unsigned integer '" + data + "'");
+            }
+
             unsigned long long number =
                 std::strtoull(data.c_str(), &end, 10);
 
