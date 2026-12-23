@@ -27,6 +27,7 @@ class connection_config
 {
 public:
     connection_config() :
+        enable(false),
         host("127.0.0.1"),
         port(3306),
         user(),
@@ -38,6 +39,7 @@ public:
         pool_size(4) {}
 
 public:
+    bool enable;
     std::string host;
     unsigned int port;
     std::string user;

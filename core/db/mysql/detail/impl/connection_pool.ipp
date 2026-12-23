@@ -39,6 +39,23 @@ inline std::string read_db_config_string(const json_type& json,
     return iter->get<std::string>();
 }
 
+inline bool read_db_config_bool(const json_type& json,
+    const char* key, bool default_value, const std::string& context)
+{
+    auto iter = json.find(key);
+
+    if ( iter == json.end() ) {
+        return default_value;
+    }
+
+    if ( !iter->is_boolean() ) {
+        throw std::runtime_error(
+            context + " : '" + key + "' must be a boolean");
+    }
+
+    return iter->get<bool>();
+}
+
 inline long long read_db_config_integer(const json_type& json,
     const char* key, long long default_value, const std::string& context)
 {
@@ -103,6 +120,8 @@ inline void connection_pool::load_config_from_json(const json_type& json)
     std::string context = "db::connection_pool::load_config_from_json";
     connection_config config;
 
+    config.enable = read_db_config_bool(*iter, "enable",
+        config.enable, context);
     config.host = read_db_config_string(*iter, "host",
         config.host, context);
     config.user = read_db_config_string(*iter, "user",
@@ -155,6 +174,10 @@ inline const connection_config& connection_pool::get_config() const
 
 inline void connection_pool::start()
 {
+    if ( !config_.enable ) {
+        return;
+    }
+
     {
         std::lock_guard<std::mutex> lock(mutex_);
 
@@ -185,6 +208,11 @@ inline std::shared_ptr<connection> connection_pool::acquire()
     std::unique_lock<std::mutex> lock(mutex_);
 
     for ( ;; ) {
+        if ( !config_.enable ) {
+            throw db_error(
+                "db::connection_pool::acquire : pool is disabled");
+        }
+
         if ( !started_ ) {
             throw db_error(
                 "db::connection_pool::acquire : pool is not started");
