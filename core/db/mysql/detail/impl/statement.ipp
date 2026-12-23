@@ -49,7 +49,7 @@ inline statement::statement(MYSQL* mysql, std::string sql) :
         (void)mysql_stmt_close(stmt_);
         stmt_ = 0;
 
-        throw make_db_error("db::statement::prepare : " + sql_,
+        throw_db_error("db::statement::prepare : " + sql_,
             code, message.c_str(), state.c_str());
     }
 }
@@ -207,8 +207,7 @@ inline void statement::bind_params()
     std::vector<MYSQL_BIND> binds(params_.size());
     std::size_t index = 0;
 
-    for ( auto iter = params_.begin();
-            iter != params_.end(); ++iter, ++index ) {
+    for ( auto iter = params_.begin(); iter != params_.end(); ++iter, ++index ) {
         MYSQL_BIND& bind = binds[index];
         param& item = *iter;
 
@@ -344,7 +343,9 @@ inline void statement::fetch_result(result& out)
                 result_column& column = columns[i];
 
                 if ( column.is_null ) {
-                    row.push_back(value::make_null());
+                    value cell;
+                    cell.set_null();
+                    row.push_back(std::move(cell));
                     continue;
                 }
 
@@ -375,7 +376,9 @@ inline void statement::fetch_result(result& out)
                     }
 
                     if ( fetch_is_null ) {
-                        row.push_back(value::make_null());
+                        value cell;
+                        cell.set_null();
+                        row.push_back(std::move(cell));
                         continue;
                     }
 
@@ -385,8 +388,9 @@ inline void statement::fetch_result(result& out)
                         static_cast<std::size_t>(column.length));
                 }
 
-                row.push_back(
-                    make_value_from_field(fields[i], std::move(data)));
+                value cell;
+                make_value_from_field(fields[i], std::move(data), cell);
+                row.push_back(std::move(cell));
             }
 
             out.add_row(std::move(row));
@@ -411,7 +415,7 @@ inline void statement::check_error(const std::string& context) const
     const char* message = mysql_stmt_error(stmt_);
     const char* state = mysql_stmt_sqlstate(stmt_);
 
-    throw make_db_error(context, code, message, state);
+    throw_db_error(context, code, message, state);
 }
 
 }   // namespace detail

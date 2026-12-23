@@ -21,10 +21,8 @@ class db_error :
 {
 public:
     explicit db_error(std::string message,
-        unsigned int code = 0,
-        std::string sqlstate = std::string()) :
-        std::runtime_error(std::move(message)),
-        code_(code),
+        unsigned int code = 0, std::string sqlstate = std::string()) :
+        std::runtime_error(std::move(message)), code_(code),
         sqlstate_(std::move(sqlstate)) {}
 
     unsigned int get_code() const
@@ -42,8 +40,8 @@ private:
     std::string sqlstate_;
 };
 
-inline db_error make_db_error(std::string context,
-    unsigned int code, const char* message, const char* sqlstate)
+inline void throw_db_error(std::string context, unsigned int code,
+    const char* message, const char* sqlstate)
 {
     std::string text = std::move(context);
 
@@ -55,7 +53,7 @@ inline db_error make_db_error(std::string context,
     text += sqlstate ? sqlstate : "";
     text += ")";
 
-    return db_error(std::move(text), code,
+    throw db_error(std::move(text), code,
         std::string(sqlstate ? sqlstate : ""));
 }
 

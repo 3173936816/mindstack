@@ -16,6 +16,7 @@
 #include <lcy/asio/socket_option.hpp>
 
 #include "mindstack/core/json.hpp"
+#include "mindstack/core/db/redis/redis.hpp"
 #include "mindstack/core/db/mysql/mysql.hpp"
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/core/web/web.hpp"
@@ -88,6 +89,12 @@ int main()
         // start MYSQL pool
         MINDSTACK_DB_MYSQL_POOL().start();
 
+        // init REDIS config
+        MINDSTACK_DB_REDIS_POOL().load_config_from_json(config);
+
+        // start REDIS pool
+        MINDSTACK_DB_REDIS_POOL().start();
+
     } catch ( const std::exception& e ) {
         std::cerr << "init failed : " << e.what() << std::endl;
         return 1;
@@ -146,6 +153,9 @@ int main()
 
     // stop MYSQL pool
     MINDSTACK_DB_MYSQL_POOL().stop();
+
+    // stop REDIS pool
+    MINDSTACK_DB_REDIS_POOL().stop();
 
     // stop log thread
     MINDSTACK_LOG_DISPATCHER().stop();

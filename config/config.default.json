@@ -71,6 +71,16 @@
             "charset": "utf8mb4",
             "connect_timeout": 5,
             "pool_size": 4
+        },
+        "redis": {
+            "host": "127.0.0.1",
+            "port": 6379,
+            "username": "",
+            "password": "",
+            "database": 0,
+            "connect_timeout": 5,
+            "timeout": 5,
+            "pool_size": 4
         }
     }
 }

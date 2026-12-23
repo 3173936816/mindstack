@@ -71,8 +71,7 @@ public:
     {
         std::size_t index = 0;
 
-        for ( auto iter = columns_.begin();
-                iter != columns_.end(); ++iter, ++index ) {
+        for ( auto iter = columns_.begin(); iter != columns_.end(); ++iter, ++index ) {
             if ( *iter == name ) {
                 return index;
             }

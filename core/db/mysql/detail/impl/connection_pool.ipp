@@ -23,8 +23,7 @@ namespace detail
 {
 
 inline std::string read_db_config_string(const json_type& json,
-    const char* key, std::string default_value,
-    const std::string& context)
+    const char* key, std::string default_value, const std::string& context)
 {
     auto iter = json.find(key);
 
@@ -41,8 +40,7 @@ inline std::string read_db_config_string(const json_type& json,
 }
 
 inline long long read_db_config_integer(const json_type& json,
-    const char* key, long long default_value,
-    const std::string& context)
+    const char* key, long long default_value, const std::string& context)
 {
     auto iter = json.find(key);
 
@@ -256,8 +254,7 @@ inline void connection_pool::stop()
 
     condition_.notify_all();
 
-    for ( auto iter = idle_to_close.begin();
-            iter != idle_to_close.end(); ++iter ) {
+    for ( auto iter = idle_to_close.begin(); iter != idle_to_close.end(); ++iter ) {
         delete *iter;
     }
 }

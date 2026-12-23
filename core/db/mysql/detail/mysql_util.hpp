@@ -44,8 +44,8 @@ inline bool is_mysql_real_type(enum enum_field_types type)
     return type == MYSQL_TYPE_FLOAT || type == MYSQL_TYPE_DOUBLE;
 }
 
-inline value make_value_from_field(const MYSQL_FIELD& field,
-    std::string data)
+inline void make_value_from_field(const MYSQL_FIELD& field,
+    std::string data, value& out)
 {
     if ( is_mysql_integer_type(field.type) ) {
         char* end = 0;
@@ -60,7 +60,8 @@ inline value make_value_from_field(const MYSQL_FIELD& field,
                     "db::value : invalid unsigned integer '" + data + "'");
             }
 
-            return value::make_unsigned(number);
+            out.set_unsigned(number);
+            return;
         }
 
         long long number = std::strtoll(data.c_str(), &end, 10);
@@ -70,7 +71,8 @@ inline value make_value_from_field(const MYSQL_FIELD& field,
                 "db::value : invalid signed integer '" + data + "'");
         }
 
-        return value::make_signed(number);
+        out.set_signed(number);
+        return;
     }
 
     if ( is_mysql_real_type(field.type) ) {
@@ -84,10 +86,11 @@ inline value make_value_from_field(const MYSQL_FIELD& field,
                 "db::value : invalid real number '" + data + "'");
         }
 
-        return value::make_real(number);
+        out.set_real(number);
+        return;
     }
 
-    return value::make_text(std::move(data));
+    out.set_text(std::move(data));
 }
 
 }   // namespace detail

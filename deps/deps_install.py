@@ -17,6 +17,7 @@ git_packages = [
 	["https://github.com/pboettch/json-schema-validator.git", "json-schema-validator", "-DJSON_VALIDATOR_BUILD_TESTS=OFF -DJSON_VALIDATOR_BUILD_EXAMPLES=OFF"],
 	["https://github.com/curl/curl.git", "curl", "-DBUILD_SHARED_LIBS=OFF -DBUILD_CURL_EXE=OFF -DBUILD_TESTING=OFF -DCURL_USE_OPENSSL=ON -DCURL_USE_LIBPSL=OFF -DCURL_BROTLI=OFF -DCURL_ZSTD=OFF -DUSE_LIBIDN2=OFF -DCURL_USE_LIBSSH2=OFF", False, "curl-8_24_0"],
 	["https://github.com/mariadb-corporation/mariadb-connector-c.git", "mariadb-connector-c", "-DWITH_UNIT_TESTS=OFF -DWITH_SSL=OPENSSL -DWITH_CURL=OFF -DCMAKE_BUILD_TYPE=Release -DCLIENT_PLUGIN_CACHING_SHA2_PASSWORD=STATIC -DCLIENT_PLUGIN_SHA256_PASSWORD=STATIC", False, "v3.4.9"],
+	["https://github.com/redis/hiredis.git", "hiredis", "-DDISABLE_TESTS=ON -DENABLE_SSL=ON", False, "v1.5.1"],
 ]
 
 def curl_version_num(include_root):

@@ -71,7 +71,7 @@ inline void connection::connect(const connection_config& config)
         context += "/";
         context += config.database;
 
-        throw make_db_error(std::move(context), code,
+        throw_db_error(std::move(context), code,
             message.c_str(), state.c_str());
     }
 
@@ -144,14 +144,17 @@ inline void connection::query(const std::string& sql, result& out)
 
             for ( unsigned int i = 0; i < field_count; ++i ) {
                 if ( row[i] == 0 ) {
-                    out_row.push_back(value::make_null());
+                    value cell;
+                    cell.set_null();
+                    out_row.push_back(std::move(cell));
                     continue;
                 }
 
                 std::string data(row[i],
                     static_cast<std::size_t>(lengths[i]));
-                out_row.push_back(
-                    make_value_from_field(fields[i], std::move(data)));
+                value cell;
+                make_value_from_field(fields[i], std::move(data), cell);
+                out_row.push_back(std::move(cell));
             }
 
             out.add_row(std::move(out_row));
@@ -250,7 +253,7 @@ inline void connection::check_error(const std::string& context) const
     const char* message = mysql_error(handle_);
     const char* state = mysql_sqlstate(handle_);
 
-    throw make_db_error(context, code, message, state);
+    throw_db_error(context, code, message, state);
 }
 
 }   // namespace detail

@@ -37,41 +37,37 @@ public:
         real_value_(0),
         text_value_() {}
 
-    static value make_null()
+    void set_null()
     {
-        return value();
+        reset();
     }
 
-    static value make_signed(long long data)
+    void set_signed(long long data)
     {
-        value result;
-        result.kind_ = signed_kind;
-        result.signed_value_ = data;
-        return result;
+        reset();
+        kind_ = signed_kind;
+        signed_value_ = data;
     }
 
-    static value make_unsigned(unsigned long long data)
+    void set_unsigned(unsigned long long data)
     {
-        value result;
-        result.kind_ = unsigned_kind;
-        result.unsigned_value_ = data;
-        return result;
+        reset();
+        kind_ = unsigned_kind;
+        unsigned_value_ = data;
     }
 
-    static value make_real(double data)
+    void set_real(double data)
     {
-        value result;
-        result.kind_ = real_kind;
-        result.real_value_ = data;
-        return result;
+        reset();
+        kind_ = real_kind;
+        real_value_ = data;
     }
 
-    static value make_text(std::string data)
+    void set_text(std::string data)
     {
-        value result;
-        result.kind_ = text_kind;
-        result.text_value_ = std::move(data);
-        return result;
+        reset();
+        kind_ = text_kind;
+        text_value_ = std::move(data);
     }
 
     kind get_kind() const
@@ -163,6 +159,16 @@ public:
         }
 
         return std::string();
+    }
+
+private:
+    void reset()
+    {
+        kind_ = null_kind;
+        signed_value_ = 0;
+        unsigned_value_ = 0;
+        real_value_ = 0;
+        text_value_.clear();
     }
 
 private:

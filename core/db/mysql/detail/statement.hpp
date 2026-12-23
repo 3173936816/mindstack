@@ -8,8 +8,8 @@
 
 #include <mysql.h>
 
-#include "mindstack/core/db/mysql/detail/result.hpp"
 #include "mindstack/core/noncopyable.hpp"
+#include "mindstack/core/db/mysql/detail/result.hpp"
 
 namespace mindstack
 {
