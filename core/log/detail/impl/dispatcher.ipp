@@ -1,10 +1,12 @@
 #include <list>
 #include <memory>
 #include <string>
+#include <limits>
 #include <stdexcept>
 
 #include <nlohmann/json.hpp>
 
+#include "mindstack/core/util/json.hpp"
 #include "mindstack/core/log/detail/console_sink.hpp"
 #include "mindstack/core/log/detail/rotating_file_sink.hpp"
 
@@ -15,23 +17,6 @@ namespace log
 namespace detail
 {
 
-std::string dispatcher::require_string(const json_type& cfg,
-    const std::string& key, const std::string& context) const
-{
-    if ( !cfg.contains(key) ) {
-        throw std::runtime_error(context + " : missing '" + key + "'");
-    }
-
-    const json_type& value = cfg.at(key);
-
-    if ( !value.is_string() ) {
-        throw std::runtime_error(
-            context + " : '" + key + "' must be a string");
-    }
-
-    return value.get<std::string>();
-}
-
 formatter::sptr_type dispatcher::resolve_formatter(const json_type& cfg,
     const formatter_registry_type& formatters, const std::string& context) const
 {
@@ -39,14 +24,7 @@ formatter::sptr_type dispatcher::resolve_formatter(const json_type& cfg,
         return formatter::sptr_type();
     }
 
-    const json_type& value = cfg.at("formatter");
-
-    if ( !value.is_string() ) {
-        throw std::runtime_error(
-            context + " : 'formatter' must be a string");
-    }
-
-    std::string name = value.get<std::string>();
+    std::string name = util::require_string(cfg, "formatter", context);
     auto iter = formatters.find(name);
 
     if ( iter != formatters.end() ) {
@@ -71,21 +49,8 @@ void dispatcher::parse_flush_interval(const json_type& log)
         return;
     }
 
-    const json_type& value = log.at("flush_interval");
-
-    if ( !value.is_number_integer() ) {
-        throw std::runtime_error(
-            "log.flush_interval must be an integer");
-    }
-
-    long long interval = value.get<long long>();
-
-    if ( interval <= 0 ) {
-        throw std::runtime_error(
-            "log.flush_interval must be positive");
-    }
-
-    flush_interval_ = interval;
+    flush_interval_ = util::require_integer_in_range(log, "flush_interval",
+        1, std::numeric_limits<long long>::max(), "log");
 }
 
 void dispatcher::parse_formatters(const json_type& log,
@@ -97,11 +62,7 @@ void dispatcher::parse_formatters(const json_type& log,
         return;
     }
 
-    const json_type& formatters = log.at("formatters");
-
-    if ( !formatters.is_object() ) {
-        throw std::runtime_error("log.formatters must be an object");
-    }
+    const json_type& formatters = util::require_object(log, "formatters", "log");
 
     for ( auto iter = formatters.begin(); iter != formatters.end(); ++iter ) {
         const std::string& name = iter.key();
@@ -112,7 +73,7 @@ void dispatcher::parse_formatters(const json_type& log,
         if ( value.is_string() ) {
             pattern = value.get<std::string>();
         } else if ( value.is_object() ) {
-            pattern = require_string(value, "pattern", context);
+            pattern = util::require_string(value, "pattern", context);
         } else {
             throw std::runtime_error(
                 context + " must be a string or an object");
@@ -131,32 +92,26 @@ void dispatcher::parse_sinks(const json_type& log,
         return;
     }
 
-    const json_type& sinks = log.at("sinks");
-
-    if ( !sinks.is_object() ) {
-        throw std::runtime_error("log.sinks must be an object");
-    }
+    const json_type& sinks = util::require_object(log, "sinks", "log");
 
     for ( auto iter = sinks.begin(); iter != sinks.end(); ++iter ) {
         const std::string& name = iter.key();
-        const json_type& cfg = iter.value();
+        const json_type& cfg = util::require_object(sinks, name, "log.sinks");
         std::string context = "log.sinks." + name;
 
-        if ( !cfg.is_object() ) {
-            throw std::runtime_error(context + " must be an object");
-        }
-
-        std::string type = require_string(cfg, "type", context);
+        std::string type = util::require_string(cfg, "type", context);
         sink_base::sptr_type sink;
 
         if ( type == "console" ) {
             sink = std::make_shared<console_sink>();
         } else if ( type == "rotating_file" ) {
-            std::string file = require_string(cfg, "file", context);
-            std::size_t max_file_size =
-                cfg.value("max_file_size", std::size_t(0));
-            std::size_t max_file_count =
-                cfg.value("max_file_count", std::size_t(3));
+            std::string file = util::require_string(cfg, "file", context);
+            std::size_t max_file_size = static_cast<std::size_t>(
+                util::get_integer_in_range(cfg, "max_file_size", 0, 0,
+                    std::numeric_limits<long long>::max(), context));
+            std::size_t max_file_count = static_cast<std::size_t>(
+                util::get_integer_in_range(cfg, "max_file_count", 3, 0,
+                    std::numeric_limits<long long>::max(), context));
 
             try {
                 sink = std::make_shared<rotating_file_sink>(
@@ -186,30 +141,19 @@ void dispatcher::parse_loggers(const json_type& log,
 {
     out.clear();
 
-    if ( !log.contains("loggers") ) {
-        throw std::runtime_error("log.loggers is required");
-    }
-
-    const json_type& loggers = log.at("loggers");
-
-    if ( !loggers.is_object() ) {
-        throw std::runtime_error("log.loggers must be an object");
-    }
+    const json_type& loggers = util::require_object(log, "loggers", "log");
 
     for ( auto iter = loggers.begin(); iter != loggers.end(); ++iter ) {
         const std::string& name = iter.key();
-        const json_type& cfg = iter.value();
+        const json_type& cfg =
+            util::require_object(loggers, name, "log.loggers");
         std::string context = "log.loggers." + name;
-
-        if ( !cfg.is_object() ) {
-            throw std::runtime_error(context + " must be an object");
-        }
 
         level lv = level::info;
 
         if ( cfg.contains("level") ) {
             std::string level_name =
-                require_string(cfg, "level", context);
+                util::require_string(cfg, "level", context);
 
             if ( !level_from_string(level_name, lv) ) {
                 throw std::runtime_error(
@@ -222,12 +166,7 @@ void dispatcher::parse_loggers(const json_type& log,
             resolve_formatter(cfg, formatters, context);
 
         if ( cfg.contains("sinks") ) {
-            const json_type& refs = cfg.at("sinks");
-
-            if ( !refs.is_array() ) {
-                throw std::runtime_error(
-                    context + ".sinks must be an array");
-            }
+            const json_type& refs = util::require_array(cfg, "sinks", context);
 
             for ( auto ref = refs.begin(); ref != refs.end(); ++ref ) {
                 if ( !ref->is_string() ) {

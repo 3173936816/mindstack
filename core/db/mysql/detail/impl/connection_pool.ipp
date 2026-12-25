@@ -1,12 +1,14 @@
 #include <list>
 #include <mutex>
 #include <string>
+#include <limits>
 #include <memory>
 #include <utility>
 #include <cstddef>
 #include <stdexcept>
 #include <condition_variable>
 
+#include "mindstack/core/util/json.hpp"
 #include "mindstack/core/db/mysql/detail/error.hpp"
 #include "mindstack/core/db/mysql/detail/connection.hpp"
 #include "mindstack/core/db/mysql/detail/connection_pool.hpp"
@@ -19,57 +21,6 @@ namespace mysql
 {
 namespace detail
 {
-
-inline std::string read_db_config_string(const json_type& json,
-    const char* key, std::string default_value, const std::string& context)
-{
-    auto iter = json.find(key);
-
-    if ( iter == json.end() ) {
-        return default_value;
-    }
-
-    if ( !iter->is_string() ) {
-        throw std::runtime_error(
-            context + " : '" + key + "' must be a string");
-    }
-
-    return iter->get<std::string>();
-}
-
-inline bool read_db_config_bool(const json_type& json,
-    const char* key, bool default_value, const std::string& context)
-{
-    auto iter = json.find(key);
-
-    if ( iter == json.end() ) {
-        return default_value;
-    }
-
-    if ( !iter->is_boolean() ) {
-        throw std::runtime_error(
-            context + " : '" + key + "' must be a boolean");
-    }
-
-    return iter->get<bool>();
-}
-
-inline long long read_db_config_integer(const json_type& json,
-    const char* key, long long default_value, const std::string& context)
-{
-    auto iter = json.find(key);
-
-    if ( iter == json.end() ) {
-        return default_value;
-    }
-
-    if ( !iter->is_number_integer() ) {
-        throw std::runtime_error(
-            context + " : '" + key + "' must be an integer");
-    }
-
-    return iter->get<long long>();
-}
 
 inline connection_pool::connection_pool() :
     config_(),
@@ -86,82 +37,57 @@ inline connection_pool::~connection_pool()
 
 inline void connection_pool::load_config_from_json(const json_type& json)
 {
-    if ( !json.is_object() ) {
-        throw std::runtime_error(
-            "db::connection_pool::load_config_from_json : json is not object");
-    }
+    const std::string context =
+        "db::connection_pool::load_config_from_json";
 
-    auto db_iter = json.find("db");
+    util::require_object(json, context);
 
-    if ( db_iter == json.end() ) {
+    const json_type* db = util::find_object(json, "db", context);
+
+    if ( !db ) {
         config_ = connection_config();
         return;
     }
 
-    if ( !db_iter->is_object() ) {
-        throw std::runtime_error(
-            "db::connection_pool::load_config_from_json : 'db' must be an object");
-    }
+    const json_type* mysql = util::find_object(*db, "mysql", context);
 
-    auto iter = db_iter->find("mysql");
-
-    if ( iter == db_iter->end() ) {
+    if ( !mysql ) {
         config_ = connection_config();
         return;
     }
 
-    if ( !iter->is_object() ) {
-        throw std::runtime_error(
-            "db::connection_pool::load_config_from_json : 'db.mysql' must be an object");
-    }
-
-    std::string context = "db::connection_pool::load_config_from_json";
     connection_config config;
 
-    config.enable = read_db_config_bool(*iter, "enable",
+    config.enable = util::get_bool(*mysql, "enable",
         config.enable, context);
-    config.host = read_db_config_string(*iter, "host",
+    config.host = util::get_string(*mysql, "host",
         config.host, context);
-    config.user = read_db_config_string(*iter, "user",
+    config.user = util::get_string(*mysql, "user",
         config.user, context);
-    config.password = read_db_config_string(*iter, "password",
+    config.password = util::get_string(*mysql, "password",
         config.password, context);
-    config.database = read_db_config_string(*iter, "database",
+    config.database = util::get_string(*mysql, "database",
         config.database, context);
-    config.charset = read_db_config_string(*iter, "charset",
+    config.charset = util::get_string(*mysql, "charset",
         config.charset, context);
-    config.unix_socket = read_db_config_string(*iter, "unix_socket",
+    config.unix_socket = util::get_string(*mysql, "unix_socket",
         config.unix_socket, context);
 
-    long long port = read_db_config_integer(*iter, "port",
-        config.port, context);
-
-    if ( port <= 0 || port > 65535 ) {
-        throw std::runtime_error(
-            context + " : 'port' must be in range 1..65535");
-    }
-
+    const long long port = util::get_integer_in_range(*mysql, "port",
+        config.port, 1, 65535, context);
     config.port = static_cast<unsigned int>(port);
 
-    long long connect_timeout = read_db_config_integer(*iter,
-        "connect_timeout", config.connect_timeout, context);
-
-    if ( connect_timeout <= 0 ) {
-        throw std::runtime_error(
-            context + " : 'connect_timeout' must be positive");
-    }
-
+    const long long connect_timeout = util::get_integer_in_range(*mysql,
+        "connect_timeout", config.connect_timeout, 1,
+        static_cast<long long>(std::numeric_limits<unsigned int>::max()),
+        context);
     config.connect_timeout = static_cast<unsigned int>(connect_timeout);
 
-    long long pool_size = read_db_config_integer(*iter, "pool_size",
-        static_cast<long long>(config.pool_size), context);
-
-    if ( pool_size <= 0 ) {
-        throw std::runtime_error(
-            context + " : 'pool_size' must be positive");
-    }
-
+    const long long pool_size = util::get_integer_in_range(*mysql,
+        "pool_size", static_cast<long long>(config.pool_size), 1,
+        std::numeric_limits<long long>::max(), context);
     config.pool_size = static_cast<std::size_t>(pool_size);
+
     config_ = config;
 }
 

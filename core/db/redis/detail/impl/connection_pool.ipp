@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <condition_variable>
 
+#include "mindstack/core/util/json.hpp"
 #include "mindstack/core/db/redis/detail/error.hpp"
 #include "mindstack/core/db/redis/detail/connection.hpp"
 #include "mindstack/core/db/redis/detail/connection_pool.hpp"
@@ -20,57 +21,6 @@ namespace redis
 {
 namespace detail
 {
-
-inline std::string read_redis_config_string(const json_type& json,
-    const char* key, std::string default_value, const std::string& context)
-{
-    auto iter = json.find(key);
-
-    if ( iter == json.end() ) {
-        return default_value;
-    }
-
-    if ( !iter->is_string() ) {
-        throw std::runtime_error(
-            context + " : '" + key + "' must be a string");
-    }
-
-    return iter->get<std::string>();
-}
-
-inline bool read_redis_config_bool(const json_type& json,
-    const char* key, bool default_value, const std::string& context)
-{
-    auto iter = json.find(key);
-
-    if ( iter == json.end() ) {
-        return default_value;
-    }
-
-    if ( !iter->is_boolean() ) {
-        throw std::runtime_error(
-            context + " : '" + key + "' must be a boolean");
-    }
-
-    return iter->get<bool>();
-}
-
-inline long long read_redis_config_integer(const json_type& json,
-    const char* key, long long default_value, const std::string& context)
-{
-    auto iter = json.find(key);
-
-    if ( iter == json.end() ) {
-        return default_value;
-    }
-
-    if ( !iter->is_number_integer() ) {
-        throw std::runtime_error(
-            context + " : '" + key + "' must be an integer");
-    }
-
-    return iter->get<long long>();
-}
 
 inline connection_pool::connection_pool() :
     config_(),
@@ -87,106 +37,59 @@ inline connection_pool::~connection_pool()
 
 inline void connection_pool::load_config_from_json(const json_type& json)
 {
-    if ( !json.is_object() ) {
-        throw std::runtime_error(
-            "db::redis::connection_pool::load_config_from_json : "
-            "json is not object");
-    }
-
-    auto db_iter = json.find("db");
-
-    if ( db_iter == json.end() ) {
-        config_ = connection_config();
-        return;
-    }
-
-    if ( !db_iter->is_object() ) {
-        throw std::runtime_error(
-            "db::redis::connection_pool::load_config_from_json : "
-            "'db' must be an object");
-    }
-
-    auto iter = db_iter->find("redis");
-
-    if ( iter == db_iter->end() ) {
-        config_ = connection_config();
-        return;
-    }
-
-    if ( !iter->is_object() ) {
-        throw std::runtime_error(
-            "db::redis::connection_pool::load_config_from_json : "
-            "'db.redis' must be an object");
-    }
-
-    std::string context =
+    const std::string context =
         "db::redis::connection_pool::load_config_from_json";
-    connection_config config;
 
-    config.enable = read_redis_config_bool(*iter, "enable",
+    util::require_object(json, context);
+
+    const json_type* db = util::find_object(json, "db", context);
+
+    if ( !db ) {
+        config_ = connection_config();
+        return;
+    }
+
+    const json_type* redis = util::find_object(*db, "redis", context);
+
+    if ( !redis ) {
+        config_ = connection_config();
+        return;
+    }
+
+    connection_config config;
+    const long long uint_max = static_cast<long long>(
+        std::numeric_limits<unsigned int>::max());
+
+    config.enable = util::get_bool(*redis, "enable",
         config.enable, context);
-    config.host = read_redis_config_string(*iter, "host",
+    config.host = util::get_string(*redis, "host",
         config.host, context);
-    config.username = read_redis_config_string(*iter, "username",
+    config.username = util::get_string(*redis, "username",
         config.username, context);
-    config.password = read_redis_config_string(*iter, "password",
+    config.password = util::get_string(*redis, "password",
         config.password, context);
 
-    long long port = read_redis_config_integer(*iter, "port",
-        config.port, context);
-
-    if ( port <= 0 || port > 65535 ) {
-        throw std::runtime_error(
-            context + " : 'port' must be in range 1..65535");
-    }
-
+    const long long port = util::get_integer_in_range(*redis, "port",
+        config.port, 1, 65535, context);
     config.port = static_cast<unsigned int>(port);
 
-    long long database = read_redis_config_integer(*iter, "database",
-        config.database, context);
-
-    if ( database < 0
-            || database > static_cast<long long>(
-                std::numeric_limits<unsigned int>::max()) ) {
-        throw std::runtime_error(
-            context + " : 'database' must be a non-negative integer");
-    }
-
+    const long long database = util::get_integer_in_range(*redis, "database",
+        config.database, 0, uint_max, context);
     config.database = static_cast<unsigned int>(database);
 
-    long long connect_timeout = read_redis_config_integer(*iter,
-        "connect_timeout", config.connect_timeout, context);
-
-    if ( connect_timeout <= 0
-            || connect_timeout > static_cast<long long>(
-                std::numeric_limits<unsigned int>::max()) ) {
-        throw std::runtime_error(
-            context + " : 'connect_timeout' must be positive");
-    }
-
+    const long long connect_timeout = util::get_integer_in_range(*redis,
+        "connect_timeout", config.connect_timeout, 1, uint_max, context);
     config.connect_timeout = static_cast<unsigned int>(connect_timeout);
 
-    long long timeout = read_redis_config_integer(*iter, "timeout",
-        config.timeout, context);
-
-    if ( timeout < 0
-            || timeout > static_cast<long long>(
-                std::numeric_limits<unsigned int>::max()) ) {
-        throw std::runtime_error(
-            context + " : 'timeout' must be a non-negative integer");
-    }
-
+    const long long timeout = util::get_integer_in_range(*redis, "timeout",
+        config.timeout, 0, uint_max, context);
     config.timeout = static_cast<unsigned int>(timeout);
 
-    long long pool_size = read_redis_config_integer(*iter, "pool_size",
-        static_cast<long long>(config.pool_size), context);
-
-    if ( pool_size <= 0 ) {
-        throw std::runtime_error(
-            context + " : 'pool_size' must be positive");
-    }
-
+    const long long pool_size = util::get_integer_in_range(*redis,
+        "pool_size", static_cast<long long>(config.pool_size), 1,
+        std::numeric_limits<long long>::max(), context);
     config.pool_size = static_cast<std::size_t>(pool_size);
+
     config_ = config;
 }
 

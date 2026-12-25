@@ -2,11 +2,13 @@
 #define _MINDSTACK_CORE_WORKER_DETAIL_WORKERS_HPP_
 
 #include <string>
+#include <limits>
 #include <cstddef>
 #include <stdexcept>
 #include <utility>
 
 #include "mindstack/core/json.hpp"
+#include "mindstack/core/util/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/worker/detail/thread_pool.hpp"
 
@@ -28,42 +30,27 @@ public:
 
     void load_config_from_json(const json_type& json)
     {
-        if ( !json.is_object() ) {
-            throw std::runtime_error(
-                "worker::workers::load_config_from_json : json is not object");
-        }
+        const std::string context =
+            "worker::workers::load_config_from_json";
 
-        auto iter = json.find("worker");
+        util::require_object(json, context);
 
-        if ( iter == json.end() ) {
+        const json_type* worker = util::find_object(json, "worker", context);
+
+        if ( !worker ) {
             config_ = json_type::object();
             return;
         }
 
-        if ( !iter->is_object() ) {
-            throw std::runtime_error(
-                "worker::workers::load_config_from_json : 'worker' must be an object");
-        }
+        config_ = *worker;
 
-        config_ = *iter;
-
-        auto num_iter = config_.find("worker_thread_num");
-
-        if ( num_iter == config_.end() ) {
+        if ( !config_.contains("worker_thread_num") ) {
             return;
         }
 
-        if ( !num_iter->is_number_integer() ) {
-            throw std::runtime_error(
-                "worker::workers::load_config_from_json : 'worker_thread_num' must be an integer");
-        }
-
-        int thread_num = num_iter->get<int>();
-
-        if ( thread_num <= 0 ) {
-            throw std::runtime_error(
-                "worker::workers::load_config_from_json : 'worker_thread_num' must be positive");
-        }
+        const long long thread_num = util::require_integer_in_range(
+            config_, "worker_thread_num", 1,
+            std::numeric_limits<int>::max(), context);
 
         thread_pool_.set_thread_num(static_cast<std::size_t>(thread_num));
     }

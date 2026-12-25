@@ -230,14 +230,14 @@ static void test_file()
     CHECK(!read_file(test_path("missing.txt"), unchanged));
     CHECK_EQ(std::string("old"), unchanged);
 
-    CHECK(is_safe_relative_path("a/b"));
-    CHECK(is_safe_relative_path("a/b.txt"));
-    CHECK(is_safe_relative_path("a/..b"));
-    CHECK(!is_safe_relative_path(""));
-    CHECK(!is_safe_relative_path("/abs"));
-    CHECK(!is_safe_relative_path("a/../b"));
-    CHECK(!is_safe_relative_path(".."));
-    CHECK(!is_safe_relative_path("../x"));
+    CHECK(util::is_safe_relative_path("a/b"));
+    CHECK(util::is_safe_relative_path("a/b.txt"));
+    CHECK(util::is_safe_relative_path("a/..b"));
+    CHECK(!util::is_safe_relative_path(""));
+    CHECK(!util::is_safe_relative_path("/abs"));
+    CHECK(!util::is_safe_relative_path("a/../b"));
+    CHECK(!util::is_safe_relative_path(".."));
+    CHECK(!util::is_safe_relative_path("../x"));
 
     CHECK_EQ(std::string("text/html; charset=utf-8"), mime_type("a.html"));
     CHECK_EQ(std::string("text/html; charset=utf-8"), mime_type("a.htm"));

@@ -4,6 +4,7 @@
 #include <list>
 #include <memory>
 #include <string>
+#include <limits>
 #include <cstddef>
 #include <cstdint>
 #include <utility>
@@ -12,6 +13,7 @@
 #include <lcy/asio/asio.hpp>
 
 #include "mindstack/core/json.hpp"
+#include "mindstack/core/util/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/network/detail/network_thread.hpp"
 
@@ -33,51 +35,17 @@ public:
 
     void load_config_from_json(const json_type& json)
     {
-        if ( !json.is_object() ) {
-            throw std::runtime_error(
-                "network_server::network_server::load_config_from_json : json is not object");
-        }
+        const std::string context =
+            "network_server::network_server::load_config_from_json";
 
-        auto iter = json.find("network");
+        util::require_object(json, context);
+        config_ = util::require_object(json, "network", context);
 
-        if ( iter == json.end() ) {
-            throw std::runtime_error(
-                "network_server::network_server::load_config_from_json : missing 'network' object");
-        }
+        net_thread_num_ = static_cast<int>(util::get_integer_in_range(
+            config_, "net_thread_num", 1, 1,
+            std::numeric_limits<int>::max(), context));
 
-        if ( !iter->is_object() ) {
-            throw std::runtime_error(
-                "network_server::network_server::load_config_from_json : 'network' must be an object");
-        }
-
-        config_ = *iter;
-
-        net_thread_num_ = 1;
-
-        auto thread_iter = config_.find("net_thread_num");
-
-        if ( thread_iter != config_.end() ) {
-            if ( !thread_iter->is_number_integer() ) {
-                throw std::runtime_error(
-                    "network_server::network_server::load_config_from_json : 'net_thread_num' must be an integer");
-            }
-
-            int thread_num = thread_iter->get<int>();
-
-            if ( thread_num <= 0 ) {
-                throw std::runtime_error(
-                    "network_server::network_server::load_config_from_json : 'net_thread_num' must be positive");
-            }
-
-            net_thread_num_ = thread_num;
-        }
-
-        if ( config_.find("http") == config_.end() ) {
-            throw std::runtime_error(
-                "network_server::network_server::load_config_from_json : missing 'http' object");
-        }
-
-        parse_object(config_, "http", http_config_);
+        http_config_ = util::require_object(config_, "http", context);
         parse_http_config();
     }
 
@@ -111,59 +79,15 @@ public:
     }
 
 private:
-    void parse_object(const json_type& cfg,
-        const std::string& key, json_type& out) const
-    {
-        auto iter = cfg.find(key);
-
-        if ( iter == cfg.end() ) {
-            out = json_type::object();
-            return;
-        }
-
-        if ( !iter->is_object() ) {
-            throw std::runtime_error(
-                "network_server::network_server::load_config_from_json : '"
-                + key + "' must be an object");
-        }
-
-        out = *iter;
-    }
-
     void parse_http_config()
     {
-        auto ip_iter = http_config_.find("ip");
+        const std::string context =
+            "network_server::network_server::load_config_from_json";
 
-        if ( ip_iter == http_config_.end() ) {
-            throw std::runtime_error(
-                "network_server::network_server::load_config_from_json : missing 'http.ip'");
-        }
-
-        if ( !ip_iter->is_string() ) {
-            throw std::runtime_error(
-                "network_server::network_server::load_config_from_json : 'http.ip' must be a string");
-        }
-
-        std::string ip = ip_iter->get<std::string>();
-
-        auto port_iter = http_config_.find("port");
-
-        if ( port_iter == http_config_.end() ) {
-            throw std::runtime_error(
-                "network_server::network_server::load_config_from_json : missing 'http.port'");
-        }
-
-        if ( !port_iter->is_number_integer() ) {
-            throw std::runtime_error(
-                "network_server::network_server::load_config_from_json : 'http.port' must be an integer");
-        }
-
-        int port = port_iter->get<int>();
-
-        if ( port <= 0 || port > 65535 ) {
-            throw std::runtime_error(
-                "network_server::network_server::load_config_from_json : 'http.port' is out of range");
-        }
+        const std::string ip =
+            util::require_string(http_config_, "ip", context);
+        const long long port = util::require_integer_in_range(
+            http_config_, "port", 1, 65535, context);
 
         http_endpoint_ = lcy::asio::ip::tcp::endpoint(ip,
             static_cast<std::uint16_t>(port));

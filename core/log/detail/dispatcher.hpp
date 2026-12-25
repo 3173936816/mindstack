@@ -12,6 +12,7 @@
 #include <lcy/asio/asio.hpp>
 
 #include "mindstack/core/json.hpp"
+#include "mindstack/core/util/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/util/thread_name.hpp"
 #include "mindstack/core/log/detail/logger.hpp"
@@ -42,24 +43,11 @@ public:
 
     void load_config_from_json(const json_type& json)
     {
-        if ( !json.is_object() ) {
-            throw std::runtime_error(
-                "log::dispatcher::load_config_from_json : json is not object");
-        }
+        const std::string context =
+            "log::dispatcher::load_config_from_json";
 
-        auto iter = json.find("log");
-
-        if ( iter == json.end() ) {
-            throw std::runtime_error(
-                "log::dispatcher::load_config_from_json : missing 'log' object");
-        }
-
-        if ( !iter->is_object() ) {
-            throw std::runtime_error(
-                "log::dispatcher::load_config_from_json : 'log' must be an object");
-        }
-
-        config_ = *iter;
+        util::require_object(json, context);
+        config_ = util::require_object(json, "log", context);
 
         parse_flush_interval(config_);
 
@@ -158,9 +146,6 @@ private:
         std::string,
         sink_base::sptr_type
     > sink_registry_type;
-
-    inline std::string require_string(const json_type& cfg,
-        const std::string& key, const std::string& context) const;
 
     inline formatter::sptr_type resolve_formatter(const json_type& cfg,
         const formatter_registry_type& formatters,

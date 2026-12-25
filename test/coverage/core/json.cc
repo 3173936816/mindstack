@@ -5,6 +5,7 @@
 #include <unistd.h>
 
 #include "mindstack/core/json.hpp"
+#include "mindstack/core/util/json.hpp"
 
 using mindstack::json_type;
 
@@ -77,7 +78,7 @@ static void test_merge_json()
     json_type src = json_type::parse(
         R"({"a":{"d":2},"c":3,"arr":[3],"e":4})");
 
-    mindstack::merge_json(dst, src);
+    mindstack::util::merge_json(dst, src);
 
     CHECK_EQ(1, dst["a"]["b"].get<int>());
     CHECK_EQ(2, dst["a"]["d"].get<int>());
@@ -87,18 +88,18 @@ static void test_merge_json()
     CHECK_EQ(3, dst["arr"][0].get<int>());
 
     json_type replaced = json_type::parse(R"({"a":1})");
-    mindstack::merge_json(replaced, json_type::array({1, 2}));
+    mindstack::util::merge_json(replaced, json_type::array({1, 2}));
     CHECK(replaced.is_array());
     CHECK_EQ(static_cast<std::size_t>(2), replaced.size());
 
     json_type replaced_dst = json_type::array({1});
-    mindstack::merge_json(
+    mindstack::util::merge_json(
         replaced_dst, json_type::parse(R"({"x":1})"));
     CHECK(replaced_dst.is_object());
     CHECK_EQ(1, replaced_dst["x"].get<int>());
 
     json_type untouched = json_type::parse(R"({"k":"v"})");
-    mindstack::merge_json(untouched, json_type::object());
+    mindstack::util::merge_json(untouched, json_type::object());
     CHECK_EQ(std::string("v"), untouched["k"].get<std::string>());
 }
 
@@ -112,12 +113,12 @@ static void test_load_json_file()
     }
 
     json_type parsed;
-    CHECK(mindstack::load_json_file(path, parsed));
+    CHECK(mindstack::util::load_json_file(path, parsed));
     CHECK_EQ(42, parsed["x"].get<int>());
     CHECK_EQ(std::string("value"), parsed["name"].get<std::string>());
 
     json_type missing;
-    CHECK(!mindstack::load_json_file(
+    CHECK(!mindstack::util::load_json_file(
         test_path("does_not_exist.json"), missing));
 
     {
@@ -125,7 +126,7 @@ static void test_load_json_file()
     }
 
     json_type empty;
-    CHECK(!mindstack::load_json_file(test_path("empty.json"), empty));
+    CHECK(!mindstack::util::load_json_file(test_path("empty.json"), empty));
 
     {
         std::ofstream out(test_path("blank.json").c_str());
@@ -133,7 +134,7 @@ static void test_load_json_file()
     }
 
     json_type blank;
-    CHECK(!mindstack::load_json_file(test_path("blank.json"), blank));
+    CHECK(!mindstack::util::load_json_file(test_path("blank.json"), blank));
 
     std::remove(path.c_str());
     std::remove(test_path("empty.json").c_str());
@@ -144,33 +145,33 @@ static void test_json_cast()
 {
     json_type out = json_type::parse("1");
 
-    CHECK(mindstack::json_cast(R"({"a":1})", out));
+    CHECK(mindstack::util::json_cast(R"({"a":1})", out));
     CHECK(out.is_object());
     CHECK_EQ(1, out["a"].get<int>());
 
-    CHECK(mindstack::json_cast("[1,2,3]", out));
+    CHECK(mindstack::util::json_cast("[1,2,3]", out));
     CHECK(out.is_array());
     CHECK_EQ(static_cast<std::size_t>(3), out.size());
 
-    CHECK(mindstack::json_cast(R"("text")", out));
+    CHECK(mindstack::util::json_cast(R"("text")", out));
     CHECK_EQ(std::string("text"), out.get<std::string>());
 
-    CHECK(mindstack::json_cast("42", out));
+    CHECK(mindstack::util::json_cast("42", out));
     CHECK_EQ(42, out.get<int>());
 
-    CHECK(mindstack::json_cast("true", out));
+    CHECK(mindstack::util::json_cast("true", out));
     CHECK_EQ(true, out.get<bool>());
 
-    CHECK(!mindstack::json_cast("{", out));
+    CHECK(!mindstack::util::json_cast("{", out));
     CHECK(out.is_null());
 
-    CHECK(!mindstack::json_cast("", out));
+    CHECK(!mindstack::util::json_cast("", out));
     CHECK(out.is_null());
 
-    CHECK(!mindstack::json_cast("{}{}", out));
+    CHECK(!mindstack::util::json_cast("{}{}", out));
     CHECK(out.is_null());
 
-    CHECK(!mindstack::json_cast("not json", out));
+    CHECK(!mindstack::util::json_cast("not json", out));
     CHECK(out.is_null());
 }
 

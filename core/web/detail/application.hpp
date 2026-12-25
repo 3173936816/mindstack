@@ -9,6 +9,7 @@
 #include <stdexcept>
 
 #include "mindstack/core/json.hpp"
+#include "mindstack/core/util/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/web/detail/file.hpp"
 #include "mindstack/core/web/detail/router.hpp"
@@ -32,24 +33,11 @@ private:
 public:
     void load_config_from_json(const json_type& json)
     {
-        if ( !json.is_object() ) {
-            throw std::runtime_error(
-                "web::application::load_config_from_json : json is not object");
-        }
+        const std::string context =
+            "web::application::load_config_from_json";
 
-        auto iter = json.find("web");
-
-        if ( iter == json.end() ) {
-            throw std::runtime_error(
-                "web::application::load_config_from_json : missing 'web' object");
-        }
-
-        if ( !iter->is_object() ) {
-            throw std::runtime_error(
-                "web::application::load_config_from_json : 'web' must be an object");
-        }
-
-        config_ = *iter;
+        util::require_object(json, context);
+        config_ = util::require_object(json, "web", context);
     }
 
     const json_type& get_config() const

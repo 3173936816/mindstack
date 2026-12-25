@@ -6,6 +6,7 @@
 #include <iterator>
 
 #include "mindstack/core/json.hpp"
+#include "mindstack/core/util/path.hpp"
 #include "mindstack/core/util/string.hpp"
 #include "mindstack/core/web/detail/url.hpp"
 #include "mindstack/core/web/detail/context.hpp"
@@ -28,31 +29,6 @@ inline bool read_file(const std::string& path, std::string& out)
     out.assign(
         ( std::istreambuf_iterator<char>(stream) ),
         std::istreambuf_iterator<char>());
-
-    return true;
-}
-
-inline bool is_safe_relative_path(const std::string& path)
-{
-    if ( path.empty() || path[0] == '/' ) {
-        return false;
-    }
-
-    std::size_t begin = 0;
-
-    while ( begin <= path.size() ) {
-        std::size_t end = path.find('/', begin);
-
-        if ( end == std::string::npos ) {
-            end = path.size();
-        }
-
-        if ( path.substr(begin, end - begin) == ".." ) {
-            return false;
-        }
-
-        begin = end + 1;
-    }
 
     return true;
 }
@@ -145,7 +121,7 @@ inline bool resolve_static_file(const json_type& config,
         relative += "index.html";
     }
 
-    if ( !is_safe_relative_path(relative) ) {
+    if ( !util::is_safe_relative_path(relative) ) {
         return false;
     }
 

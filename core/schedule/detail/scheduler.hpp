@@ -8,6 +8,7 @@
 #include <functional>
 
 #include "mindstack/core/json.hpp"
+#include "mindstack/core/util/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/util/thread_name.hpp"
 #include "mindstack/core/schedule/detail/timer_scheduler.hpp"
@@ -32,34 +33,27 @@ private:
 public:
     void load_config_from_json(const json_type& json)
     {
-        if ( !json.is_object() ) {
-            throw std::runtime_error(
-                "schedule::scheduler::load_config_from_json : json is not object");
-        }
+        const std::string context =
+            "schedule::scheduler::load_config_from_json";
 
-        auto iter = json.find("schedule");
+        util::require_object(json, context);
 
-        if ( iter == json.end() ) {
+        const json_type* schedule =
+            util::find_object(json, "schedule", context);
+
+        if ( !schedule ) {
             config_ = json_type::object();
             enabled_ = false;
             return;
         }
 
-        if ( !iter->is_object() ) {
-            throw std::runtime_error(
-                "schedule::scheduler::load_config_from_json : 'schedule' must be an object");
-        }
-
-        config_ = *iter;
+        config_ = *schedule;
 
         auto enable_iter = config_.find("enable");
 
-        if ( enable_iter == config_.end() || !enable_iter->is_boolean() ) {
-            enabled_ = false;
-            return;
-        }
-
-        enabled_ = enable_iter->get<bool>();
+        enabled_ = enable_iter != config_.end()
+            && enable_iter->is_boolean()
+            && enable_iter->get<bool>();
     }
 
     const json_type& get_config() const

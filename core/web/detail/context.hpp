@@ -13,6 +13,7 @@
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/http.hpp"
 #include "mindstack/core/noncopyable.hpp"
+#include "mindstack/core/util/json.hpp"
 #include "mindstack/core/util/string.hpp"
 #include "mindstack/core/web/detail/url.hpp"
 #include "mindstack/core/web/detail/cookie.hpp"
@@ -178,7 +179,7 @@ public:
             return body_;
         }
 
-        if ( !json_cast(raw, body_) || !body_.is_object() ) {
+        if ( !util::json_cast(raw, body_) || !body_.is_object() ) {
             body_ = json_type::object();
         }
 
