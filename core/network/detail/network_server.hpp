@@ -35,7 +35,7 @@ public:
 
     void load_config_from_json(const json_type& json)
     {
-        const std::string context =
+        std::string context =
             "network_server::network_server::load_config_from_json";
 
         util::require_object(json, context);
@@ -81,12 +81,12 @@ public:
 private:
     void parse_http_config()
     {
-        const std::string context =
+        std::string context =
             "network_server::network_server::load_config_from_json";
 
-        const std::string ip =
+        std::string ip =
             util::require_string(http_config_, "ip", context);
-        const long long port = util::require_integer_in_range(
+        long long port = util::require_integer_in_range(
             http_config_, "port", 1, 65535, context);
 
         http_endpoint_ = lcy::asio::ip::tcp::endpoint(ip,

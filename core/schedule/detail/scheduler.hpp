@@ -33,7 +33,7 @@ private:
 public:
     void load_config_from_json(const json_type& json)
     {
-        const std::string context =
+        std::string context =
             "schedule::scheduler::load_config_from_json";
 
         util::require_object(json, context);

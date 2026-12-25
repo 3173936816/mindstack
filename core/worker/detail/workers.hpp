@@ -30,7 +30,7 @@ public:
 
     void load_config_from_json(const json_type& json)
     {
-        const std::string context =
+        std::string context =
             "worker::workers::load_config_from_json";
 
         util::require_object(json, context);
@@ -48,7 +48,7 @@ public:
             return;
         }
 
-        const long long thread_num = util::require_integer_in_range(
+        long long thread_num = util::require_integer_in_range(
             config_, "worker_thread_num", 1,
             std::numeric_limits<int>::max(), context);
 

@@ -105,7 +105,7 @@ inline std::string executable_dir()
 inline std::string find_project_root(const std::string& cwd,
     const std::string& exe_dir)
 {
-    const std::string config_path = "/config/config.default.json";
+    std::string config_path = "/config/config.default.json";
 
     if ( !cwd.empty() && is_readable(cwd + config_path) ) {
         return cwd;

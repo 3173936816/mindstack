@@ -98,8 +98,10 @@ private:
 
 private:
     MYSQL_STMT* stmt_;
+
     std::string sql_;
     std::list<param> params_;
+
     bool executed_;
 };
 

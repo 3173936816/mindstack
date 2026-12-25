@@ -264,7 +264,7 @@ inline long long require_integer_in_range(const json_type& cfg,
     const std::string& key, long long min_value, long long max_value,
     const std::string& context)
 {
-    const long long value = require_integer(cfg, key, context);
+    long long value = require_integer(cfg, key, context);
 
     check_integer_range(value, key, min_value, max_value, context);
     return value;
@@ -275,7 +275,7 @@ inline long long get_integer_in_range(const json_type& cfg,
     long long min_value, long long max_value,
     const std::string& context)
 {
-    const long long value = get_integer(cfg, key, default_value, context);
+    long long value = get_integer(cfg, key, default_value, context);
 
     check_integer_range(value, key, min_value, max_value, context);
     return value;

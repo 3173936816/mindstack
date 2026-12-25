@@ -44,8 +44,8 @@ inline std::string config_file(const std::string& env)
 int main()
 {
     // locate project root and change work dir
-    const std::string cwd = mindstack::util::current_work_dir();
-    const std::string work_dir = mindstack::util::find_project_root(
+    std::string cwd = mindstack::util::current_work_dir();
+    std::string work_dir = mindstack::util::find_project_root(
         cwd, mindstack::util::executable_dir());
 
     if ( work_dir.empty() ) {

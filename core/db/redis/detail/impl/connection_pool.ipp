@@ -37,7 +37,7 @@ inline connection_pool::~connection_pool()
 
 inline void connection_pool::load_config_from_json(const json_type& json)
 {
-    const std::string context =
+    std::string context =
         "db::redis::connection_pool::load_config_from_json";
 
     util::require_object(json, context);
@@ -57,7 +57,7 @@ inline void connection_pool::load_config_from_json(const json_type& json)
     }
 
     connection_config config;
-    const long long uint_max = static_cast<long long>(
+    long long uint_max = static_cast<long long>(
         std::numeric_limits<unsigned int>::max());
 
     config.enable = util::get_bool(*redis, "enable",
@@ -69,23 +69,23 @@ inline void connection_pool::load_config_from_json(const json_type& json)
     config.password = util::get_string(*redis, "password",
         config.password, context);
 
-    const long long port = util::get_integer_in_range(*redis, "port",
+    long long port = util::get_integer_in_range(*redis, "port",
         config.port, 1, 65535, context);
     config.port = static_cast<unsigned int>(port);
 
-    const long long database = util::get_integer_in_range(*redis, "database",
+    long long database = util::get_integer_in_range(*redis, "database",
         config.database, 0, uint_max, context);
     config.database = static_cast<unsigned int>(database);
 
-    const long long connect_timeout = util::get_integer_in_range(*redis,
+    long long connect_timeout = util::get_integer_in_range(*redis,
         "connect_timeout", config.connect_timeout, 1, uint_max, context);
     config.connect_timeout = static_cast<unsigned int>(connect_timeout);
 
-    const long long timeout = util::get_integer_in_range(*redis, "timeout",
+    long long timeout = util::get_integer_in_range(*redis, "timeout",
         config.timeout, 0, uint_max, context);
     config.timeout = static_cast<unsigned int>(timeout);
 
-    const long long pool_size = util::get_integer_in_range(*redis,
+    long long pool_size = util::get_integer_in_range(*redis,
         "pool_size", static_cast<long long>(config.pool_size), 1,
         std::numeric_limits<long long>::max(), context);
     config.pool_size = static_cast<std::size_t>(pool_size);
@@ -100,33 +100,33 @@ inline const connection_config& connection_pool::get_config() const
 
 inline void connection_pool::start()
 {
-    if ( !config_.enable ) {
+    if ( !config_.enable || started_ ) {
         return;
     }
 
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-
-        if ( started_ ) {
-            return;
-        }
-
-        started_ = true;
-    }
-
-    std::list<std::shared_ptr<connection>> warmup;
+    std::list<connection*> warmup;
+    connection* conn = 0;
 
     try {
         for ( std::size_t i = 0; i < config_.pool_size; ++i ) {
-            warmup.push_back(acquire());
+            conn = new connection();
+            conn->connect(config_);
+            warmup.push_back(conn);
+            conn = 0;
         }
     } catch ( ... ) {
-        warmup.clear();
-        stop();
+        delete conn;
+
+        for ( auto iter = warmup.begin(); iter != warmup.end(); ++iter ) {
+            delete *iter;
+        }
+
         throw;
     }
 
-    warmup.clear();
+    total_ += warmup.size();
+    idle_.splice(idle_.end(), warmup);
+    started_ = true;
 }
 
 inline std::shared_ptr<connection> connection_pool::acquire()
@@ -192,18 +192,15 @@ inline std::shared_ptr<connection> connection_pool::acquire()
 
 inline void connection_pool::stop()
 {
+    started_ = false;
+
     std::list<connection*> idle_to_close;
+    idle_to_close.swap(idle_);
 
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        started_ = false;
-        idle_to_close.swap(idle_);
-
-        if ( total_ >= idle_to_close.size() ) {
-            total_ -= idle_to_close.size();
-        } else {
-            total_ = 0;
-        }
+    if ( total_ >= idle_to_close.size() ) {
+        total_ -= idle_to_close.size();
+    } else {
+        total_ = 0;
     }
 
     condition_.notify_all();
