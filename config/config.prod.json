@@ -1,0 +1,23 @@
+{
+    "log": {
+        "loggers": {
+            "root": {
+                "level": "info",
+                "sinks": ["file"]
+            },
+            "access": {
+                "level": "info",
+                "sinks": ["file"]
+            },
+            "business": {
+                "level": "info",
+                "sinks": ["file"]
+            }
+        },
+        "flush_interval": 3000
+    },
+
+    "schedule": {
+        "enable": true
+    }
+}

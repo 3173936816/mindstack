@@ -1,0 +1,63 @@
+#ifndef _MINDSTACK_CORE_LOG_DETAIL_WRITER_HPP_
+#define _MINDSTACK_CORE_LOG_DETAIL_WRITER_HPP_
+
+#include <memory>
+#include <string>
+#include <cstddef>
+#include <ostream>
+#include <utility>
+
+#include "mindstack/core/noncopyable.hpp"
+#include "mindstack/core/log/detail/event.hpp"
+#include "mindstack/core/log/detail/dispatcher.hpp"
+
+namespace mindstack
+{
+namespace core
+{
+namespace log
+{
+namespace detail
+{
+
+class writer :
+    private noncopyable
+{
+public:
+    writer(std::string logger_name,
+        level lv, const char* file, std::size_t file_line)
+    {
+        lsptr_ = fetch_dispatcher().get_logger(logger_name);
+
+        if ( lsptr_ && lsptr_->should_log(lv) ) {
+            esptr_ = std::make_shared<event>(lv, file, file_line, std::move(logger_name));
+        }
+    }
+
+    ~writer()
+    {
+        if ( lsptr_ && esptr_ ) {
+            fetch_dispatcher().log(lsptr_, esptr_);
+        }
+    }
+
+    template <typename T>
+    writer& operator<<(const T& value)
+    {
+        if ( esptr_ ) {
+            esptr_->get_oss() << value;
+        }
+        return *this;
+    }
+
+private:
+    event::sptr_type esptr_;
+    logger::sptr_type lsptr_;
+};
+
+}   // namespace detail
+}   // namespace log
+}   // namespace core
+}   // namespace mindstack
+
+#endif  // _MINDSTACK_CORE_LOG_DETAIL_WRITER_HPP_

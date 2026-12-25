@@ -1,0 +1,26 @@
+{
+    "log": {
+        "loggers": {
+            "root": {
+                "level": "debug",
+                "sinks": ["console", "file"]
+            },
+            "access": {
+                "level": "debug",
+                "sinks": ["console", "file"]
+            },
+            "business": {
+                "level": "debug",
+                "sinks": ["console", "file"]
+            }
+        }
+    },
+
+    "worker": {
+        "worker_thread_num": 1
+    },
+
+    "network": {
+        "net_thread_num": 1
+    }
+}
