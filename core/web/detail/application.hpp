@@ -17,8 +17,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace web
 {
 namespace detail
@@ -167,7 +165,6 @@ inline application& fetch_app()
 
 }   // namespace detail
 }   // namespace web
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP_

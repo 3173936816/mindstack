@@ -14,8 +14,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace redis
@@ -79,7 +77,6 @@ private:
 }   // namespace detail
 }   // namespace redis
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack
 
 #include "mindstack/core/db/redis/detail/impl/connection.ipp"

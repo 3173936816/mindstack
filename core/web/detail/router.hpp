@@ -10,15 +10,13 @@
 #include <functional>
 #include <unordered_map>
 
-#include "mindstack/core/types.hpp"
+#include "mindstack/core/http.hpp"
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/web/detail/context.hpp"
 #include "mindstack/core/web/detail/component.hpp"
 #include "mindstack/core/web/detail/route_pattern.hpp"
 
 namespace mindstack
-{
-namespace core
 {
 namespace web
 {
@@ -185,7 +183,6 @@ private:
 
 }   // namespace detail
 }   // namespace web
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_WEB_DETAIL_ROUTER_HPP_

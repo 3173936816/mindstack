@@ -13,8 +13,8 @@ namespace app
 MINDSTACK_WEB_DEFINE_CONTROLLER(home_controller)
 {
 public:
-    typedef ::mindstack::core::json_type json_type;
-    typedef ::mindstack::core::status_type status_type;
+    typedef ::mindstack::json_type json_type;
+    typedef ::mindstack::status_type status_type;
 
 public:
     MINDSTACK_WEB_DEFINE_HANDLER(index)
@@ -22,7 +22,7 @@ public:
         json_type data = json_type::object();
         data["name"] = "MindStack";
         data["subtitle"] = "it works.";
-        data["version"] = ::mindstack::core::version();
+        data["version"] = ::mindstack::version();
 
         ctx.render("home.tpl", data);
     }

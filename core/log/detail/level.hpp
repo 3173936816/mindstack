@@ -5,8 +5,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace log
 {
 namespace detail
@@ -58,7 +56,6 @@ inline bool level_from_string(const std::string& s, level& outlv)
 
 }   // namespace detail
 }   // namespace log
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_LOG_DETAIL_LEVEL_HPP_

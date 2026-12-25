@@ -5,12 +5,10 @@
 #include <string>
 #include <utility>
 
-#include "mindstack/core/types.hpp"
+#include "mindstack/core/http.hpp"
 #include "mindstack/core/noncopyable.hpp"
 
 namespace mindstack
-{
-namespace core
 {
 namespace network
 {
@@ -45,7 +43,6 @@ inline http_client::sptr_type create_http_client(std::string base_url)
 
 }   // namespace detail
 }   // namespace network
-}   // namespace core
 }   // namespace mindstack
 
 #include "mindstack/core/network/detail/impl/http_client.ipp"

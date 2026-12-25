@@ -10,8 +10,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace network
 {
 namespace detail
@@ -98,5 +96,4 @@ void http_connection::on_write_func(std::shared_ptr<response_type> response,
 
 }   // namespace detail
 }   // namespace network
-}   // namespace core
 }   // namespace mindstack

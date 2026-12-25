@@ -7,8 +7,8 @@
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/db/mysql/mysql.hpp"
 
-using namespace mindstack::core;
-using namespace mindstack::core::db::mysql;
+using namespace mindstack;
+using namespace mindstack::db::mysql;
 
 static int g_checks = 0;
 static int g_failures = 0;

@@ -14,8 +14,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace schedule
 {
 namespace detail
@@ -83,7 +81,7 @@ public:
     {
         if ( enabled_ ) {
             thread_ = std::thread([this](){
-                ::mindstack::core::util::set_thread_name("schedule");
+                ::mindstack::util::set_thread_name("schedule");
                 schedule();
             });
         }
@@ -127,7 +125,6 @@ inline scheduler& fetch_scheduler()
 
 }   // namespace detail
 }   // namespace schedule
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_SCHEDULE_DETAIL_SCHEDULER_HPP_

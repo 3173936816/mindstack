@@ -20,7 +20,7 @@
 #include "mindstack/core/log/detail/console_sink.hpp"
 #include "mindstack/core/log/detail/rotating_file_sink.hpp"
 
-using namespace mindstack::core::log::detail;
+using namespace mindstack::log::detail;
 
 // ---------------------------------------------------------------------------
 // Minimal test harness
@@ -724,8 +724,8 @@ static std::string config_test_path(const std::string& name)
 static bool load_config_throws(const std::string& text, std::string& message)
 {
     try {
-        mindstack::core::json_type cfg =
-            mindstack::core::json_type::parse(text);
+        mindstack::json_type cfg =
+            mindstack::json_type::parse(text);
         fetch_dispatcher().load_config_from_json(cfg);
     } catch ( const std::runtime_error& e ) {
         message = e.what();
@@ -773,8 +773,8 @@ static void test_dispatcher_config()
         "    }\n"
         "}\n";
 
-    mindstack::core::json_type config =
-        mindstack::core::json_type::parse(config_text);
+    mindstack::json_type config =
+        mindstack::json_type::parse(config_text);
 
     dispatcher& disp = fetch_dispatcher();
     disp.load_config_from_json(config);
@@ -851,7 +851,7 @@ static void test_dispatcher_config()
         "{\"log\": {\"loggers\": {}, \"flush_interval\": -1}}", message));
 
     CHECK_THROW(fetch_dispatcher().load_config_from_json(
-        mindstack::core::json_type()), std::runtime_error);
+        mindstack::json_type()), std::runtime_error);
 
     ::remove(log_file.c_str());
     ::rmdir(config_test_dir().c_str());
@@ -901,7 +901,7 @@ static void test_flush_timer()
 
     dispatcher& disp = fetch_dispatcher();
     disp.load_config_from_json(
-        mindstack::core::json_type::parse(config_text));
+        mindstack::json_type::parse(config_text));
 
     disp.start();
 

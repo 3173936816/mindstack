@@ -20,8 +20,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace log
 {
 namespace detail
@@ -105,7 +103,7 @@ public:
     void start()
     {
         thread_ = std::thread([this](){
-            ::mindstack::core::util::set_thread_name("log");
+            ::mindstack::util::set_thread_name("log");
             arm_flush_timer();
 
             log_writer_.run();
@@ -207,7 +205,6 @@ inline dispatcher& fetch_dispatcher()
 
 }   // namespace detail
 }   // namespace log
-}   // namespace core
 }   // namespace mindstack
 
 #include "mindstack/core/log/detail/impl/dispatcher.ipp"

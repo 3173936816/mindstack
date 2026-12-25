@@ -6,12 +6,11 @@
 #include <iterator>
 
 #include "mindstack/core/json.hpp"
+#include "mindstack/core/util/string.hpp"
 #include "mindstack/core/web/detail/url.hpp"
 #include "mindstack/core/web/detail/context.hpp"
 
 namespace mindstack
-{
-namespace core
 {
 namespace web
 {
@@ -66,7 +65,7 @@ inline std::string mime_type(const std::string& path)
         return "application/octet-stream";
     }
 
-    std::string ext = lowercase(path.substr(dot + 1));
+    std::string ext = util::lowercase(path.substr(dot + 1));
 
     if ( ext == "html" || ext == "htm" ) {
         return "text/html; charset=utf-8";
@@ -194,7 +193,6 @@ inline void write_not_found_page(context& ctx, const json_type& config)
 
 }   // namespace detail
 }   // namespace web
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_WEB_DETAIL_FILE_HPP_

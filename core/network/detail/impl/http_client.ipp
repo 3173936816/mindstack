@@ -8,10 +8,9 @@
 #include <curl/curl.h>
 
 #include "mindstack/core/log/log.hpp"
+#include "mindstack/core/util/string.hpp"
 
 namespace mindstack
-{
-namespace core
 {
 namespace network
 {
@@ -30,43 +29,6 @@ inline void http_client_init()
         return true;
     }();
     (void)initialized;
-}
-
-inline std::string http_client_trim(const std::string& value)
-{
-    std::size_t begin = 0;
-
-    while ( begin < value.size()
-            && ( value[begin] == ' ' || value[begin] == '\t' ) ) {
-        ++begin;
-    }
-
-    std::size_t end = value.size();
-
-    while ( end > begin
-            && ( value[end - 1] == ' ' || value[end - 1] == '\t'
-                || value[end - 1] == '\r' || value[end - 1] == '\n' ) ) {
-        --end;
-    }
-
-    return value.substr(begin, end - begin);
-}
-
-inline bool http_client_equals_ignore_case(const std::string& left,
-    const std::string& right)
-{
-    if ( left.size() != right.size() ) {
-        return false;
-    }
-
-    for ( std::size_t i = 0; i < left.size(); ++i ) {
-        if ( std::tolower(static_cast<unsigned char>(left[i]))
-                != std::tolower(static_cast<unsigned char>(right[i])) ) {
-            return false;
-        }
-    }
-
-    return true;
 }
 
 inline std::size_t http_client_on_header(char* data,
@@ -128,7 +90,7 @@ inline std::size_t http_client_on_header(char* data,
 
     if ( colon != std::string::npos ) {
         response.set_field(line.substr(0, colon),
-            http_client_trim(line.substr(colon + 1)));
+            util::trim(line.substr(colon + 1)));
     }
 
     return length;
@@ -209,8 +171,8 @@ inline bool http_client::call(const request_type& request,
     struct curl_slist* headers = curl_slist_append(0, "Expect:");
 
     for ( auto iter = request.field_begin(); iter != request.field_end(); ++iter ) {
-        if ( http_client_equals_ignore_case(iter->first, "Content-Length")
-                || http_client_equals_ignore_case(iter->first, "Transfer-Encoding") ) {
+        if ( util::equals_ignore_case(iter->first, "Content-Length")
+                || util::equals_ignore_case(iter->first, "Transfer-Encoding") ) {
             continue;
         }
 
@@ -269,5 +231,4 @@ inline bool http_client::call(const request_type& request,
 
 }   // namespace detail
 }   // namespace network
-}   // namespace core
 }   // namespace mindstack

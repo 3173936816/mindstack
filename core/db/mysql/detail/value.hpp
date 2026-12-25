@@ -8,8 +8,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace mysql
@@ -182,7 +180,6 @@ private:
 }   // namespace detail
 }   // namespace mysql
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_DB_MYSQL_DETAIL_VALUE_HPP_

@@ -13,8 +13,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace mysql
@@ -203,7 +201,7 @@ inline void connection_pool::start()
     warmup.clear();
 }
 
-inline std::shared_ptr<connection> connection_pool::acquire()
+inline connection::sptr_type connection_pool::acquire()
 {
     std::unique_lock<std::mutex> lock(mutex_);
 
@@ -325,5 +323,4 @@ inline void connection_deleter::operator()(connection* conn) const
 }   // namespace detail
 }   // namespace mysql
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack

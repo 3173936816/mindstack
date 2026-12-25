@@ -13,9 +13,9 @@
 #include "mindstack/core/worker/worker.hpp"
 #include "mindstack/core/network/network.hpp"
 
-using namespace mindstack::core;
-using namespace mindstack::core::web;
-using namespace mindstack::core::network;
+using namespace mindstack;
+using namespace mindstack::web;
+using namespace mindstack::network;
 
 static int g_checks = 0;
 static int g_failures = 0;

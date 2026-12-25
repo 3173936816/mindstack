@@ -8,8 +8,8 @@
 #include "mindstack/core/worker/worker.hpp"
 #include "mindstack/core/schedule/schedule.hpp"
 
-using namespace mindstack::core;
-using namespace mindstack::core::schedule::detail;
+using namespace mindstack;
+using namespace mindstack::schedule::detail;
 
 static int g_checks = 0;
 static int g_failures = 0;

@@ -18,8 +18,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace schedule
 {
 namespace detail
@@ -187,7 +185,6 @@ private:
 
 }   // namespace detail
 }   // namespace schedule
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_SCHEDULE_DETAIL_TIMER_SCHEDULER_HPP_

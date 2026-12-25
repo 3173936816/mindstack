@@ -11,8 +11,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace web
 {
 namespace detail
@@ -38,7 +36,6 @@ using helper_base = object_registry_base<Helper>;
 
 }   // namespace detail
 }   // namespace web
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_WEB_DETAIL_COMPONENT_HPP_

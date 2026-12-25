@@ -9,8 +9,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 
 typedef nlohmann::json json_type;
 
@@ -63,7 +61,6 @@ inline bool json_cast(const std::string& str, json_type& out)
     return true;
 }
 
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_JSON_HPP_

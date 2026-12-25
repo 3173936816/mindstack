@@ -13,8 +13,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace network
 {
 namespace detail
@@ -101,7 +99,6 @@ private:
 
 }   // namespace detail
 }   // namespace network
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_NETWORK_DETAIL_HTTP_SERVER_HPP_

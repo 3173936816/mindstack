@@ -10,8 +10,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace log
 {
 namespace detail
@@ -261,5 +259,4 @@ void dispatcher::parse_loggers(const json_type& log,
 
 }   // namespace detail
 }   // namespace log
-}   // namespace core
 }   // namespace mindstack

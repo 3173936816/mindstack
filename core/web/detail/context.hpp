@@ -11,15 +11,15 @@
 #include <nlohmann/json-schema.hpp>
 
 #include "mindstack/core/json.hpp"
-#include "mindstack/core/types.hpp"
+#include "mindstack/core/http.hpp"
 #include "mindstack/core/noncopyable.hpp"
+#include "mindstack/core/util/string.hpp"
 #include "mindstack/core/web/detail/url.hpp"
+#include "mindstack/core/web/detail/cookie.hpp"
 #include "mindstack/core/web/detail/template_render.hpp"
 #include "mindstack/core/web/detail/validation_error_handler.hpp"
 
 namespace mindstack
-{
-namespace core
 {
 namespace web
 {
@@ -32,7 +32,8 @@ class context :
 public:
     context(request_type& request, response_type& response) :
         request_(request), response_(response),
-        body_(json_type::object()), body_parsed_(false)
+        body_(json_type::object()), body_parsed_(false),
+        cookies_(json_type::object()), cookies_parsed_(false)
     {
         response_.set_version(request_.get_version());
 
@@ -109,6 +110,35 @@ public:
         return params_;
     }
 
+    const json_type& get_cookies() const
+    {
+        if ( cookies_parsed_ ) {
+            return cookies_;
+        }
+
+        cookies_parsed_ = true;
+
+        auto iter = request_.get_field("Cookie");
+
+        if ( iter != request_.field_end() ) {
+            parse_cookies(iter->second, cookies_);
+        }
+
+        return cookies_;
+    }
+
+    std::string get_cookie(const std::string& name) const
+    {
+        const json_type& cookies = get_cookies();
+        auto iter = cookies.find(name);
+
+        if ( iter == cookies.end() || !iter->is_string() ) {
+            return std::string();
+        }
+
+        return iter->get<std::string>();
+    }
+
     json_type& get_extend()
     {
         return extend_;
@@ -139,10 +169,10 @@ public:
         auto iter = request_.get_field("Content-Type");
 
         if ( iter != request_.field_end() ) {
-            content_type = lowercase(iter->second);
+            content_type = util::lowercase(iter->second);
         }
 
-        if ( starts_with(content_type,
+        if ( util::starts_with(content_type,
                 "application/x-www-form-urlencoded") ) {
             parse_form_encoded(raw, body_);
             return body_;
@@ -230,11 +260,12 @@ private:
 
     mutable json_type body_;
     mutable bool body_parsed_;
+    mutable json_type cookies_;
+    mutable bool cookies_parsed_;
 };
 
 }   // namespace detail
 }   // namespace web
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_WEB_DETAIL_CONTEXT_HPP_

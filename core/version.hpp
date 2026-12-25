@@ -9,8 +9,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 
 inline int version_major()
 {
@@ -32,7 +30,6 @@ inline const char* version()
     return MINDSTACK_VERSION_STRING;
 }
 
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_VERSION_HPP_

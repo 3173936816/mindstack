@@ -14,8 +14,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace redis
@@ -293,5 +291,4 @@ inline void connection::check_error(const std::string& context) const
 }   // namespace detail
 }   // namespace redis
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack

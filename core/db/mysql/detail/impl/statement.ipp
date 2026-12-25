@@ -14,8 +14,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace mysql
@@ -421,5 +419,4 @@ inline void statement::check_error(const std::string& context) const
 }   // namespace detail
 }   // namespace mysql
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack

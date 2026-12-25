@@ -14,8 +14,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace log
 {
 namespace detail
@@ -97,7 +95,6 @@ private:
 
 }   // namespace detail
 }   // namespace log
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_LOG_DETAIL_EVENT_HPP_

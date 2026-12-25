@@ -16,8 +16,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace redis
@@ -74,7 +72,6 @@ inline connection_pool& fetch_connection_pool()
 }   // namespace detail
 }   // namespace redis
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack
 
 #include "mindstack/core/db/redis/detail/impl/connection_pool.ipp"

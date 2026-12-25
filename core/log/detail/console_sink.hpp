@@ -10,8 +10,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace log
 {
 namespace detail
@@ -39,7 +37,6 @@ public:
 
 }   // namespace detail
 }   // namespace log
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_LOG_DETAIL_CONSOLE_SINK_HPP_

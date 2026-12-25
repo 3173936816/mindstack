@@ -7,8 +7,8 @@
 #include "mindstack/core/db/redis/redis.hpp"
 #include "mindstack/core/db/redis/detail/error.hpp"
 
-using namespace mindstack::core;
-using namespace mindstack::core::db::redis;
+using namespace mindstack;
+using namespace mindstack::db::redis;
 
 static int g_checks = 0;
 static int g_failures = 0;
@@ -169,7 +169,7 @@ static void test_error()
 
     bool caught = false;
     try {
-        mindstack::core::db::redis::detail::throw_db_error(
+        mindstack::db::redis::detail::throw_db_error(
             "db::test::error", 5, "connection refused");
     } catch ( const db_error& e ) {
         caught = true;
@@ -183,7 +183,7 @@ static void test_error()
 
     caught = false;
     try {
-        mindstack::core::db::redis::detail::throw_db_error(
+        mindstack::db::redis::detail::throw_db_error(
             "db::test::unknown", 0, 0);
     } catch ( const db_error& e ) {
         caught = true;
@@ -206,7 +206,7 @@ static void test_config()
     CHECK_EQ(5U, defaults.timeout);
     CHECK_EQ(static_cast<std::size_t>(4), defaults.pool_size);
 
-    connection_pool& pool = mindstack::core::db::redis::detail::
+    connection_pool& pool = mindstack::db::redis::detail::
         fetch_connection_pool();
 
     CHECK_THROW(pool.load_config_from_json(json_type::array()),
@@ -287,7 +287,7 @@ static void test_config()
 
 static void test_pool_errors()
 {
-    connection_pool& pool = mindstack::core::db::redis::detail::
+    connection_pool& pool = mindstack::db::redis::detail::
         fetch_connection_pool();
 
     pool.load_config_from_json(

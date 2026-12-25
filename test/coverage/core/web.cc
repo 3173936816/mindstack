@@ -12,8 +12,8 @@
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/web/web.hpp"
 
-using namespace mindstack::core;
-using namespace mindstack::core::web::detail;
+using namespace mindstack;
+using namespace mindstack::web::detail;
 
 static int g_checks = 0;
 static int g_failures = 0;
@@ -150,12 +150,12 @@ static void test_url()
     CHECK_EQ(std::string("A"), url_decode("%41"));
     CHECK_EQ(std::string("AB"), url_decode("%41%42", false));
 
-    CHECK_EQ(std::string("abc1"), lowercase("AbC1"));
-    CHECK_EQ(std::string(""), lowercase(""));
+    CHECK_EQ(std::string("abc1"), util::lowercase("AbC1"));
+    CHECK_EQ(std::string(""), util::lowercase(""));
 
-    CHECK(starts_with("abcdef", "abc"));
-    CHECK(starts_with("abc", ""));
-    CHECK(!starts_with("ab", "abc"));
+    CHECK(util::starts_with("abcdef", "abc"));
+    CHECK(util::starts_with("abc", ""));
+    CHECK(!util::starts_with("ab", "abc"));
 
     CHECK_EQ(std::string("/a/b"), parse_path("/a/b?x=1#frag"));
     CHECK_EQ(std::string("/a"), parse_path("/a"));

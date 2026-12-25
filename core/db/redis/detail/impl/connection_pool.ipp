@@ -14,8 +14,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace redis
@@ -350,5 +348,4 @@ inline void connection_deleter::operator()(connection* conn) const
 }   // namespace detail
 }   // namespace redis
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack

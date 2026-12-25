@@ -9,8 +9,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace init
 {
 
@@ -135,7 +133,6 @@ MINDSTACK_WEB_DEFINE_MIDDLEWARE(cors_middleware)
 };
 
 }   // namespace init
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_INIT_COMPONENTS_MIDDLEWARE_CORS_HPP_

@@ -7,8 +7,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace web
 {
 namespace detail
@@ -37,7 +35,6 @@ public:
 
 }   // namespace detail
 }   // namespace web
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_WEB_DETAIL_OBJECT_REGISTRY_BASE_HPP_

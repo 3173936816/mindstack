@@ -10,8 +10,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace mysql
@@ -27,7 +25,6 @@ typedef detail::connection_pool connection_pool;
     
 }   // namespace mysql
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack
 
 /*****************************************************************
@@ -35,6 +32,6 @@ typedef detail::connection_pool connection_pool;
  *****************************************************************/
 
 #define MINDSTACK_DB_MYSQL_POOL() \
-    (::mindstack::core::db::mysql::detail::fetch_connection_pool())
+    (::mindstack::db::mysql::detail::fetch_connection_pool())
 
 #endif  // _MINDSTACK_CORE_DB_MYSQL_HPP_

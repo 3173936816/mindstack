@@ -5,13 +5,11 @@
 
 #include <lcy/asio/steady_timer.hpp>
 
-#include "mindstack/core/types.hpp"
+#include "mindstack/core/http.hpp"
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/core/web/web.hpp"
 
 namespace mindstack
-{
-namespace core
 {
 namespace init
 {
@@ -47,7 +45,6 @@ MINDSTACK_WEB_DEFINE_MIDDLEWARE(access_middleware)
 };
 
 }   // namespace init
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_INIT_COMPONENTS_ACCESS_HPP_

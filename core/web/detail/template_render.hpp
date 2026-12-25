@@ -14,8 +14,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace web
 {
 namespace detail
@@ -103,7 +101,6 @@ inline std::string render_template(const std::string& file,
 
 }   // namespace detail
 }   // namespace web
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_WEB_DETAIL_TEMPLATE_RENDER_HPP_

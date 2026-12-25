@@ -50,10 +50,10 @@ int main()
     std::string env = env_value ? env_value : "default";
 
     try {
-        mindstack::core::json_type config;
+        mindstack::json_type config;
 
         // load the config for default
-        if ( !mindstack::core::load_json_file(config_file("default"), config) ) {
+        if ( !mindstack::load_json_file(config_file("default"), config) ) {
             std::cerr << "cannot load default config: "
                 << config_file("default") << std::endl;
             return 1;
@@ -61,10 +61,10 @@ int main()
 
         // load the config for the environment
         if ( env != "default" ) {
-            mindstack::core::json_type overlay;
+            mindstack::json_type overlay;
 
-            if ( mindstack::core::load_json_file(config_file(env), overlay) ) {
-                mindstack::core::merge_json(config, overlay);
+            if ( mindstack::load_json_file(config_file(env), overlay) ) {
+                mindstack::merge_json(config, overlay);
             }
         }
 
@@ -104,7 +104,7 @@ int main()
         << ::getpid() << ", env : " << env << ", work dir : " << ::getcwd(0, 0);
 
     // load core components
-    mindstack::core::init::load_core_middlewares();
+    mindstack::init::load_core_middlewares();
 
     // load app components
     mindstack::app::load_app_service();

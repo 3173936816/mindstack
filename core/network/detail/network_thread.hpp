@@ -15,8 +15,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace network
 {
 namespace detail
@@ -33,7 +31,7 @@ public:
     void start()
     {
         thread_ = std::thread([this](){
-            ::mindstack::core::util::set_thread_name("network");
+            ::mindstack::util::set_thread_name("network");
             http_srv_.start();
             ioc_.run();
         });
@@ -59,7 +57,6 @@ private:
 
 }   // namespace detail
 }   // namespace network
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_NETWORK_DETAIL_NETWORK_THREAD_HPP_

@@ -10,8 +10,6 @@ namespace app
 
 inline void load_app_controller()
 {
-    typedef mindstack::core::method_type method_type;
-
     MINDSTACK_WEB_REGISTER_CONTROLLER(home_controller, method_type::get, "/", index);
     MINDSTACK_WEB_REGISTER_CONTROLLER(home_controller, method_type::get, "/healthz", healthz);
 }

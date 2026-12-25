@@ -8,15 +8,13 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace init
 {
 
 MINDSTACK_WEB_DEFINE_MIDDLEWARE(server_message_middleware)
 {
     static const std::string name = "mindstack";
-    static const std::string version = mindstack::core::version();
+    static const std::string version = mindstack::version();
 
     ctx.get_response().set_field("Server", name + "/" + version);
     ctx.get_response().set_field("X-Server", name);
@@ -27,7 +25,6 @@ MINDSTACK_WEB_DEFINE_MIDDLEWARE(server_message_middleware)
 };
 
 }   // namespace init
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_INIT_COMPONENTS_SERVER_MESSAGE_HPP_

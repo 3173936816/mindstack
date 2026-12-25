@@ -8,9 +8,9 @@
 #include "mindstack/core/db/mysql/detail/error.hpp"
 #include "mindstack/core/db/mysql/detail/mysql_util.hpp"
 
-using namespace mindstack::core;
-using namespace mindstack::core::db::mysql;
-using namespace mindstack::core::db::mysql::detail;
+using namespace mindstack;
+using namespace mindstack::db::mysql;
+using namespace mindstack::db::mysql::detail;
 
 static int g_checks = 0;
 static int g_failures = 0;

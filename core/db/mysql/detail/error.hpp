@@ -7,8 +7,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace mysql
@@ -60,7 +58,6 @@ inline void throw_db_error(std::string context, unsigned int code,
 }   // namespace detail
 }   // namespace mysql
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_DB_MYSQL_DETAIL_ERROR_HPP_

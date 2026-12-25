@@ -8,8 +8,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace web
 {
 namespace detail
@@ -59,26 +57,6 @@ inline std::string url_decode(const std::string& value,
     }
 
     return result;
-}
-
-inline std::string lowercase(const std::string& value)
-{
-    std::string result;
-    result.reserve(value.size());
-
-    for ( std::size_t i = 0; i < value.size(); ++i ) {
-        char c = value[i];
-        result.push_back(( c >= 'A' && c <= 'Z' )
-            ? static_cast<char>(c - 'A' + 'a') : c);
-    }
-
-    return result;
-}
-
-inline bool starts_with(const std::string& value, const std::string& prefix)
-{
-    return value.size() >= prefix.size()
-        && value.compare(0, prefix.size(), prefix) == 0;
 }
 
 inline std::string parse_path(const std::string& target)
@@ -145,7 +123,6 @@ inline void parse_query(const std::string& target, json_type& out)
 
 }   // namespace detail
 }   // namespace web
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_WEB_DETAIL_URL_HPP_

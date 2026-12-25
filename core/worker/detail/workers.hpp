@@ -12,8 +12,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace worker
 {
 namespace detail
@@ -103,7 +101,6 @@ inline workers& fetch_workers()
 
 }   // namespace detail
 }   // namespace worker
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_WORKER_DETAIL_WORKERS_HPP_

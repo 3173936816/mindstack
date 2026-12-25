@@ -3,8 +3,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 
 class noncopyable
 {
@@ -17,7 +15,6 @@ private:
     noncopyable& operator=(const noncopyable&);
 };
 
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_NONCOPYABLE_HPP_

@@ -9,8 +9,8 @@
 #include "mindstack/core/worker/worker.hpp"
 #include "mindstack/core/schedule/schedule.hpp"
 
-using namespace mindstack::core;
-using namespace mindstack::core::schedule;
+using namespace mindstack;
+using namespace mindstack::schedule;
 
 static std::atomic<int> g_timer_seq(0);
 

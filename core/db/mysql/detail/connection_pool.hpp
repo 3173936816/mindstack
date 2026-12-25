@@ -16,26 +16,12 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace mysql
 {
 namespace detail
 {
-
-class connection_pool;
-
-struct connection_deleter
-{
-    connection_pool* pool;
-
-    explicit connection_deleter(connection_pool* pool = 0) :
-        pool(pool) {}
-
-    void operator()(connection* conn) const;
-};
 
 class connection_pool :
     private noncopyable
@@ -49,11 +35,21 @@ public:
 
     void start();
     void stop();
-    std::shared_ptr<connection> acquire();
+    connection::sptr_type acquire();
 
 private:
     friend struct connection_deleter;
     bool release(connection* conn);
+
+    struct connection_deleter
+    {
+        connection_pool* pool;
+
+        explicit connection_deleter(connection_pool* pool = 0) :
+            pool(pool) {}
+
+        void operator()(connection* conn) const;
+    };
 
 private:
     connection_config config_;
@@ -61,8 +57,8 @@ private:
     std::mutex mutex_;
     bool started_;
     std::size_t total_;
-    std::condition_variable condition_;
     std::list<connection*> idle_;
+    std::condition_variable condition_;
 };
 
 inline connection_pool& fetch_connection_pool()
@@ -74,7 +70,6 @@ inline connection_pool& fetch_connection_pool()
 }   // namespace detail
 }   // namespace mysql
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack
 
 #include "mindstack/core/db/mysql/detail/impl/connection_pool.ipp"

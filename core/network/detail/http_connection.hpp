@@ -11,14 +11,12 @@
 #include <lcy/bytra/flat_buffer.hpp>
 
 #include "mindstack/core/json.hpp"
-#include "mindstack/core/types.hpp"
+#include "mindstack/core/http.hpp"
 #include "mindstack/core/log/log.hpp"
 #include "mindstack/core/web/web.hpp"
 #include "mindstack/core/noncopyable.hpp"
 
 namespace mindstack
-{
-namespace core
 {
 namespace network
 {
@@ -90,7 +88,6 @@ private:
 
 }   // namespace detail
 }   // namespace network
-}   // namespace core
 }   // namespace mindstack
 
 #include "mindstack/core/network/detail/impl/http_connection.ipp"

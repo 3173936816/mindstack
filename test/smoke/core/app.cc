@@ -11,8 +11,8 @@
 #include "mindstack/app/controller/controller_interface.hpp"
 #include "mindstack/app/middleware/middleware_interface.hpp"
 
-using namespace mindstack::core;
-using namespace mindstack::core::web::detail;
+using namespace mindstack;
+using namespace mindstack::web::detail;
 
 static int g_checks = 0;
 static int g_failures = 0;
@@ -101,13 +101,13 @@ static void test_middleware_headers()
 
     CHECK(has_field(response, "X-Server", "mindstack"));
     CHECK(has_field(response, "X-Server-Version",
-        mindstack::core::version()));
+        mindstack::version()));
     CHECK(has_field(response, "X-Powered-By", "mindstack"));
 }
 
 int main()
 {
-    mindstack::core::init::load_core_middlewares();
+    mindstack::init::load_core_middlewares();
 
     mindstack::app::load_app_service();
     mindstack::app::load_app_controller();

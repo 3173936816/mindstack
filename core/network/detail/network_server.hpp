@@ -17,8 +17,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace network
 {
 namespace detail
@@ -190,7 +188,6 @@ inline network_server& fetch_network_server()
 
 }   // namespace detail
 }   // namespace network
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_NETWORK_DETAIL_NETWORK_SERVER_HPP_

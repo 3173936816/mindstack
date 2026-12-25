@@ -5,8 +5,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace worker
 {
 
@@ -15,10 +13,9 @@ namespace worker
  *****************************************************************/
 
 #define MINDSTACK_WORKER_WORKERS() \
-    (::mindstack::core::worker::detail::fetch_workers())
+    (::mindstack::worker::detail::fetch_workers())
 
 }   // namespace worker
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_WORKER_WORKER_HPP_

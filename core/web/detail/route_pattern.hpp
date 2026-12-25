@@ -10,8 +10,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace web
 {
 namespace detail
@@ -114,7 +112,6 @@ inline bool match_pattern(const std::string& pattern,
 
 }   // namespace detail
 }   // namespace web
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_WEB_DETAIL_ROUTE_PATTERN_HPP_

@@ -8,8 +8,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace redis
@@ -23,7 +21,6 @@ typedef detail::connection_pool connection_pool;
 
 }   // namespace redis
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack
 
 /*****************************************************************
@@ -31,6 +28,6 @@ typedef detail::connection_pool connection_pool;
  *****************************************************************/
 
 #define MINDSTACK_DB_REDIS_POOL() \
-    (::mindstack::core::db::redis::detail::fetch_connection_pool())
+    (::mindstack::db::redis::detail::fetch_connection_pool())
 
 #endif  // _MINDSTACK_CORE_DB_REDIS_REDIS_HPP_

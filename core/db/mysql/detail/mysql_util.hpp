@@ -13,8 +13,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace mysql
@@ -101,7 +99,6 @@ inline void make_value_from_field(const MYSQL_FIELD& field,
 }   // namespace detail
 }   // namespace mysql
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_DB_MYSQL_DETAIL_MYSQL_UTIL_HPP_

@@ -23,8 +23,8 @@
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/db/redis/redis.hpp"
 
-using namespace mindstack::core;
-using namespace mindstack::core::db::redis;
+using namespace mindstack;
+using namespace mindstack::db::redis;
 
 static int g_checks = 0;
 static int g_failures = 0;

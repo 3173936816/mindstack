@@ -6,8 +6,8 @@
 
 #include "mindstack/core/web/web.hpp"
 
-using namespace mindstack::core;
-using namespace mindstack::core::web;
+using namespace mindstack;
+using namespace mindstack::web;
 
 static std::string g_log;
 MINDSTACK_WEB_DEFINE_MIDDLEWARE(global_middleware)

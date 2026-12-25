@@ -3,7 +3,7 @@
 
 #include <memory>
 
-#include "mindstack/core/types.hpp"
+#include "mindstack/core/http.hpp"
 #include "mindstack/core/web/detail/url.hpp"
 #include "mindstack/core/web/detail/router.hpp"
 #include "mindstack/core/web/detail/context.hpp"
@@ -14,8 +14,6 @@
 #include "mindstack/core/web/detail/validation_error_handler.hpp"
 
 namespace mindstack
-{
-namespace core
 {
 namespace web
 {
@@ -31,10 +29,10 @@ namespace web
  *****************************************************************/
 
 #define MINDSTACK_WEB_APPLICATION() \
-    (::mindstack::core::web::detail::fetch_app())
+    (::mindstack::web::detail::fetch_app())
 
 #define MINDSTACK_WEB_RUN_ROUTE(request, response) \
-    (::mindstack::core::web::detail::fetch_app().run_route(request, response))
+    (::mindstack::web::detail::fetch_app().run_route(request, response))
 
 /*****************************************************************
  * controller
@@ -45,10 +43,10 @@ namespace web
 
 #define MINDSTACK_WEB_DEFINE_HANDLER(name) \
     static void name( \
-        ::mindstack::core::web::detail::context& ctx MINDSTACK_WEB_DETAIL_UNUSED)
+        ::mindstack::web::detail::context& ctx MINDSTACK_WEB_DETAIL_UNUSED)
 
 #define MINDSTACK_WEB_REGISTER_CONTROLLER(type, method, path, handler, ...) \
-    (::mindstack::core::web::detail::fetch_app().get_router().add_route<__VA_ARGS__>( \
+    (::mindstack::web::detail::fetch_app().get_router().add_route<__VA_ARGS__>( \
         method, path, type::handler))
 
 /*****************************************************************
@@ -56,21 +54,21 @@ namespace web
  *****************************************************************/
 
 #define MINDSTACK_WEB_DEFINE_MIDDLEWARE(name) \
-    class name : public ::mindstack::core::web::detail::middleware_base \
+    class name : public ::mindstack::web::detail::middleware_base \
     { \
     public: \
         void handle( \
-            ::mindstack::core::web::detail::context& ctx, \
-            ::mindstack::core::web::detail::middleware_base::next_func_type next) \
+            ::mindstack::web::detail::context& ctx, \
+            ::mindstack::web::detail::middleware_base::next_func_type next) \
             override; \
     }; \
     inline void name::handle( \
-        ::mindstack::core::web::detail::context& ctx MINDSTACK_WEB_DETAIL_UNUSED, \
-        ::mindstack::core::web::detail::middleware_base::next_func_type next \
+        ::mindstack::web::detail::context& ctx MINDSTACK_WEB_DETAIL_UNUSED, \
+        ::mindstack::web::detail::middleware_base::next_func_type next \
             MINDSTACK_WEB_DETAIL_UNUSED)
 
 #define MINDSTACK_WEB_USE(type) \
-    (::mindstack::core::web::detail::fetch_app().use( \
+    (::mindstack::web::detail::fetch_app().use( \
         std::make_shared<type>()))
 
 /*****************************************************************
@@ -78,36 +76,35 @@ namespace web
  *****************************************************************/
 
 #define MINDSTACK_WEB_DEFINE_SERVICE(name) \
-    class name : public ::mindstack::core::web::detail::service_base<name>
+    class name : public ::mindstack::web::detail::service_base<name>
 
 #define MINDSTACK_WEB_DEFINE_SERVICE_FUNCTION(name, ...) \
     void name( \
-        ::mindstack::core::web::detail::context& ctx MINDSTACK_WEB_DETAIL_UNUSED, \
+        ::mindstack::web::detail::context& ctx MINDSTACK_WEB_DETAIL_UNUSED, \
         ##__VA_ARGS__)
 
 #define MINDSTACK_WEB_REGISTER_SERVICE(type) \
-    (::mindstack::core::web::detail::fetch_app().register_service<type>( \
+    (::mindstack::web::detail::fetch_app().register_service<type>( \
         std::make_shared<type>()))
 
 #define MINDSTACK_WEB_GET_SERVICE(type) \
-    (::mindstack::core::web::detail::fetch_app().get_service<type>())
+    (::mindstack::web::detail::fetch_app().get_service<type>())
 
 /*****************************************************************
  * helper
  *****************************************************************/
 
 #define MINDSTACK_WEB_DEFINE_HELPER(name) \
-    class name : public ::mindstack::core::web::detail::helper_base<name>
+    class name : public ::mindstack::web::detail::helper_base<name>
 
 #define MINDSTACK_WEB_REGISTER_HELPER(type) \
-    (::mindstack::core::web::detail::fetch_app().register_helper<type>( \
+    (::mindstack::web::detail::fetch_app().register_helper<type>( \
         std::make_shared<type>()))
 
 #define MINDSTACK_WEB_GET_HELPER(type) \
-    (::mindstack::core::web::detail::fetch_app().get_helper<type>())
+    (::mindstack::web::detail::fetch_app().get_helper<type>())
 
 }   // namespace web
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_WEB_WEB_HPP_

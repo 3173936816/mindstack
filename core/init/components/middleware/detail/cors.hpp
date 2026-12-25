@@ -4,41 +4,15 @@
 #include <string>
 
 #include "mindstack/core/json.hpp"
-#include "mindstack/core/web/detail/url.hpp"
+#include "mindstack/core/util/string.hpp"
 #include "mindstack/core/web/detail/context.hpp"
 
 namespace mindstack
-{
-namespace core
 {
 namespace init
 {
 namespace detail
 {
-
-inline std::string cors_trim(const std::string& value)
-{
-    std::size_t begin = 0;
-    std::size_t end = value.size();
-
-    while ( begin < end && ( value[begin] == ' ' || value[begin] == '\t' ) ) {
-        ++begin;
-    }
-
-    while ( end > begin
-            && ( value[end - 1] == ' ' || value[end - 1] == '\t' ) ) {
-        --end;
-    }
-
-    return value.substr(begin, end - begin);
-}
-
-inline bool cors_equals_ignore_case(const std::string& left,
-    const std::string& right)
-{
-    return ::mindstack::core::web::detail::lowercase(left)
-        == ::mindstack::core::web::detail::lowercase(right);
-}
 
 inline bool cors_string_has_wildcard(const std::string& value)
 {
@@ -51,7 +25,7 @@ inline bool cors_string_has_wildcard(const std::string& value)
             end = value.size();
         }
 
-        if ( cors_trim(value.substr(begin, end - begin)) == "*" ) {
+        if ( util::trim(value.substr(begin, end - begin)) == "*" ) {
             return true;
         }
 
@@ -77,7 +51,7 @@ inline bool cors_string_allows(const std::string& allowed_values,
             end = allowed_values.size();
         }
 
-        std::string allowed = cors_trim(
+        std::string allowed = util::trim(
             allowed_values.substr(begin, end - begin));
 
         if ( allowed == "*" ) {
@@ -85,7 +59,7 @@ inline bool cors_string_allows(const std::string& allowed_values,
         }
 
         if ( ignore_case
-                ? cors_equals_ignore_case(allowed, value)
+                ? util::equals_ignore_case(allowed, value)
                 : allowed == value ) {
             return true;
         }
@@ -168,7 +142,7 @@ inline bool cors_headers_allowed(const json_type& cors,
             end = request_headers.size();
         }
 
-        std::string name = cors_trim(
+        std::string name = util::trim(
             request_headers.substr(begin, end - begin));
 
         if ( !name.empty()
@@ -217,7 +191,7 @@ inline std::string cors_join_list(const json_type& cors,
 }
 
 inline std::string cors_get_header(
-    ::mindstack::core::web::detail::context& ctx, const std::string& name)
+    ::mindstack::web::detail::context& ctx, const std::string& name)
 {
     auto iter = ctx.get_request().get_field(name);
 
@@ -230,7 +204,6 @@ inline std::string cors_get_header(
 
 }   // namespace detail
 }   // namespace init
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_INIT_COMPONENTS_MIDDLEWARE_DETAIL_CORS_HPP_

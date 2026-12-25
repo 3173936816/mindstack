@@ -13,8 +13,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace mysql
@@ -108,7 +106,6 @@ private:
 }   // namespace detail
 }   // namespace mysql
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack
 
 #include "mindstack/core/db/mysql/detail/impl/statement.ipp"

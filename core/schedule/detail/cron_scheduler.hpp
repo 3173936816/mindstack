@@ -16,8 +16,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace schedule
 {
 namespace detail
@@ -88,9 +86,9 @@ public:
 private:
     std::string normalize_cron_expression(const std::string& expression) const
     {
-        std::istringstream stream(expression);
-        std::string field;
         int count = 0;
+        std::string field;
+        std::istringstream stream(expression);
 
         while ( stream >> field ) {
             ++count;
@@ -122,7 +120,6 @@ private:
 
 }   // namespace detail
 }   // namespace schedule
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_SCHEDULE_DETAIL_CRON_SCHEDULER_HPP_

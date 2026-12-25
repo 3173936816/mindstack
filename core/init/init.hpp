@@ -12,8 +12,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace init
 {
 
@@ -25,7 +23,6 @@ inline void load_core_middlewares()
 }
 
 }   // namespace init
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_INIT_INIT_HPP_

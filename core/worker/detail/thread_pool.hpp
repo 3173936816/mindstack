@@ -18,8 +18,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace worker
 {
 namespace detail
@@ -60,7 +58,7 @@ public:
     {
         for ( std::size_t i = 0; i < thread_num_; ++i ) {
             threads_.push_back(std::thread([this](){
-                ::mindstack::core::util::set_thread_name("worker");
+                ::mindstack::util::set_thread_name("worker");
                 ioc_.run();
             }));
         }
@@ -90,7 +88,6 @@ private:
 
 }   // namespace detail
 }   // namespace worker
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_WORKER_DETAIL_THREAD_POOL_HPP_

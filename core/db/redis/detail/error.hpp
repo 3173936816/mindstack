@@ -7,8 +7,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace redis
@@ -52,7 +50,6 @@ inline void throw_db_error(std::string context,
 }   // namespace detail
 }   // namespace redis
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_DB_REDIS_DETAIL_ERROR_HPP_

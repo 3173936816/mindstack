@@ -10,8 +10,6 @@
 
 namespace mindstack
 {
-namespace core
-{
 namespace db
 {
 namespace redis
@@ -260,7 +258,6 @@ private:
 }   // namespace detail
 }   // namespace redis
 }   // namespace db
-}   // namespace core
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_DB_REDIS_DETAIL_VALUE_HPP_
