@@ -53,12 +53,39 @@ cmake --build build -j
 
 ### 4. 测试
 
+> 脚手架打包默认不包含 `test/` 目录；只有包含测试目录的源码仓库才可执行以下步骤。
+
 ```bash
 ctest --test-dir build --output-on-failure
 ```
 
 - 大部分 coverage/smoke 测试自包含。
 - `db_mysql_smoke_test` 需要可用 MySQL/MariaDB，可通过 `MINDSTACK_TEST_MYSQL_HOST`、`MINDSTACK_TEST_MYSQL_PORT`、`MINDSTACK_TEST_MYSQL_USER`、`MINDSTACK_TEST_MYSQL_PASSWORD` 配置连接信息（默认 `root` / `123456`）。
+
+### 5. 脚手架工具
+
+框架仓库自带单文件脚手架脚本 [scripts/scaffold.py](scripts/scaffold.py)，当前项目内容（排除 `test/`、`build/`、`dist/`、`logs/`、`.git/`、`.vscode/`、`deps/` 构建缓存和脚本自身）以 base64 形式直接内嵌在脚本中，离线即可生成新项目：
+
+```bash
+# 生成新项目（目录需不存在或为空）；--name 可指定项目名，默认取目录名
+python3 scripts/scaffold.py new my-project
+python3 scripts/scaffold.py new my-project --name my_service
+
+# 更新脚本内嵌的脚手架模板
+# 默认从当前本地仓库重新打包；不在仓库中或指定 --remote 时从 GitHub 下载最新源码
+python3 scripts/scaffold.py update
+python3 scripts/scaffold.py update --source /path/to/mindstack
+python3 scripts/scaffold.py update --remote --repo https://github.com/3173936816/mindstack --ref dev
+```
+
+生成时会自动：
+
+- 不包含 `test/` 目录，并从 `CMakeLists.txt` 去掉测试目标配置；
+- 将 CMake 项目名、可执行文件名替换为项目名对应的合法标识符；
+- 生成项目专属 `README.md`；
+- 创建 `logs/.gitkeep` 并更新 `.gitignore`。
+
+生成后执行 `cd my-project && cd deps && python3 deps_install.py` 安装依赖，再按上面的 CMake 步骤构建和运行。
 
 ---
 
