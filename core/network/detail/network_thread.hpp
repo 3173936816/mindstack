@@ -31,7 +31,7 @@ public:
     void start()
     {
         thread_ = std::thread([this](){
-            ::mindstack::util::set_thread_name("network");
+            util::set_thread_name("network");
             http_srv_.start();
             ioc_.run();
         });

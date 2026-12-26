@@ -13,12 +13,11 @@ namespace init
 
 MINDSTACK_WEB_DEFINE_MIDDLEWARE(server_message_middleware)
 {
-    static const std::string name = "mindstack";
-    static const std::string version = mindstack::version();
+    static std::string name = "mindstack";
 
-    ctx.get_response().set_field("Server", name + "/" + version);
+    ctx.get_response().set_field("Server", name + "/" + version());
     ctx.get_response().set_field("X-Server", name);
-    ctx.get_response().set_field("X-Server-Version", version);
+    ctx.get_response().set_field("X-Server-Version", version());
     ctx.get_response().set_field("X-Powered-By", name);
 
     next();

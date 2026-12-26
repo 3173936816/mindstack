@@ -19,7 +19,7 @@ public:
         json_type data = json_type::object();
         data["name"] = "mindstack";
         data["subtitle"] = "it works.";
-        data["version"] = ::mindstack::version();
+        data["version"] = version();
 
         ctx.render("home.tpl", data);
     }

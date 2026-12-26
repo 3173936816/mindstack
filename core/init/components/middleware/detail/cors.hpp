@@ -191,7 +191,7 @@ inline std::string cors_join_list(const json_type& cors,
 }
 
 inline std::string cors_get_header(
-    ::mindstack::web::detail::context& ctx, const std::string& name)
+    web::detail::context& ctx, const std::string& name)
 {
     auto iter = ctx.get_request().get_field(name);
 

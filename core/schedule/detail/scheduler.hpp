@@ -75,7 +75,7 @@ public:
     {
         if ( enabled_ ) {
             thread_ = std::thread([this](){
-                ::mindstack::util::set_thread_name("schedule");
+                util::set_thread_name("schedule");
                 schedule();
             });
         }

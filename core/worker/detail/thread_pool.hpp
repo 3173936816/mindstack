@@ -58,7 +58,7 @@ public:
     {
         for ( std::size_t i = 0; i < thread_num_; ++i ) {
             threads_.push_back(std::thread([this](){
-                ::mindstack::util::set_thread_name("worker");
+                util::set_thread_name("worker");
                 ioc_.run();
             }));
         }

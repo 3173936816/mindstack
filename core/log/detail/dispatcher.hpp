@@ -91,7 +91,7 @@ public:
     void start()
     {
         thread_ = std::thread([this](){
-            ::mindstack::util::set_thread_name("log");
+            util::set_thread_name("log");
             arm_flush_timer();
 
             log_writer_.run();
