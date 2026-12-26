@@ -1,6 +1,7 @@
 #ifndef _MINDSTACK_CONTROLLER_HOME_HPP_
 #define _MINDSTACK_CONTROLLER_HOME_HPP_
 
+#include "mindstack/core/http.hpp"
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/version.hpp"
 #include "mindstack/core/web/web.hpp"
@@ -12,10 +13,6 @@ namespace app
 
 MINDSTACK_WEB_DEFINE_CONTROLLER(home_controller)
 {
-public:
-    typedef ::mindstack::json_type json_type;
-    typedef ::mindstack::status_type status_type;
-
 public:
     MINDSTACK_WEB_DEFINE_HANDLER(index)
     {
