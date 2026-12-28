@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/home/lcy/mindstack/build",
+  "command": "/usr/bin/c++ -DSPDLOG_COMPILED_LIB -I/home/lcy/mindstack/build/include -isystem /home/lcy/mindstack/deps/packages/include -g -std=c++11 -Wall -Wextra -o CMakeFiles/mindstack.dir/main.cc.o -c /home/lcy/mindstack/main.cc",
+  "file": "/home/lcy/mindstack/main.cc",
+  "output": "CMakeFiles/mindstack.dir/main.cc.o"
+}
+]

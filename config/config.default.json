@@ -1,0 +1,35 @@
+{
+  "log": {
+    "enable": true,
+    "queue_size": 8192,
+    "thread_count": 1,
+    "flush_interval_sec": 3,
+    "sinks": [
+      {
+        "name": "console",
+        "type": "console",
+        "pattern": "[%Y-%m-%d %H:%M:%S.%e] [%^%l%$] %v"
+      },
+      {
+        "name": "file",
+        "type": "rotating_file",
+        "file": "logs/mindstack.log",
+        "max_file_count": 8,
+        "max_file_size": 10485760,
+        "pattern": "[%Y-%m-%d %H:%M:%S.%e] [%l] [tid:%t] [%s:%#] %v"
+      }
+    ],
+    "loggers": [
+      {
+        "name": "root",
+        "level": "info",
+        "sink_refs": ["console", "file"]
+      },
+      {
+        "name": "access",
+        "level": "info",
+        "sink_refs": ["file"]
+      }
+    ]
+  }
+}

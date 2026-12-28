@@ -1,0 +1,1 @@
+/usr/bin/c++ -g -Wl,-rpath,/home/lcy/mindstack/deps/packages/lib CMakeFiles/mindstack.dir/main.cc.o -o mindstack  /home/lcy/mindstack/deps/packages/lib/libspdlog.a 

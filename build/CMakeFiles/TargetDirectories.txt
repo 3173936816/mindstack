@@ -1,0 +1,3 @@
+/home/lcy/mindstack/build/CMakeFiles/mindstack.dir
+/home/lcy/mindstack/build/CMakeFiles/edit_cache.dir
+/home/lcy/mindstack/build/CMakeFiles/rebuild_cache.dir
