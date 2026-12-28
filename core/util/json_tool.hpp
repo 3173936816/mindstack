@@ -20,7 +20,7 @@ inline bool json_cast(const std::string& text, json_type& out_json)
 inline bool read_json_file(const std::string& path, json_type& out_json)
 {
     std::ifstream f(path);
-    if (!f.is_open()) {
+    if ( !f.is_open() ) {
         return false;
     }
     out_json = json_type::parse(f);
