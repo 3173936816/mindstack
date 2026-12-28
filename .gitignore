@@ -2,3 +2,4 @@ deps/builds
 deps/packages
 deps/sources
 logs/
+build/
