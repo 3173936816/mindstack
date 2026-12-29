@@ -28,12 +28,23 @@
       {
         "name": "access",
         "level": "info",
-        "sink_refs": ["file"]
+        "sink_refs": ["console", "file"]
       }
     ]
   },
 
-  "worker": {
+  "worker" : {
     "thread_count": 1
+  },
+
+  "schedule" : {
+    "enable" : true,
+    "cron_tasks" : [
+      {
+        "name" : "task_name1",
+        "enable" : true,
+        "cron_expr" : "* * * * * *"
+      }
+    ]
   }
 }

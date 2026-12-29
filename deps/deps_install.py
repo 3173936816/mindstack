@@ -6,6 +6,7 @@ git_packages = [
     ["https://github.com/nlohmann/json.git", "nlohmann", "-DJSON_BuildTests=OFF"],
     ["https://github.com/3173936816/lcy.git", "lcy", "-DLCY_BUILD_TESTS=OFF"],
     ["https://github.com/gabime/spdlog.git", "spdlog", "-DSPDLOG_BUILD_TESTS=OFF -DSPDLOG_BUILD_EXAMPLE=OFF"],
+    ["https://github.com/mariusbancila/croncpp.git", "croncpp", ""],
 ]
 
 

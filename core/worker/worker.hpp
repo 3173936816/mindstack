@@ -3,7 +3,7 @@
 
 #include "mindstack/core/worker/detail/manager.hpp"
 
-#define MINDSTACK_WORKER_POST(task) \
-    (::mindstack::worker::detail::manager::instance().post(task))
+#define MINDSTACK_WORKER_POST(...) \
+    (::mindstack::worker::detail::manager::instance().post(__VA_ARGS__))
 
 #endif  // _MINDSTACK_CORE_WORKER_WORKER_HPP_
