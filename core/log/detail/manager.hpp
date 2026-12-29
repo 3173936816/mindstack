@@ -89,8 +89,8 @@ public:
         }
     }
 
-    void log(const std::string& name, spdlog::level::level_enum level,
-        const std::string& message)
+    void log(const std::string& name,
+        spdlog::level::level_enum level, const std::string& message)
     {
         if ( !config_.enable_ ) {
             return;
@@ -131,8 +131,7 @@ public:
 
     template <typename... Args>
     void log(const std::string& name, spdlog::level::level_enum level,
-        spdlog::source_loc loc, spdlog::format_string_t<Args...> fmt,
-        Args&&... args)
+        spdlog::source_loc loc, spdlog::format_string_t<Args...> fmt, Args&&... args)
     {
         if ( !config_.enable_ ) {
             return;
