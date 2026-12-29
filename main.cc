@@ -1,18 +1,16 @@
 #include <string>
-#include <fstream>
 #include <iostream>
 #include <exception>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/log/log.hpp"
-#include "mindstack/core/util/json_tool.hpp"
 
 int main()
 {
     std::string path = "../config/config.default.json";
 
     mindstack::json_type jconfig;
-    if ( !mindstack::util::read_json_file(path, jconfig) ) {
+    if ( !mindstack::read_json_file(path, jconfig) ) {
         std::cerr << "load config file error : " << std::endl;
         return 1;       
     }
