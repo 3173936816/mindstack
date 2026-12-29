@@ -15,6 +15,8 @@ namespace mindstack
 {
 namespace worker
 {
+namespace detail
+{
 
 class thread_pool :
     private noncopyable
@@ -66,6 +68,7 @@ private:
     lcy::asio::work_guard task_guard_;
 };
 
+}   // namespace detail
 }   // namespace worker
 }   // namespace mindstack
 
