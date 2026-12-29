@@ -31,5 +31,9 @@
         "sink_refs": ["file"]
       }
     ]
+  },
+
+  "worker": {
+    "thread_count": 1
   }
 }

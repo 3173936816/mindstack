@@ -1,5 +1,5 @@
-#ifndef _MINDSTACK_CORE_LOG_DETAIL_DISPATCHER_HPP_
-#define _MINDSTACK_CORE_LOG_DETAIL_DISPATCHER_HPP_
+#ifndef _MINDSTACK_CORE_LOG_DETAIL_MANAGER_HPP_
+#define _MINDSTACK_CORE_LOG_DETAIL_MANAGER_HPP_
 
 #include <string>
 #include <vector>
@@ -27,16 +27,16 @@ namespace log
 namespace detail
 {
 
-class dispatcher :
+class manager :
     private noncopyable
 {
 private:
-    dispatcher() {}
+    manager() {}
 
 public:
-    static dispatcher& instance()
+    static manager& instance()
     {
-        static dispatcher m;
+        static manager m;
         return m;
     }
 
@@ -197,4 +197,4 @@ private:
 }   // namespace log
 }   // namespace mindstack
 
-#endif  // _MINDSTACK_CORE_LOG_DETAIL_DISPATCHER_HPP_
+#endif  // _MINDSTACK_CORE_LOG_DETAIL_MANAGER_HPP_
