@@ -39,12 +39,6 @@
 
   "schedule" : {
     "enable" : true,
-    "cron_tasks" : [
-      {
-        "name" : "task_name1",
-        "enable" : true,
-        "cron_expr" : "* * * * * *"
-      }
-    ]
+    "cron_tasks" : []
   }
 }

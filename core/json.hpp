@@ -27,6 +27,17 @@ inline bool read_json_file(const std::string& path, json_type& out_json)
     return !out_json.is_discarded();
 }
 
+inline void merge_json_object(json_type& dst, const json_type& src)
+{
+    if ( !src.is_object() ) {
+        return;
+    }
+
+    for ( auto iter = src.begin(); iter != src.end(); ++iter ) {
+        dst[iter.key()] = iter.value();
+    }
+}
+
 }   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_JSON_HPP_

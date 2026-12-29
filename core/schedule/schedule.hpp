@@ -18,6 +18,7 @@ public:                                                                    \
 };                                                                         \
 void cron_task_name::operator()() const
 
+
 #define MINDSTACK_SCHEDULE_REGISTER(cron_task_name)                        \
 namespace {                                                                \
 int mindstack_schedule_register_##cron_task_name =                         \

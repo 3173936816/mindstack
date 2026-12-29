@@ -7,6 +7,9 @@ git_packages = [
     ["https://github.com/3173936816/lcy.git", "lcy", "-DLCY_BUILD_TESTS=OFF"],
     ["https://github.com/gabime/spdlog.git", "spdlog", "-DSPDLOG_BUILD_TESTS=OFF -DSPDLOG_BUILD_EXAMPLE=OFF"],
     ["https://github.com/mariusbancila/croncpp.git", "croncpp", ""],
+    ["https://github.com/kainjow/Mustache.git", "mustache", ""],
+    ["https://github.com/uriparser/uriparser.git", "uriparser", "-DURIPARSER_BUILD_DOCS=OFF -DURIPARSER_BUILD_TESTS=OFF -DURIPARSER_BUILD_TOOLS=OFF"],
+    ["https://github.com/pboettch/json-schema-validator.git", "json-schema-validator", "-DJSON_VALIDATOR_BUILD_TESTS=OFF -DJSON_VALIDATOR_BUILD_EXAMPLES=OFF"],
 ]
 
 

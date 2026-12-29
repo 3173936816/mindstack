@@ -27,6 +27,9 @@ set(THREADS_PREFER_PTHREAD_FLAG ON)
 find_package(Threads REQUIRED)
 find_package(lcy REQUIRED)
 find_package(spdlog REQUIRED)
+find_package(uriparser REQUIRED)
+find_package(nlohmann_json REQUIRED)
+find_package(nlohmann_json_schema_validator REQUIRED)
 
 add_library(mindstack_core INTERFACE)
 add_library(mindstack::core ALIAS mindstack_core)
@@ -42,6 +45,7 @@ endif()
 target_include_directories(mindstack_core INTERFACE
     $<BUILD_INTERFACE:${MINDSTACK_GENERATED_INCLUDE_DIR}>
     $<BUILD_INTERFACE:${MINDSTACK_DEPS_DIR}/include>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/deps/sources/mustache>
 )
 
 if(NOT MSVC)
@@ -53,6 +57,9 @@ endif()
 target_link_libraries(mindstack_core INTERFACE
     lcy::lcy
     spdlog::spdlog
+    uriparser::uriparser
+    nlohmann_json::nlohmann_json
+    nlohmann_json_schema_validator::validator
     Threads::Threads
 )
 
