@@ -22,7 +22,7 @@ class thread_pool :
     private noncopyable
 {
 public:
-    typedef std::function<void()> task_type;
+    typedef std::function<void()> task_func_type;
 
 public:
     thread_pool() : thread_num_(1), task_guard_(task_context_) {}
@@ -32,9 +32,9 @@ public:
         thread_num_ = num;
     }
 
-    void post(task_type task)
+    void post(task_func_type task_func)
     {
-        lcy::asio::post(task_context_, std::move(task));
+        lcy::asio::post(task_context_, std::move(task_func));
     }
 
     void start()

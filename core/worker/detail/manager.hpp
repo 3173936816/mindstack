@@ -7,6 +7,7 @@
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
+#include "mindstack/core/worker/detail/config.hpp"
 #include "mindstack/core/worker/detail/thread_pool.hpp"
 
 namespace mindstack
@@ -23,7 +24,7 @@ private:
     manager() {}
 
 public:
-    typedef thread_pool::task_type task_type;
+    typedef thread_pool::task_func_type task_func_type;
 
     static manager& instance()
     {
@@ -33,46 +34,18 @@ public:
 
     void load_from_json(const json_type& jconfig)
     {
-        if ( !jconfig.is_object() ) {
-            throw std::runtime_error("Config must be an object");
+        std::string reason;
+
+        if ( !load_config_from_json(jconfig, config_, reason) ) {
+            throw std::runtime_error(reason);
         }
 
-        if ( !jconfig.contains("worker") ) {
-            return;
-        }
-
-        const json_type& worker_config = jconfig.at("worker");
-
-        if ( !worker_config.is_object() ) {
-            throw std::runtime_error(
-                "Config key 'worker' must be an object");
-        }
-
-        if ( !worker_config.contains("thread_count") ) {
-            return;
-        }
-
-        const json_type& jthread_count = worker_config.at("thread_count");
-
-        if ( !jthread_count.is_number_unsigned()
-            && !jthread_count.is_number_integer() ) {
-            throw std::runtime_error(
-                "Config key 'worker.thread_count' must be a positive integer");
-        }
-
-        long long thread_count = jthread_count.get<long long>();
-
-        if ( thread_count <= 0 ) {
-            throw std::runtime_error(
-                "Config key 'worker.thread_count' must be a positive integer");
-        }
-
-        thread_pool_.set_thread_num(static_cast<std::size_t>(thread_count));
+        thread_pool_.set_thread_num(config_.thread_count_);
     }
 
-    void post(task_type task)
+    void post(task_func_type task_func)
     {
-        thread_pool_.post(std::move(task));
+        thread_pool_.post(std::move(task_func));
     }
 
     void start()
@@ -86,6 +59,7 @@ public:
     }
 
 private:
+    config config_;
     thread_pool thread_pool_;
 };
 
