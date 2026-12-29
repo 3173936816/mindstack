@@ -71,16 +71,18 @@ public:
 
     int register_cron_task(cron_task_base_ptr task)
     {
-        if ( !task ) {
-            return -1;
+        if ( task ) {
+            tasks_.push_back(std::move(task));
         }
-
-        tasks_.push_back(std::move(task));
         return 0;
     }
 
     void start()
     {
+        if ( !config_.enable_ ) {
+            return;
+        }
+
         thread_ = std::thread([this]() {
             timer_context_.run();
         });
@@ -88,6 +90,10 @@ public:
 
     void stop()
     {
+        if ( !config_.enable_ ) {
+            return;
+        }
+
         timer_context_.stop();
 
         if ( thread_.joinable() ) {
