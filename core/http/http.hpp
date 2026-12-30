@@ -66,7 +66,7 @@ inline void set_error_response(const request_type& request,
 
 
 // Practical methods of the url
-inline std::string url_decode(const std::string& value)
+inline std::string url_decode(const std::string& value, bool plus_to_space = true)
 {
     if ( value.empty() ) {
         return std::string();
@@ -76,7 +76,7 @@ inline std::string url_decode(const std::string& value)
     result.push_back('\0');
 
     const char* end = uriUnescapeInPlaceExA(
-        &result[0], URI_TRUE, URI_BR_DONT_TOUCH);
+        &result[0], plus_to_space ? URI_TRUE : URI_FALSE, URI_BR_DONT_TOUCH);
 
     result.resize(static_cast<std::size_t>(end - result.data()));
 

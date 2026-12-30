@@ -40,5 +40,19 @@
   "schedule" : {
     "enable" : false,
     "cron_tasks" : []
+  },
+
+  "web" : {
+    "static_path" : "app/public",
+    "not_found_page" : "app/view/404.html",
+    "cors" : {
+      "enable" : false,
+      "allow_origins" : ["*"],
+      "allow_methods" : ["POST", "PUT", "PATCH", "DELETE"],
+      "allow_headers" : ["*"],
+      "expose_headers" : [],
+      "allow_credentials" : false,
+      "max_age" : 600
+    }
   }
 }
