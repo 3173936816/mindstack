@@ -76,9 +76,9 @@ public:
 
 private:
     config config_;
-    lcy::asio::ip::tcp::endpoint http_endpoint_;
 
-    std::list<std::shared_ptr<network_thread>> net_threads_;
+    lcy::asio::ip::tcp::endpoint http_endpoint_;
+    std::list<std::shared_ptr<network_thread> > net_threads_;
 };
 
 }   // namespace detail

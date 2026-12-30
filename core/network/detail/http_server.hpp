@@ -63,8 +63,7 @@ private:
     }
 
     void on_accept_func(std::shared_ptr<http_connection> connection,
-        std::shared_ptr<lcy::asio::ip::tcp::endpoint> endpoint,
-        lcy::system::error_code ec)
+        std::shared_ptr<lcy::asio::ip::tcp::endpoint> endpoint, lcy::system::error_code ec)
     {
         if ( stopped_ ) {
             return;

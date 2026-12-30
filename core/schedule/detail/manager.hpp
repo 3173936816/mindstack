@@ -113,7 +113,7 @@ private:
     config config_;
 
     std::thread thread_;
-    std::list<std::shared_ptr<cron_task_base>> tasks_;
+    std::list<std::shared_ptr<cron_task_base> > tasks_;
     lcy::asio::io_context timer_context_;
     lcy::asio::work_guard work_guard_;
     cron_scheduler cron_scheduler_;

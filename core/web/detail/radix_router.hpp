@@ -42,7 +42,7 @@ private:
     {
         std::string pattern_;
         handler_func_type handler_;
-        std::list<std::shared_ptr<middleware_base>> middlewares_;
+        std::list<std::shared_ptr<middleware_base> > middlewares_;
     };
 
     struct method_hash
