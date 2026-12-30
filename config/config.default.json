@@ -38,7 +38,7 @@
   },
 
   "schedule" : {
-    "enable" : true,
+    "enable" : false,
     "cron_tasks" : []
   }
 }

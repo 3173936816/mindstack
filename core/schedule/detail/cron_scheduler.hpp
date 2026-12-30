@@ -35,7 +35,6 @@ private:
     {
         typedef std::shared_ptr<cron_task> sptr_type;
 
-        std::string name_;
         cron::cronexpr expr_;
         cron_task_base::sptr_type task_;
         lcy::asio::system_timer timer_;
@@ -48,58 +47,58 @@ public:
     explicit cron_scheduler(lcy::asio::io_context& context) :
         cron_context_(context) {}
 
-    void add_cron_task(std::string task_name,
-        std::string expr_str, cron_task_base::sptr_type task_base)
+    void add_cron_task(std::string expr_str, cron_task_base::sptr_type task)
     {
-        cron_task::sptr_type task = std::make_shared<cron_task>(cron_context_);
+        cron_task::sptr_type new_cron_task = std::make_shared<cron_task>(cron_context_);
 
-        task->name_ = std::move(task_name);
-        task->expr_ = cron::make_cron(expr_str);
-        task->task_ = std::move(task_base);
+        new_cron_task->expr_ = cron::make_cron(expr_str);
+        new_cron_task->task_ = std::move(task);
 
-        tasks_.push_back(task);
-        start_task_timer(task);
+        tasks_.push_back(new_cron_task);
+        start_task_timer(new_cron_task);
     }
 
 private:
-    void start_task_timer(cron_task::sptr_type task)
+    void start_task_timer(cron_task::sptr_type new_cron_task)
     {
         std::time_t now = std::chrono::system_clock::to_time_t(
             std::chrono::system_clock::now());
-        std::time_t next = cron::cron_next(task->expr_, now);
+        std::time_t next = cron::cron_next(new_cron_task->expr_, now);
 
         if ( next == cron::INVALID_TIME ) {
-            throw std::runtime_error("cron task " + task->name_ + " use invalid expr");
+            throw std::runtime_error(
+                "cron task " + std::string(new_cron_task->task_->name())
+                + " use invalid expr");
         }
 
         long long expiry_ms = next * 1000;
 
-        task->timer_.expires_at(expiry_ms);
-        task->timer_.async_wait(std::bind(
-            &cron_scheduler::trigger_cron_task, this, task, std::placeholders::_1));
+        new_cron_task->timer_.expires_at(expiry_ms);
+        new_cron_task->timer_.async_wait(std::bind(
+            &cron_scheduler::trigger_cron_task, this, new_cron_task, std::placeholders::_1));
     }
 
-    void trigger_cron_task(cron_task::sptr_type task, lcy::system::error_code ec)
+    void trigger_cron_task(cron_task::sptr_type new_cron_task, lcy::system::error_code ec)
     {
         if ( ec ) {
             MINDSTACK_LOG_WARN("root",
-                "cron task {} run error : {}", task->name_, ec.message());
+                "cron task {} run error : {}", new_cron_task->task_->name(), ec.message());
             return;
         }
 
-        MINDSTACK_WORKER_POST([this, task](){
-            do_cron_task(task);
+        MINDSTACK_WORKER_POST([this, new_cron_task](){
+            do_cron_task(new_cron_task);
         });
     }
 
-    void do_cron_task(cron_task::sptr_type task)
+    void do_cron_task(cron_task::sptr_type new_cron_task)
     {
-        if ( task->task_ ) {
-            (*task->task_)();
+        if ( new_cron_task->task_ ) {
+            (*new_cron_task->task_)();
         }
 
-        lcy::asio::post(cron_context_, [this, task](){
-            start_task_timer(task);
+        lcy::asio::post(cron_context_, [this, new_cron_task](){
+            start_task_timer(new_cron_task);
         });
     }
 

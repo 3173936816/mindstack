@@ -65,7 +65,7 @@ public:
             }
 
             cron_scheduler_.add_cron_task(
-                task->name(), task_config->cron_expr_, task);
+                task_config->cron_expr_, task);
         }
     }
 
