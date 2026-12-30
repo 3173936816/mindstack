@@ -102,7 +102,7 @@ private:
 
 private:
     lcy::asio::io_context& cron_context_;
-    std::list<std::shared_ptr<cron_task>> tasks_;
+    std::list<std::shared_ptr<cron_task> > tasks_;
 };
 
 }   // namespace detail
