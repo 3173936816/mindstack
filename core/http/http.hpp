@@ -36,7 +36,7 @@ typedef lcy::bytra::http::response_parser<
 > response_parser_type;
 
 
-// Practical methods of the reponse
+// Practical methods of the response
 inline void set_response_body(response_type& response,
     const std::string& content_type, const std::string& body)
 {

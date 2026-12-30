@@ -70,7 +70,7 @@ inline bool load_config_from_json(const json_type& jconfig,
         }
         out_config.enable_ = log_config.at("enable").get<bool>();
     } else {
-        // defalut enable
+        // default enable
         out_config.enable_ = true;
     }
 
@@ -266,6 +266,6 @@ inline bool load_config_from_json(const json_type& jconfig,
 
 }   // namespace detail
 }   // namespace log
-}   // namsespace mindstack
+}   // namespace mindstack
 
 #endif  // _MINDSTACK_CORE_LOG_DETAIL_CONFIG_HPP_
