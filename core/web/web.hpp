@@ -3,6 +3,7 @@
 
 #include <memory>
 
+#include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/http/http.hpp"
 #include "mindstack/core/web/detail/context.hpp"
 #include "mindstack/core/web/detail/component.hpp"
@@ -28,7 +29,8 @@ namespace web
  *****************************************************************/
 
 #define MINDSTACK_WEB_CONTROLLER_DEFINE(name)                                          \
-class name##_controller
+class name##_controller :                                                              \
+    private ::mindstack::noncopyable
 
 #define MINDSTACK_WEB_CONTROLLER_HANDLER(name, ...)                                    \
     static void name(                                                                  \

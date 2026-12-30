@@ -3,6 +3,8 @@
 
 #include <memory>
 
+#include "mindstack/core/noncopyable.hpp"
+
 namespace mindstack
 {
 namespace schedule
@@ -10,7 +12,8 @@ namespace schedule
 namespace detail
 {
 
-class cron_task_base
+class cron_task_base :
+    private noncopyable
 {
 public:
     virtual ~cron_task_base() {}
