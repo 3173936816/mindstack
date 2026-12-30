@@ -24,7 +24,6 @@ class thread_pool :
 public:
     typedef std::function<void()> task_func_type;
 
-public:
     thread_pool() : thread_num_(1), task_guard_(task_context_) {}
 
     void set_thread_num(std::size_t num)

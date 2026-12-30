@@ -19,10 +19,8 @@ class middleware_base :
     private noncopyable
 {
 public:
-    typedef std::shared_ptr<middleware_base> sptr_type;
     typedef std::function<void()> next_func_type;
 
-public:
     virtual ~middleware_base() {}
     virtual void handle(context& ctx, next_func_type next) = 0;
 };

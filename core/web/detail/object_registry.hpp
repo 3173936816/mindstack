@@ -20,9 +20,7 @@ class object_base :
 {
 public:
     typedef std::size_t id_type;
-    typedef std::shared_ptr<object_base> sptr_type;
 
-public:
     virtual ~object_base() {}
     virtual id_type get_id() const = 0;
 };
@@ -31,9 +29,6 @@ template <typename T>
 class object_registry :
     public object_base
 {
-public:
-    typedef std::shared_ptr<T> sptr_type;
-
 public:
     static id_type id()
     {

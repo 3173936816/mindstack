@@ -26,8 +26,6 @@ class manager :
     private noncopyable
 {
 private:
-    typedef std::shared_ptr<network_thread> network_thread_sptr_type;
-
 private:
     manager() {}
 
@@ -58,7 +56,7 @@ public:
     void start()
     {
         for ( std::size_t i = 0; i < config_.net_thread_num_; ++i ) {
-            network_thread_sptr_type net_thread =
+            std::shared_ptr<network_thread> net_thread =
                 std::make_shared<network_thread>(http_endpoint_,
                     config_.header_limit_, config_.body_limit_);
 
@@ -80,7 +78,7 @@ private:
     config config_;
     lcy::asio::ip::tcp::endpoint http_endpoint_;
 
-    std::list<network_thread_sptr_type> net_threads_;
+    std::list<std::shared_ptr<network_thread>> net_threads_;
 };
 
 }   // namespace detail

@@ -33,10 +33,8 @@ class cron_scheduler :
 private:
     struct cron_task
     {
-        typedef std::shared_ptr<cron_task> sptr_type;
-
         cron::cronexpr expr_;
-        cron_task_base::sptr_type task_;
+        std::shared_ptr<cron_task_base> task_;
         lcy::asio::system_timer timer_;
 
         explicit cron_task(lcy::asio::io_context& context) :
@@ -47,9 +45,9 @@ public:
     explicit cron_scheduler(lcy::asio::io_context& context) :
         cron_context_(context) {}
 
-    void add_cron_task(std::string expr_str, cron_task_base::sptr_type task)
+    void add_cron_task(std::string expr_str, std::shared_ptr<cron_task_base> task)
     {
-        cron_task::sptr_type new_cron_task = std::make_shared<cron_task>(cron_context_);
+        std::shared_ptr<cron_task> new_cron_task = std::make_shared<cron_task>(cron_context_);
 
         new_cron_task->expr_ = cron::make_cron(expr_str);
         new_cron_task->task_ = std::move(task);
@@ -59,7 +57,7 @@ public:
     }
 
 private:
-    void start_task_timer(cron_task::sptr_type new_cron_task)
+    void start_task_timer(std::shared_ptr<cron_task> new_cron_task)
     {
         std::time_t now = std::chrono::system_clock::to_time_t(
             std::chrono::system_clock::now());
@@ -78,7 +76,7 @@ private:
             &cron_scheduler::trigger_cron_task, this, new_cron_task, std::placeholders::_1));
     }
 
-    void trigger_cron_task(cron_task::sptr_type new_cron_task, lcy::system::error_code ec)
+    void trigger_cron_task(std::shared_ptr<cron_task> new_cron_task, lcy::system::error_code ec)
     {
         if ( ec ) {
             MINDSTACK_LOG_WARN("root",
@@ -91,7 +89,7 @@ private:
         });
     }
 
-    void do_cron_task(cron_task::sptr_type new_cron_task)
+    void do_cron_task(std::shared_ptr<cron_task> new_cron_task)
     {
         if ( new_cron_task->task_ ) {
             (*new_cron_task->task_)();
@@ -104,7 +102,7 @@ private:
 
 private:
     lcy::asio::io_context& cron_context_;
-    std::list<cron_task::sptr_type> tasks_;
+    std::list<std::shared_ptr<cron_task>> tasks_;
 };
 
 }   // namespace detail

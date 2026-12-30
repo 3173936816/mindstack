@@ -74,7 +74,7 @@ public:
         }
     }
 
-    int register_cron_task(cron_task_base::sptr_type task)
+    int register_cron_task(std::shared_ptr<cron_task_base> task)
     {
         if ( !task ) {
             return -1;
@@ -113,7 +113,7 @@ private:
     config config_;
 
     std::thread thread_;
-    std::list<cron_task_base::sptr_type> tasks_;
+    std::list<std::shared_ptr<cron_task_base>> tasks_;
     lcy::asio::io_context timer_context_;
     lcy::asio::work_guard work_guard_;
     cron_scheduler cron_scheduler_;

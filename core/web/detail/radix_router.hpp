@@ -42,7 +42,7 @@ private:
     {
         std::string pattern_;
         handler_func_type handler_;
-        std::list<middleware_base::sptr_type> middlewares_;
+        std::list<std::shared_ptr<middleware_base>> middlewares_;
     };
 
     struct method_hash
@@ -234,8 +234,8 @@ private:
     }
 
     void run_middlewares(context& ctx,
-        std::list<middleware_base::sptr_type>::const_iterator iter,
-        std::list<middleware_base::sptr_type>::const_iterator end,
+        std::list<std::shared_ptr<middleware_base> >::const_iterator iter,
+        std::list<std::shared_ptr<middleware_base> >::const_iterator end,
         const handler_func_type& handler) const
     {
         if ( iter == end ) {
@@ -243,7 +243,7 @@ private:
             return;
         }
 
-        middleware_base::sptr_type middleware = *iter;
+        std::shared_ptr<middleware_base> middleware = *iter;
 
         middleware->handle(ctx, [this, &ctx, &handler, iter, end]() {
             run_middlewares(ctx, std::next(iter), end, handler);

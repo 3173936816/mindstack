@@ -48,9 +48,9 @@ public:
     }
 
 private:
+    std::thread thread_;
     lcy::asio::io_context net_context_;
     http_server http_server_;
-    std::thread thread_;
 };
 
 }   // namespace detail

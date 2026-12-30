@@ -26,9 +26,6 @@ class http_connection :
     public std::enable_shared_from_this<http_connection>
 {
 public:
-    typedef std::shared_ptr<http_connection> sptr_type;
-
-public:
     http_connection(lcy::asio::io_context& ioc,
         std::size_t header_limit, std::size_t body_limit) :
         ioc_(ioc), socket_(ioc)

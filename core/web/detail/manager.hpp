@@ -33,7 +33,7 @@ private:
     struct middleware_entry
     {
         int order_;
-        middleware_base::sptr_type middleware_;
+        std::shared_ptr<middleware_base> middleware_;
     };
 
 private:
@@ -71,7 +71,7 @@ public:
     }
 
     template <typename Service>
-    int register_service(typename Service::sptr_type service)
+    int register_service(std::shared_ptr<Service> service)
     {
         if ( !service ) {
             return -1;
@@ -82,19 +82,19 @@ public:
     }
 
     template <typename Service>
-    typename Service::sptr_type get_service() const
+    std::shared_ptr<Service> get_service() const
     {
         auto iter = services_.find(object_registry<Service>::id());
 
         if ( iter == services_.end() ) {
-            return typename Service::sptr_type();
+            return std::shared_ptr<Service>();
         }
 
         return std::static_pointer_cast<Service>(iter->second);
     }
 
     template <typename Helper>
-    int register_helper(typename Helper::sptr_type helper)
+    int register_helper(std::shared_ptr<Helper> helper)
     {
         if ( !helper ) {
             return -1;
@@ -105,18 +105,18 @@ public:
     }
 
     template <typename Helper>
-    typename Helper::sptr_type get_helper() const
+    std::shared_ptr<Helper> get_helper() const
     {
         auto iter = helpers_.find(object_registry<Helper>::id());
 
         if ( iter == helpers_.end() ) {
-            return typename Helper::sptr_type();
+            return std::shared_ptr<Helper>();
         }
 
         return std::static_pointer_cast<Helper>(iter->second);
     }
 
-    int use(middleware_base::sptr_type middleware, int order = 0)
+    int use(std::shared_ptr<middleware_base> middleware, int order = 0)
     {
         if ( !middleware ) {
             return -1;
@@ -188,7 +188,7 @@ private:
             return;
         }
 
-        middleware_base::sptr_type middleware = iter->middleware_;
+        std::shared_ptr<middleware_base> middleware = iter->middleware_;
 
         middleware->handle(ctx, [this, &ctx, iter, &handler]() {
             run_middlewares(ctx, std::next(iter), handler);
@@ -198,7 +198,7 @@ private:
 private:
     typedef std::unordered_map<
         object_base::id_type,
-        object_base::sptr_type
+        std::shared_ptr<object_base>
     > object_map_type;
 
     config config_;
