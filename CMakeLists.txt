@@ -30,6 +30,7 @@ find_package(spdlog REQUIRED)
 find_package(uriparser REQUIRED)
 find_package(nlohmann_json REQUIRED)
 find_package(nlohmann_json_schema_validator REQUIRED)
+find_package(CURL REQUIRED)
 
 add_library(mindstack_core INTERFACE)
 add_library(mindstack::core ALIAS mindstack_core)
@@ -60,6 +61,7 @@ target_link_libraries(mindstack_core INTERFACE
     uriparser::uriparser
     nlohmann_json::nlohmann_json
     nlohmann_json_schema_validator::validator
+    CURL::libcurl
     Threads::Threads
 )
 

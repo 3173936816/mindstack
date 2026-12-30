@@ -94,6 +94,9 @@ int main()
         return 1;
     }
 
+    // init global
+    mindstack::init::init();
+
     // register exit signal
     lcy::asio::io_context signal_ioc;
     lcy::asio::signal_set signals(signal_ioc, { SIGINT });
@@ -209,6 +212,9 @@ int main()
 
     // stop log thread
     mindstack::log::detail::manager::instance().stop();
+
+    // uninit global
+    mindstack::init::uninit();
 
     return 0;
 }

@@ -37,14 +37,28 @@ typedef lcy::bytra::http::response_parser<
 > response_parser_type;
 
 
-inline std::string method_to_string(method_type method)
+inline std::string method_to_string(method_type method,
+    std::string default_value = "")
 {
-    return lcy::bytra::http::method_to_string(method);
+    return lcy::bytra::http::method_to_string(method, default_value);
 }
 
-inline std::string version_to_string(version_type version)
+inline bool method_from_string(const std::string& text,
+    method_type& method)
 {
-    return lcy::bytra::http::version_to_string(version);
+    return lcy::bytra::http::method_from_string(text, method);
+}
+
+inline std::string version_to_string(version_type version,
+    std::string default_value = "")
+{
+    return lcy::bytra::http::version_to_string(version, default_value);
+}
+
+inline bool version_from_string(const std::string& text,
+    version_type& version)
+{
+    return lcy::bytra::http::version_from_string(text, version);
 }
 
 inline std::string status_to_string(status_type status)
@@ -52,9 +66,16 @@ inline std::string status_to_string(status_type status)
     return lcy::bytra::http::status_to_string(status);
 }
 
-inline std::string status_to_reason(status_type status)
+inline std::string status_to_reason(status_type status,
+    std::string default_value = "")
 {
-    return lcy::bytra::http::status_to_reason(status);
+    return lcy::bytra::http::status_to_reason(status, default_value);
+}
+
+inline bool status_from_string(const std::string& text,
+    status_type& status)
+{
+    return lcy::bytra::http::status_from_string(text, status);
 }
 
 // Practical methods of the response
