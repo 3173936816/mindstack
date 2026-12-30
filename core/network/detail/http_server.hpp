@@ -48,7 +48,7 @@ public:
 private:
     void start_accept()
     {
-        if ( !stopped_ && acceptor_.is_open() ) {
+        if ( !stopped_ ) {
             std::shared_ptr<http_connection> connection =
                 std::make_shared<http_connection>(
                     net_context_, header_limit_, body_limit_);
