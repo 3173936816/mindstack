@@ -163,9 +163,9 @@ int main()
         mindstack::network::detail::manager::instance().get_config();
 
     MINDSTACK_LOG_INFO("root",
-        "network config : net_thread_num={}, http={}:{}, "
+        "network config : thread_count={}, http={}:{}, "
         "header_limit={}, body_limit={}",
-        net_cfg.net_thread_num_, net_cfg.ip_, net_cfg.port_,
+        net_cfg.thread_count_, net_cfg.ip_, net_cfg.port_,
         net_cfg.header_limit_, net_cfg.body_limit_);
 
     // start workers threads
@@ -184,7 +184,7 @@ int main()
     // start network
     MINDSTACK_LOG_INFO("root",
         "network threads starting : count={}, http={}:{}",
-        net_cfg.net_thread_num_, net_cfg.ip_, net_cfg.port_);
+        net_cfg.thread_count_, net_cfg.ip_, net_cfg.port_);
 
     mindstack::network::detail::manager::instance().start();
 

@@ -55,7 +55,7 @@ public:
 
     void start()
     {
-        for ( std::size_t i = 0; i < config_.net_thread_num_; ++i ) {
+        for ( std::size_t i = 0; i < config_.thread_count_; ++i ) {
             std::shared_ptr<network_thread> net_thread =
                 std::make_shared<network_thread>(http_endpoint_,
                     config_.header_limit_, config_.body_limit_);

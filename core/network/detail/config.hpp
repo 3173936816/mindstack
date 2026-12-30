@@ -15,7 +15,7 @@ namespace detail
 
 struct config
 {
-    std::size_t net_thread_num_;
+    std::size_t thread_count_;
 
     std::string ip_;
     std::size_t port_;
@@ -43,26 +43,26 @@ inline bool load_config_from_json(const json_type& jconfig,
 
     const json_type& network_config = jconfig.at("network");
 
-    if ( network_config.contains("net_thread_num") ) {
-        const json_type& jthread_num = network_config.at("net_thread_num");
+    if ( network_config.contains("thread_count") ) {
+        const json_type& jthread_num = network_config.at("thread_count");
 
         if ( !jthread_num.is_number_unsigned()
             && !jthread_num.is_number_integer() ) {
-            reason = "Config key 'network.net_thread_num' must be a positive integer";
+            reason = "Config key 'network.thread_count' must be a positive integer";
             return false;
         }
 
         long long thread_num = jthread_num.get<long long>();
 
         if ( thread_num <= 0 ) {
-            reason = "Config key 'network.net_thread_num' must be a positive integer";
+            reason = "Config key 'network.thread_count' must be a positive integer";
             return false;
         }
 
-        out_config.net_thread_num_ = static_cast<std::size_t>(thread_num);
+        out_config.thread_count_ = static_cast<std::size_t>(thread_num);
     } else {
         // default net thread num 1
-        out_config.net_thread_num_ = 1;
+        out_config.thread_count_ = 1;
     }
 
     if ( !network_config.contains("http") ) {
