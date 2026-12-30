@@ -13,12 +13,13 @@ namespace detail
 class cron_task_base
 {
 public:
+    typedef std::shared_ptr<cron_task_base> sptr_type;
+
+public:
     virtual ~cron_task_base() {}
     virtual const char* name() = 0;
     virtual void operator()() const = 0;
 };
-
-typedef std::shared_ptr<cron_task_base> cron_task_base_ptr;
 
 }   // namespace detail
 }   // namespace schedule

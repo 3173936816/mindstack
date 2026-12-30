@@ -69,7 +69,7 @@ public:
         }
     }
 
-    int register_cron_task(cron_task_base_ptr task)
+    int register_cron_task(cron_task_base::sptr_type task)
     {
         if ( task ) {
             tasks_.push_back(std::move(task));
@@ -105,7 +105,7 @@ private:
     config config_;
 
     std::thread thread_;
-    std::list<cron_task_base_ptr> tasks_;
+    std::list<cron_task_base::sptr_type> tasks_;
     lcy::asio::io_context timer_context_;
     lcy::asio::work_guard work_guard_;
     cron_scheduler cron_scheduler_;

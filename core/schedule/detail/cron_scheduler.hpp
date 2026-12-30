@@ -33,25 +33,25 @@ class cron_scheduler :
 private:
     struct cron_task
     {
+        typedef std::shared_ptr<cron_task> sptr_type;
+
         std::string name_;
         cron::cronexpr expr_;
-        cron_task_base_ptr task_;
+        cron_task_base::sptr_type task_;
         lcy::asio::system_timer timer_;
 
         explicit cron_task(lcy::asio::io_context& context) :
             timer_(context) {}
     };
 
-    typedef std::shared_ptr<cron_task> cron_task_sptr;
-
 public:
     explicit cron_scheduler(lcy::asio::io_context& context) :
         cron_context_(context) {}
 
     void add_cron_task(std::string task_name,
-        std::string expr_str, cron_task_base_ptr task_base)
+        std::string expr_str, cron_task_base::sptr_type task_base)
     {
-        cron_task_sptr task = std::make_shared<cron_task>(cron_context_);
+        cron_task::sptr_type task = std::make_shared<cron_task>(cron_context_);
 
         task->name_ = std::move(task_name);
         task->expr_ = cron::make_cron(expr_str);
@@ -62,7 +62,7 @@ public:
     }
 
 private:
-    void start_task_timer(cron_task_sptr task)
+    void start_task_timer(cron_task::sptr_type task)
     {
         std::time_t now = std::chrono::system_clock::to_time_t(
             std::chrono::system_clock::now());
@@ -79,7 +79,7 @@ private:
             &cron_scheduler::trigger_cron_task, this, task, std::placeholders::_1));
     }
 
-    void trigger_cron_task(cron_task_sptr task, lcy::system::error_code ec)
+    void trigger_cron_task(cron_task::sptr_type task, lcy::system::error_code ec)
     {
         if ( ec ) {
             MINDSTACK_LOG_WARN("root",
@@ -92,7 +92,7 @@ private:
         });
     }
 
-    void do_cron_task(cron_task_sptr task)
+    void do_cron_task(cron_task::sptr_type task)
     {
         if ( task->task_ ) {
             (*task->task_)();
@@ -105,7 +105,7 @@ private:
 
 private:
     lcy::asio::io_context& cron_context_;
-    std::list<cron_task_sptr> tasks_;
+    std::list<cron_task::sptr_type> tasks_;
 };
 
 }   // namespace detail
