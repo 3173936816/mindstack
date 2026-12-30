@@ -22,7 +22,7 @@ MINDSTACK_WEB_MIDDLEWARE_DEFINE(cors)
     }
 
     const json_type& cors =
-        web::detail::application::instance().get_config().cors_;
+        web::detail::manager::instance().get_config().cors_;
 
     if ( !cors.is_object() || !cors.value("enable", false) ) {
         next();

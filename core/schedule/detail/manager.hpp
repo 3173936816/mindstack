@@ -37,6 +37,11 @@ public:
         return m;
     }
 
+    const config& get_config() const
+    {
+        return config_;
+    }
+
     void load_from_json(const json_type& jconfig)
     {
         std::string reason;

@@ -84,7 +84,7 @@ int main()
         mindstack::schedule::detail::manager::instance().load_from_json(config);
 
         // init web config
-        mindstack::web::detail::application::instance().load_from_json(config);
+        mindstack::web::detail::manager::instance().load_from_json(config);
     } catch ( const std::exception& e ) {
         std::cerr << "init failed : " << e.what() << std::endl;
         return 1;

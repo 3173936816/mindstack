@@ -1,5 +1,5 @@
-#ifndef _MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP_
-#define _MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP_
+#ifndef _MINDSTACK_CORE_WEB_DETAIL_MANAGER_HPP_
+#define _MINDSTACK_CORE_WEB_DETAIL_MANAGER_HPP_
 
 #include <list>
 #include <memory>
@@ -26,7 +26,7 @@ namespace web
 namespace detail
 {
 
-class application :
+class manager :
     private noncopyable
 {
 private:
@@ -37,12 +37,12 @@ private:
     };
 
 private:
-    application() {}
+    manager() {}
 
 public:
-    static application& instance()
+    static manager& instance()
     {
-        static application m;
+        static manager m;
         return m;
     }
 
@@ -143,7 +143,7 @@ public:
 
         try {
             middleware_base::next_func_type handler = std::bind(
-                &application::dispatch, this, std::ref(ctx), std::ref(matched));
+                &manager::dispatch, this, std::ref(ctx), std::ref(matched));
 
             run_middlewares(ctx, middlewares_.begin(), handler);
         } catch ( const std::exception& ) {
@@ -213,4 +213,4 @@ private:
 }   // namespace web
 }   // namespace mindstack
 
-#endif  // _MINDSTACK_CORE_WEB_DETAIL_APPLICATION_HPP_
+#endif  // _MINDSTACK_CORE_WEB_DETAIL_MANAGER_HPP_
