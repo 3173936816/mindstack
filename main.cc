@@ -18,6 +18,7 @@
 #include "mindstack/core/init/init.hpp"
 #include "mindstack/core/utils/path.hpp"
 #include "mindstack/core/worker/worker.hpp"
+#include "mindstack/core/network/network.hpp"
 #include "mindstack/core/schedule/schedule.hpp"
 
 constexpr const char* ENV_KEY = "MINDSTACK_ENV";
@@ -85,6 +86,9 @@ int main()
 
         // init web config
         mindstack::web::detail::manager::instance().load_from_json(config);
+
+        // init network config
+        mindstack::network::detail::manager::instance().load_from_json(config);
     } catch ( const std::exception& e ) {
         std::cerr << "init failed : " << e.what() << std::endl;
         return 1;
@@ -155,6 +159,15 @@ int main()
         web_cfg.value("not_found_page", std::string()),
         cors_enable);
 
+    const mindstack::network::detail::config& net_cfg =
+        mindstack::network::detail::manager::instance().get_config();
+
+    MINDSTACK_LOG_INFO("root",
+        "network config : net_thread_num={}, http={}:{}, "
+        "header_limit={}, body_limit={}",
+        net_cfg.net_thread_num_, net_cfg.ip_, net_cfg.port_,
+        net_cfg.header_limit_, net_cfg.body_limit_);
+
     // start workers threads
     MINDSTACK_LOG_INFO("root",
         "worker threads starting : count={}",
@@ -168,12 +181,25 @@ int main()
 
     mindstack::schedule::detail::manager::instance().start();
 
+    // start network
+    MINDSTACK_LOG_INFO("root",
+        "network threads starting : count={}, http={}:{}",
+        net_cfg.net_thread_num_, net_cfg.ip_, net_cfg.port_);
+
+    mindstack::network::detail::manager::instance().start();
+
+    MINDSTACK_LOG_INFO("root",
+        "http server listening on {}:{}", net_cfg.ip_, net_cfg.port_);
+
     MINDSTACK_LOG_INFO("root", "server started");
 
     // wait for exit signal
     signal_ioc.run();
 
     MINDSTACK_LOG_INFO("root", "server stopping");
+
+    // stop network
+    mindstack::network::detail::manager::instance().stop();
 
     // stop schedule thread
     mindstack::schedule::detail::manager::instance().stop();

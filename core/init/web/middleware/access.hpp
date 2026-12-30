@@ -31,7 +31,7 @@ MINDSTACK_WEB_MIDDLEWARE_DEFINE(access)
     }
 
     MINDSTACK_LOG_INFO("access",
-        "[ {} ] [ {} {} {} ] {} {}  {} ms",
+        "[ {} ] [ {} {} {} ]  {} {}  {} ms",
         peer,
         http::method_to_string(ctx.get_request().get_method()),
         ctx.get_request().get_target(),

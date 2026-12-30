@@ -54,5 +54,15 @@
       "allow_credentials" : false,
       "max_age" : 600
     }
+  },
+
+  "network" : {
+    "net_thread_num" : 2,
+    "http" : {
+      "ip" : "0.0.0.0",
+      "port" : 5000,
+      "header_limit" : 8192,
+      "body_limit" : 65536
+    }
   }
 }
