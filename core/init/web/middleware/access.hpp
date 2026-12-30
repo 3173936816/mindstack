@@ -31,13 +31,13 @@ MINDSTACK_WEB_MIDDLEWARE_DEFINE(access)
     }
 
     MINDSTACK_LOG_INFO("access",
-        "[ {} ]\t[ {} {} {} ]\t[ {} {} ]\t[ {} ms ]",
+        "[ {} ] [ {} {} {} ] {} {}  {} ms",
         peer,
-        lcy::bytra::http::method_to_string(ctx.get_request().get_method()),
+        http::method_to_string(ctx.get_request().get_method()),
         ctx.get_request().get_target(),
-        lcy::bytra::http::version_to_string(ctx.get_request().get_version()),
-        lcy::bytra::http::status_to_string(ctx.get_response().get_status()),
-        lcy::bytra::http::status_to_reason(ctx.get_response().get_status()),
+        http::version_to_string(ctx.get_request().get_version()),
+        http::status_to_string(ctx.get_response().get_status()),
+        http::status_to_reason(ctx.get_response().get_status()),
         elapsed);
 }
 

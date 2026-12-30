@@ -18,6 +18,7 @@ namespace http
 
 typedef lcy::bytra::http::method method_type;
 typedef lcy::bytra::http::status status_type;
+typedef lcy::bytra::http::version version_type;
 
 typedef lcy::bytra::http::request<
     lcy::bytra::flat_buffer
@@ -35,6 +36,26 @@ typedef lcy::bytra::http::response_parser<
     lcy::bytra::flat_buffer
 > response_parser_type;
 
+
+inline std::string method_to_string(method_type method)
+{
+    return lcy::bytra::http::method_to_string(method);
+}
+
+inline std::string version_to_string(version_type version)
+{
+    return lcy::bytra::http::version_to_string(version);
+}
+
+inline std::string status_to_string(status_type status)
+{
+    return lcy::bytra::http::status_to_string(status);
+}
+
+inline std::string status_to_reason(status_type status)
+{
+    return lcy::bytra::http::status_to_reason(status);
+}
 
 // Practical methods of the response
 inline void set_response_body(response_type& response,
