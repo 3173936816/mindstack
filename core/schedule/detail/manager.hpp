@@ -71,9 +71,12 @@ public:
 
     int register_cron_task(cron_task_base::sptr_type task)
     {
-        if ( task ) {
-            tasks_.push_back(std::move(task));
+        if ( !task ) {
+            return -1;
         }
+
+        tasks_.push_back(std::move(task));
+
         return 0;
     }
 
