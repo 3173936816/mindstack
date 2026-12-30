@@ -21,6 +21,8 @@
 #include "mindstack/core/network/network.hpp"
 #include "mindstack/core/schedule/schedule.hpp"
 
+#include "mindstack/app/all.hpp"
+
 constexpr const char* ENV_KEY = "MINDSTACK_ENV";
 
 inline std::string config_file(const std::string& env)

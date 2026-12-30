@@ -10,6 +10,7 @@
 #include <iterator>
 #include <functional>
 #include <unordered_map>
+#include <initializer_list>
 
 #include "mindstack/core/json.hpp"
 #include "mindstack/core/noncopyable.hpp"
@@ -76,16 +77,16 @@ private:
     };
 
 public:
-    template <typename... MiddlewareTypes>
     int add_route(method_type method,
-        const std::string& path, handler_func_type handler)
+        const std::string& path, handler_func_type handler,
+        std::initializer_list<std::shared_ptr<middleware_base> > middlewares = {})
     {
         std::string pattern = utils::normalize_path(path);
 
         route_entry entry;
         entry.pattern_ = pattern;
         entry.handler_ = std::move(handler);
-        entry.middlewares_ = { std::make_shared<MiddlewareTypes>()... };
+        entry.middlewares_.assign(middlewares.begin(), middlewares.end());
 
         insert(method, pattern, std::move(entry));
         return 0;
