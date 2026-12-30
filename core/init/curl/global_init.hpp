@@ -12,7 +12,7 @@ namespace curl
 
 inline void global_init()
 {
-    curl_global_init();
+    curl_global_init(CURL_GLOBAL_DEFAULT);
 }
 
 inline void global_uninit()
