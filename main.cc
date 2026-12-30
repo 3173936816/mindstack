@@ -176,16 +176,10 @@ int main()
     MINDSTACK_LOG_INFO("root", "server stopping");
 
     // stop schedule thread
-    MINDSTACK_LOG_INFO("root", "schedule thread stopping");
     mindstack::schedule::detail::manager::instance().stop();
-    MINDSTACK_LOG_INFO("root", "schedule thread stopped");
 
     // stop workers threads
-    MINDSTACK_LOG_INFO("root", "worker threads stopping");
     mindstack::worker::detail::manager::instance().stop();
-    MINDSTACK_LOG_INFO("root", "worker threads stopped");
-
-    MINDSTACK_LOG_INFO("root", "server exit");
 
     // stop log thread
     mindstack::log::detail::manager::instance().stop();
