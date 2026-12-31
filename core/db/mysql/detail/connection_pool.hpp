@@ -9,8 +9,6 @@
 #include <condition_variable>
 #include <cstddef>
 
-#include <mysql_driver.h>
-
 #include "mindstack/core/noncopyable.hpp"
 #include "mindstack/core/db/mysql/detail/config.hpp"
 #include "mindstack/core/db/mysql/detail/connection.hpp"
@@ -56,14 +54,6 @@ public:
 
     void start()
     {
-        sql::mysql::MySQL_Driver* driver =
-            sql::mysql::get_driver_instance();
-
-        if ( driver == 0 ) {
-            throw std::runtime_error(
-                "mysql connection pool : driver instance is null");
-        }
-
         {
             std::lock_guard<std::mutex> lock(state_->mutex);
 
