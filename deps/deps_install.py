@@ -11,7 +11,7 @@ git_packages = [
     ["https://github.com/uriparser/uriparser.git", "uriparser", "-DURIPARSER_BUILD_DOCS=OFF -DURIPARSER_BUILD_TESTS=OFF -DURIPARSER_BUILD_TOOLS=OFF"],
     ["https://github.com/pboettch/json-schema-validator.git", "json-schema-validator", "-DJSON_VALIDATOR_BUILD_TESTS=OFF -DJSON_VALIDATOR_BUILD_EXAMPLES=OFF"],
     ["https://github.com/curl/curl.git", "curl", "-DBUILD_SHARED_LIBS=OFF -DBUILD_CURL_EXE=OFF -DBUILD_TESTING=OFF -DCURL_USE_OPENSSL=ON -DCURL_USE_LIBPSL=OFF -DCURL_BROTLI=OFF -DCURL_ZSTD=OFF -DUSE_LIBIDN2=OFF -DCURL_USE_LIBSSH2=OFF", "curl-8_24_0"],
-    ["https://github.com/mysql/mysql-connector-cpp.git", "mysql-connector-cpp", "-DBUILD_STATIC=ON -DWITH_JDBC=OFF"]
+    ["https://github.com/mariadb-corporation/mariadb-connector-c.git", "mariadb-connector-c", "-DCMAKE_BUILD_TYPE=Release -DWITH_SSL=OPENSSL -DWITH_CURL=OFF -DWITH_UNIT_TESTS=OFF"]
 ]
 
 
